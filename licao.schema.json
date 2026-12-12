@@ -1,0 +1,645 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Pacote de micro-lição Java",
+  "type": "object",
+  "required": [
+    "schemaVersion",
+    "worldId",
+    "phaseId",
+    "id",
+    "revision",
+    "position",
+    "title",
+    "objective",
+    "estimatedSeconds",
+    "xp",
+    "source",
+    "setup",
+    "cards",
+    "exercises"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "worldId": {
+      "$ref": "#/$defs/id"
+    },
+    "phaseId": {
+      "$ref": "#/$defs/id"
+    },
+    "id": {
+      "$ref": "#/$defs/id"
+    },
+    "revision": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "position": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1
+    },
+    "objective": {
+      "type": "string",
+      "minLength": 1
+    },
+    "estimatedSeconds": {
+      "type": "integer",
+      "minimum": 180,
+      "maximum": 300
+    },
+    "xp": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "source": {
+      "$ref": "#/$defs/source"
+    },
+    "setup": {
+      "$ref": "#/$defs/setup"
+    },
+    "cards": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/theoryCard"
+      },
+      "minItems": 1
+    },
+    "exercises": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/exercise"
+      },
+      "minItems": 1,
+      "maxItems": 5
+    },
+    "pocketCard": {
+      "$ref": "#/$defs/pocketCard"
+    }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_-]*$"
+    },
+    "choice": {
+      "type": "object",
+      "required": [
+        "id",
+        "text"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "text": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "additionalProperties": false
+    },
+    "source": {
+      "type": "object",
+      "required": [
+        "title",
+        "url",
+        "section",
+        "pages"
+      ],
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 1
+        },
+        "url": {
+          "type": "string",
+          "format": "uri"
+        },
+        "section": {
+          "type": "string",
+          "minLength": 1
+        },
+        "pages": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        }
+      },
+      "additionalProperties": false
+    },
+    "setup": {
+      "type": "object",
+      "required": [
+        "imports",
+        "body"
+      ],
+      "properties": {
+        "imports": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 0
+        },
+        "body": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "additionalProperties": false
+    },
+    "theoryCard": {
+      "type": "object",
+      "required": [
+        "title",
+        "text",
+        "highlights",
+        "code",
+        "stdout"
+      ],
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 1
+        },
+        "text": {
+          "type": "string",
+          "minLength": 1
+        },
+        "highlights": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 1
+        },
+        "code": {
+          "type": "string",
+          "minLength": 1
+        },
+        "stdout": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "additionalProperties": false
+    },
+    "feedback": {
+      "type": "object",
+      "required": [
+        "correct",
+        "retry"
+      ],
+      "properties": {
+        "correct": {
+          "type": "string",
+          "minLength": 1
+        },
+        "retry": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "additionalProperties": false
+    },
+    "scene": {
+      "type": "object",
+      "required": [
+        "structure",
+        "orientation",
+        "initialValues",
+        "referenceLabels",
+        "actions"
+      ],
+      "properties": {
+        "structure": {
+          "enum": [
+            "stack",
+            "queue",
+            "linked_list"
+          ]
+        },
+        "orientation": {
+          "enum": [
+            "bottom_to_top",
+            "front_to_back",
+            "head_to_tail"
+          ]
+        },
+        "initialValues": {
+          "type": "array",
+          "items": {
+            "type": "integer"
+          },
+          "minItems": 0
+        },
+        "referenceLabels": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "actions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/simAction"
+          },
+          "minItems": 1
+        }
+      },
+      "additionalProperties": false
+    },
+    "simAction": {
+      "oneOf": [
+        {
+          "type": "object",
+          "required": [
+            "id",
+            "op",
+            "value"
+          ],
+          "properties": {
+            "id": {
+              "$ref": "#/$defs/id"
+            },
+            "op": {
+              "enum": [
+                "push",
+                "enqueue",
+                "inserirInicio"
+              ]
+            },
+            "value": {
+              "type": "integer"
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "id",
+            "op"
+          ],
+          "properties": {
+            "id": {
+              "$ref": "#/$defs/id"
+            },
+            "op": {
+              "enum": [
+                "pop",
+                "peek",
+                "dequeue"
+              ]
+            }
+          },
+          "additionalProperties": false
+        }
+      ]
+    },
+    "pocketCard": {
+      "type": "object",
+      "required": [
+        "id",
+        "unlockAfterPhaseId",
+        "title",
+        "bullets"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "unlockAfterPhaseId": {
+          "$ref": "#/$defs/id"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1
+        },
+        "bullets": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 1
+        }
+      },
+      "additionalProperties": false
+    },
+    "trace": {
+      "type": "object",
+      "required": [
+        "id",
+        "type",
+        "skillId",
+        "prompt",
+        "code",
+        "options",
+        "answer",
+        "feedback"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "type": {
+          "const": "trace"
+        },
+        "skillId": {
+          "$ref": "#/$defs/id"
+        },
+        "prompt": {
+          "type": "string",
+          "minLength": 1
+        },
+        "code": {
+          "type": "string",
+          "minLength": 1
+        },
+        "options": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/choice"
+          },
+          "minItems": 3,
+          "maxItems": 3
+        },
+        "answer": {
+          "$ref": "#/$defs/id"
+        },
+        "feedback": {
+          "$ref": "#/$defs/feedback"
+        }
+      },
+      "additionalProperties": false
+    },
+    "parsons": {
+      "type": "object",
+      "required": [
+        "id",
+        "type",
+        "skillId",
+        "prompt",
+        "blocks",
+        "answer",
+        "stdout",
+        "feedback"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "type": {
+          "const": "parsons"
+        },
+        "skillId": {
+          "$ref": "#/$defs/id"
+        },
+        "prompt": {
+          "type": "string",
+          "minLength": 1
+        },
+        "blocks": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/choice"
+          },
+          "minItems": 2
+        },
+        "answer": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/id"
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "stdout": {
+          "type": "string",
+          "minLength": 1
+        },
+        "feedback": {
+          "$ref": "#/$defs/feedback"
+        }
+      },
+      "additionalProperties": false
+    },
+    "fill_blank": {
+      "type": "object",
+      "required": [
+        "id",
+        "type",
+        "skillId",
+        "prompt",
+        "code",
+        "slots",
+        "tokens",
+        "answer",
+        "stdout",
+        "feedback"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "type": {
+          "const": "fill_blank"
+        },
+        "skillId": {
+          "$ref": "#/$defs/id"
+        },
+        "prompt": {
+          "type": "string",
+          "minLength": 1
+        },
+        "code": {
+          "type": "string",
+          "minLength": 1
+        },
+        "slots": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/id"
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "tokens": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/choice"
+          },
+          "minItems": 1
+        },
+        "answer": {
+          "type": "object",
+          "minProperties": 1,
+          "propertyNames": {
+            "$ref": "#/$defs/id"
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/id"
+          }
+        },
+        "stdout": {
+          "type": "string",
+          "minLength": 1
+        },
+        "feedback": {
+          "$ref": "#/$defs/feedback"
+        }
+      },
+      "additionalProperties": false
+    },
+    "spot_error": {
+      "type": "object",
+      "required": [
+        "id",
+        "type",
+        "skillId",
+        "prompt",
+        "lines",
+        "answer",
+        "exception",
+        "feedback"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "type": {
+          "const": "spot_error"
+        },
+        "skillId": {
+          "$ref": "#/$defs/id"
+        },
+        "prompt": {
+          "type": "string",
+          "minLength": 1
+        },
+        "lines": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/choice"
+          },
+          "minItems": 2
+        },
+        "answer": {
+          "$ref": "#/$defs/id"
+        },
+        "exception": {
+          "type": "string",
+          "minLength": 1
+        },
+        "feedback": {
+          "$ref": "#/$defs/feedback"
+        }
+      },
+      "additionalProperties": false
+    },
+    "memory_sim": {
+      "type": "object",
+      "required": [
+        "id",
+        "type",
+        "skillId",
+        "prompt",
+        "scene",
+        "answer",
+        "feedback"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "type": {
+          "const": "memory_sim"
+        },
+        "skillId": {
+          "$ref": "#/$defs/id"
+        },
+        "prompt": {
+          "type": "string",
+          "minLength": 1
+        },
+        "scene": {
+          "$ref": "#/$defs/scene"
+        },
+        "answer": {
+          "type": "object",
+          "required": [
+            "operations",
+            "finalValues",
+            "returns"
+          ],
+          "properties": {
+            "operations": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/id"
+              },
+              "minItems": 1
+            },
+            "finalValues": {
+              "type": "array",
+              "items": {
+                "type": "integer"
+              },
+              "minItems": 0
+            },
+            "returns": {
+              "type": "array",
+              "items": {
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "minItems": 0
+            }
+          },
+          "additionalProperties": false
+        },
+        "feedback": {
+          "$ref": "#/$defs/feedback"
+        }
+      },
+      "additionalProperties": false
+    },
+    "exercise": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/trace"
+        },
+        {
+          "$ref": "#/$defs/parsons"
+        },
+        {
+          "$ref": "#/$defs/fill_blank"
+        },
+        {
+          "$ref": "#/$defs/spot_error"
+        },
+        {
+          "$ref": "#/$defs/memory_sim"
+        }
+      ]
+    }
+  }
+}
