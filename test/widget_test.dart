@@ -1,38 +1,54 @@
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:java_gamificado/main.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'course_fixture.dart';
+
 void main() {
-  testWidgets('calibra quatro passos e salva as duas respostas do último', (
+  testWidgets('quatro passos, quatro abas e tokens no Playground', (
     tester,
   ) async {
     SharedPreferences.setMockInitialValues({});
     final preferences = await SharedPreferences.getInstance();
-    await tester.pumpWidget(JavaApp(preferences: preferences));
+    final course = CourseFixture([
+      loadLesson('curriculum/1-1.json'),
+      loadLesson('curriculum/1-2.json'),
+    ]);
+    await tester.pumpWidget(JavaApp(preferences: preferences, store: course));
 
-    for (final choice in [
-      'Aprender do zero',
-      '10 minutos/dia',
-      'Exemplo prático',
-    ]) {
-      await tester.tap(find.text(choice));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Continuar'));
+    Future<void> tap(String label) async {
+      await tester.tap(find.text(label).first);
       await tester.pumpAndSettle();
     }
 
-    await tester.tap(find.text('Sozinho'));
-    await tester.scrollUntilVisible(find.text('Começando agora'), 150);
-    await tester.tap(find.text('Começando agora'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Começar'));
-    await tester.pumpAndSettle();
+    for (final choice in [
+      'Aprender do zero',
+      '15 minutos/dia',
+      'Exemplo prático',
+    ]) {
+      await tap(choice);
+      await tap('Continuar');
+    }
+    await tap('Começando agora');
+    await tap('Começar');
 
-    expect(find.text('Estruturas de Dados 1'), findsOneWidget);
-    await tester.tap(find.text('Pilhas'));
+    expect(find.text('Fundamentos e Lógica Pura'), findsOneWidget);
+    expect(find.byType(NavigationDestination), findsNWidgets(4));
+    expect(find.text('Ranking'), findsNothing);
+    await tap(course.lessons[1].title);
+    expect(find.textContaining('Antes, conclua'), findsOneWidget);
+    await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();
-    expect(find.text('Começar +25 XP'), findsOneWidget);
-    expect(preferences.getInt('onboarding.social'), 0);
+    await tap('Playground');
+    final field = find.byKey(const ValueKey('playground.editor'));
+    await tester.enterText(field, 'int x');
+    await tester.pumpAndSettle();
+    await tap(';');
+    expect(course.playground, 'int x;');
+    await tap('Perfil');
+    expect(find.text('15 minutos por dia'), findsOneWidget);
+    expect(course.dailyGoal, 15);
     expect(preferences.getInt('onboarding.level'), 0);
     expect(preferences.getBool('onboarding.completed'), true);
   });

@@ -78,27 +78,6 @@ const _steps = <List<Question>>[
   ],
   [
     (
-      key: 'social',
-      title: 'Como você quer evoluir?',
-      choices: [
-        (
-          title: 'Sozinho',
-          subtitle: 'Acompanhe suas metas.',
-          icon: Icons.person_outline,
-        ),
-        (
-          title: 'Com comunidade',
-          subtitle: 'Aprenda junto com outras pessoas.',
-          icon: Icons.groups_outlined,
-        ),
-        (
-          title: 'Ranking e desafios',
-          subtitle: 'Compare seu progresso semanal.',
-          icon: Icons.leaderboard_outlined,
-        ),
-      ],
-    ),
-    (
       key: 'level',
       title: 'Qual seu nível hoje?',
       choices: [

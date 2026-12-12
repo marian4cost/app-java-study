@@ -1,157 +1,180 @@
 import 'package:flutter/material.dart';
-import 'package:shared_preferences/shared_preferences.dart';
+import 'package:url_launcher/url_launcher.dart';
 
-import 'learning_progress.dart';
+import 'course_store.dart';
 import 'lesson_content.dart';
+import 'lesson_screen.dart';
+import 'playground.dart';
 import 'theme.dart';
 
-class Trail extends StatefulWidget {
-  const Trail({
-    super.key,
-    required this.preferences,
-    this.openLesson,
-    this.lesson,
-  });
+const _worldTitles = {
+  'fundamentos': 'Fundamentos e Lógica Pura',
+  'controle': 'Controle de Fluxo',
+  'poo': 'Modularização e POO',
+  'estaticas': 'Estruturas Lineares Estáticas',
+  'ed1': 'Estruturas de Dados 1',
+};
+const _goals = [10, 15, 25];
 
-  final SharedPreferences preferences;
-  final Future<void> Function(BuildContext context)? openLesson;
-  final LessonContent? lesson;
+class Trail extends StatefulWidget {
+  const Trail({super.key, required this.store});
+  final CourseStore store;
 
   @override
   State<Trail> createState() => _TrailState();
 }
 
 class _TrailState extends State<Trail> {
+  CourseStore get _store => widget.store;
+  final _worldOrder = _worldTitles.keys.toList();
+  late String _world = _nextLesson?.worldId ?? _store.lessons.last.worldId;
   int _tab = 0;
 
-  static const _topics = [
-    (
-      label: 'Pilhas',
-      detail: 'LIFO · push, peek e pop',
-      icon: Icons.layers_outlined,
-      offset: 0.0,
-    ),
-    (
-      label: 'Filas',
-      detail: 'FIFO · entrada e saída',
-      icon: Icons.linear_scale_rounded,
-      offset: 1.0,
-    ),
-    (
-      label: 'Listas encadeadas',
-      detail: 'Nós e referências',
-      icon: Icons.account_tree_outlined,
-      offset: -1.0,
-    ),
-    (
-      label: 'Recursividade',
-      detail: 'Casos-base e chamadas',
-      icon: Icons.repeat_rounded,
-      offset: 0.0,
-    ),
-  ];
+  LessonContent? get _nextLesson => _store.lessons
+      .where((lesson) => !_store.isComplete(lesson.id))
+      .firstOrNull;
 
-  late final _progress = LearningProgress(widget.preferences);
-  bool get _completed => _progress.completed;
-  int get _xp => _progress.xp;
+  Iterable<LessonContent> _phases(String world) =>
+      _store.lessons.where((lesson) => lesson.worldId == world);
 
-  Future<void> _showTopic(int index) async {
-    final topic = _topics[index];
-    if (index != 0) {
-      await _showDetails(
-        topic.label,
-        topic.detail,
-        const Text('Conteúdo previsto para uma próxima etapa do curso.'),
-      );
-      return;
-    }
+  int _worldNumber(String world) => _worldOrder.indexOf(world) + 1;
+
+  Future<void> _showTopic(LessonContent lesson, int phase) async {
+    final unlocked = _store.isUnlocked(lesson.id);
+    final completed = _store.isComplete(lesson.id);
+    final previous = _store.lessons.indexOf(lesson) - 1;
+    final title = lesson.title;
+    final resume = _store.draft(lesson) != null;
     final start = await showModalBottomSheet<bool>(
       context: context,
       showDragHandle: true,
       backgroundColor: surface,
-      builder: (sheet) => _SheetBody(
-        title: widget.lesson?.title ?? 'Pilhas e o topo',
-        subtitle: 'LIFO · ${widget.lesson?.minutes ?? 4} min',
-        child: SizedBox(
-          width: double.infinity,
-          child: FilledButton(
-            style: FilledButton.styleFrom(backgroundColor: amber),
-            onPressed: widget.openLesson == null
-                ? null
-                : () => Navigator.pop(sheet, true),
-            child: Text(
-              widget.preferences.containsKey(widget.lesson?.draftKey ?? '')
-                  ? 'Retomar lição'
-                  : _completed
-                  ? 'Revisar lição'
-                  : 'Começar +${widget.lesson?.xp ?? 25} XP',
-            ),
+      isScrollControlled: true,
+      builder: (sheet) => SingleChildScrollView(
+        child: _SheetBody(
+          title: title,
+          subtitle:
+              'FASE ${_worldNumber(lesson.worldId)}.$phase · ${lesson.minutes} min',
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(lesson.objective),
+              const SizedBox(height: 14),
+              if (unlocked)
+                FilledButton(
+                  style: FilledButton.styleFrom(backgroundColor: amber),
+                  onPressed: () => Navigator.pop(sheet, true),
+                  child: Text(
+                    resume
+                        ? 'Retomar lição'
+                        : completed
+                        ? 'Revisar lição'
+                        : 'Começar +${lesson.xp} XP',
+                  ),
+                )
+              else
+                Text(
+                  'Antes, conclua ${_store.lessons[previous].title}.',
+                  style: const TextStyle(color: muted),
+                ),
+            ],
           ),
         ),
       ),
     );
-    if (start == true && mounted) {
-      await widget.openLesson?.call(context);
-      if (mounted) setState(() {});
-    }
+    if (start != true || !mounted) return;
+    await Navigator.of(context).push<void>(
+      MaterialPageRoute(
+        builder: (_) => LessonScreen(content: lesson, store: _store),
+      ),
+    );
+    if (!mounted) return;
+    setState(() {
+      final next = _nextLesson;
+      if (!completed && _store.isComplete(lesson.id) && next != null) {
+        _world = next.worldId;
+      }
+    });
   }
 
-  Future<void> _showDetails(String title, String subtitle, Widget child) {
-    return showModalBottomSheet<void>(
+  Future<void> _showCard(LessonContent lesson) async {
+    final card = lesson.pocketCard;
+    await showModalBottomSheet<void>(
       context: context,
       showDragHandle: true,
       backgroundColor: surface,
       isScrollControlled: true,
-      builder: (_) => SingleChildScrollView(
-        child: _SheetBody(title: title, subtitle: subtitle, child: child),
+      builder: (sheet) => SingleChildScrollView(
+        child: _SheetBody(
+          title: card['title'] as String,
+          subtitle: 'Cartão de Bolso · ${lesson.title}',
+          child: _store.isComplete(lesson.id)
+              ? Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    for (final line in (card['bullets'] as List).cast<String>())
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 9),
+                        child: Text('• $line'),
+                      ),
+                    Text(
+                      'DevNotes · seção ${lesson.source['section']} · pp. ${(lesson.source['pages'] as List).join('–')}',
+                      style: const TextStyle(color: muted),
+                    ),
+                    for (final item
+                        in (card['recursos_extras'] as List? ?? [])
+                            .cast<Json>())
+                      TextButton.icon(
+                        onPressed: () async {
+                          final opened = await launchUrl(
+                            Uri.parse(item['url'] as String),
+                            mode: LaunchMode.externalApplication,
+                          );
+                          if (!opened && sheet.mounted) {
+                            ScaffoldMessenger.of(sheet).showSnackBar(
+                              const SnackBar(
+                                content: Text('Não foi possível abrir o link.'),
+                              ),
+                            );
+                          }
+                        },
+                        icon: Icon(
+                          item['type'] == 'video'
+                              ? Icons.play_circle_outline
+                              : Icons.open_in_new_rounded,
+                        ),
+                        label: Text(item['title'] as String),
+                      ),
+                  ],
+                )
+              : const Text('Conclua a fase para desbloquear o resumo offline.'),
+        ),
       ),
     );
   }
 
-  void _showCard() {
-    final lesson = widget.lesson;
-    _showDetails(
-      'Cartão de Bolso',
-      'Pilhas · LIFO',
-      _completed && lesson != null
-          ? Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  lesson.pocketCard['title'] as String,
-                  style: Theme.of(context).textTheme.titleMedium,
-                ),
-                const SizedBox(height: 10),
-                for (final text
-                    in (lesson.pocketCard['bullets'] as List).cast<String>())
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: 8),
-                    child: Text('• $text'),
-                  ),
-                Text(
-                  'DevNotes · seção ${lesson.source['section']} · pp. ${(lesson.source['pages'] as List).join('–')}',
-                  style: const TextStyle(color: muted),
-                ),
-              ],
-            )
-          : const Text('Conclua a lição de Pilhas para liberar o resumo.'),
-    );
+  LessonContent get _featured {
+    final phases = _phases(_world);
+    return phases.where((item) => !_store.isComplete(item.id)).firstOrNull ??
+        phases.last;
   }
 
   @override
   Widget build(BuildContext context) {
-    const labels = ['Trilha', 'Ranking', 'Perfil', 'Cartões', 'Playground'];
+    const labels = ['Trilha', 'Cartões', 'Playground', 'Perfil'];
+    const titles = ['Java', 'Cartões de Bolso', 'Playground Java', 'Perfil'];
     const icons = [
       Icons.code_rounded,
-      Icons.leaderboard_outlined,
-      Icons.person_outline_rounded,
       Icons.lightbulb_outline_rounded,
       Icons.terminal_rounded,
+      Icons.person_outline_rounded,
     ];
+    final typingInEditor =
+        _tab == 2 && MediaQuery.viewInsetsOf(context).bottom > 0;
     return Scaffold(
       appBar: AppBar(
         title: Text(
-          _tab == 0 ? 'Java' : labels[_tab],
+          titles[_tab],
           style: const TextStyle(fontWeight: FontWeight.w900),
         ),
         actions: [
@@ -159,18 +182,12 @@ class _TrailState extends State<Trail> {
             _Metric(
               icon: Icons.local_fire_department_outlined,
               label: 'Ofensiva',
-              value: _progress.streak,
+              value: _store.streak,
             ),
-            const SizedBox(width: 12),
-            _Metric(
-              icon: Icons.coffee_outlined,
-              label: 'Cafés',
-              value: _progress.coffees,
-            ),
-            const SizedBox(width: 4),
+            const SizedBox(width: 10),
             IconButton(
-              tooltip: 'Guia da fase',
-              onPressed: _showCard,
+              tooltip: 'Cartão de Bolso da fase',
+              onPressed: () => _showCard(_featured),
               icon: const Icon(Icons.menu_book_outlined, color: mint),
             ),
             const SizedBox(width: 5),
@@ -181,95 +198,99 @@ class _TrailState extends State<Trail> {
         index: _tab,
         children: [
           _buildMap(),
-          _buildInfo(
-            Icons.leaderboard_outlined,
-            'Seu XP nesta versão',
-            '$_xp XP · Estatísticas locais',
-          ),
-          _buildInfo(
-            Icons.person_outline,
-            'Estudante de Java',
-            '$_xp XP · ${_completed ? 1 : 0} lição concluída',
-          ),
-          _buildInfo(
-            Icons.lightbulb_outline,
-            'Cartões de Bolso',
-            _completed
-                ? 'Resumo de Pilhas disponível'
-                : 'Resumo de Pilhas bloqueado',
-            action: OutlinedButton(
-              onPressed: _showCard,
-              child: const Text('Pilhas · LIFO'),
+          _buildIndex(),
+          Playground(store: _store),
+          _buildProfile(),
+        ],
+      ),
+      bottomNavigationBar: typingInEditor
+          ? null
+          : NavigationBar(
+              height: 68,
+              backgroundColor: surface,
+              indicatorColor: const Color(0xFF185344),
+              selectedIndex: _tab,
+              onDestinationSelected: (index) => setState(() => _tab = index),
+              destinations: [
+                for (var i = 0; i < labels.length; i++)
+                  NavigationDestination(icon: Icon(icons[i]), label: labels[i]),
+              ],
             ),
-          ),
-          _buildInfo(
-            Icons.terminal_rounded,
-            'Playground Java',
-            'O editor e a execução de código serão implementados em uma próxima etapa.',
-          ),
-        ],
-      ),
-      bottomNavigationBar: NavigationBar(
-        height: 68,
-        backgroundColor: surface,
-        indicatorColor: const Color(0xFF185344),
-        selectedIndex: _tab,
-        onDestinationSelected: (index) => setState(() => _tab = index),
-        destinations: [
-          for (var i = 0; i < labels.length; i++)
-            NavigationDestination(icon: Icon(icons[i]), label: labels[i]),
-        ],
-      ),
     );
   }
 
   Widget _buildMap() {
-    const nodeHeight = 130.0;
+    final world = _worldNumber(_world);
+    final title = _worldTitles[_world]!;
+    final phases = _phases(_world).toList(growable: false);
+    final completed = phases.where((item) => _store.isComplete(item.id)).length;
     return Center(
       child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 560),
+        constraints: const BoxConstraints(maxWidth: 570),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Padding(
-              padding: const EdgeInsets.fromLTRB(18, 4, 18, 12),
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 4),
+              child: SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                child: Row(
+                  children: [
+                    for (final (i, id) in _worldOrder.indexed)
+                      Padding(
+                        padding: const EdgeInsets.only(right: 6),
+                        child: ChoiceChip(
+                          label: Text('Mundo ${i + 1}'),
+                          showCheckmark: false,
+                          selected: _world == id,
+                          onSelected: _phases(id).isEmpty
+                              ? null
+                              : (_) => setState(() => _world = id),
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(18, 4, 18, 8),
               child: DecoratedBox(
                 decoration: BoxDecoration(
                   color: amber,
                   borderRadius: BorderRadius.circular(18),
                 ),
                 child: Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 14, 8, 14),
+                  padding: const EdgeInsets.fromLTRB(16, 12, 8, 12),
                   child: Row(
                     children: [
-                      const Expanded(
+                      Expanded(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              'MUNDO 5 · FASE 1',
-                              style: TextStyle(
+                              'MUNDO $world · $completed/${phases.length} FASES',
+                              style: const TextStyle(
                                 color: ink,
                                 fontWeight: FontWeight.w900,
                                 fontSize: 12,
-                                letterSpacing: 1,
+                                letterSpacing: .7,
                               ),
                             ),
-                            SizedBox(height: 4),
+                            const SizedBox(height: 4),
                             Text(
-                              'Estruturas de Dados 1',
-                              style: TextStyle(
+                              title,
+                              style: const TextStyle(
                                 color: ink,
                                 fontWeight: FontWeight.w900,
-                                fontSize: 21,
+                                fontSize: 20,
                               ),
                             ),
                           ],
                         ),
                       ),
                       IconButton(
-                        tooltip: 'Cartão de Bolso da fase',
-                        onPressed: _showCard,
+                        tooltip: 'Abrir resumo da fase',
+                        onPressed: () => _showCard(_featured),
                         icon: const Icon(Icons.menu_book_outlined, color: ink),
                       ),
                     ],
@@ -279,40 +300,47 @@ class _TrailState extends State<Trail> {
             ),
             Expanded(
               child: SingleChildScrollView(
-                key: const PageStorageKey('trail.scroll'),
-                padding: const EdgeInsets.only(top: 8, bottom: 14),
+                key: PageStorageKey('trail.$_world'),
+                padding: const EdgeInsets.only(top: 9, bottom: 12),
                 child: LayoutBuilder(
                   builder: (context, constraints) {
                     final width = constraints.maxWidth;
                     final scale =
                         MediaQuery.textScalerOf(context).scale(14) / 14;
-                    final nodeSpacing =
-                        nodeHeight + (scale - 1).clamp(0, 2) * 28;
+                    final nodeSpacing = 146.0 + (scale - 1).clamp(0, 2) * 46;
+                    const offsets = [0.0, .21, -.21, 0.0];
                     final points = [
-                      for (var i = 0; i < _topics.length; i++)
+                      for (var i = 0; i < phases.length; i++)
                         Offset(
-                          width * (.5 + _topics[i].offset * .21),
+                          width * (.5 + offsets[i % offsets.length]),
                           i * nodeSpacing + 38,
                         ),
                     ];
+                    final nodeWidth = (width * .46).clamp(104, 210).toDouble();
                     return SizedBox(
                       width: width,
-                      height: nodeSpacing * _topics.length,
+                      height: nodeSpacing * phases.length,
                       child: CustomPaint(
                         painter: _TrailLinks(points),
                         child: Stack(
                           children: [
-                            for (var i = 0; i < _topics.length; i++)
+                            for (final (i, lesson) in phases.indexed)
                               Positioned(
-                                width: 144,
-                                left: points[i].dx - 72,
+                                width: nodeWidth,
+                                left: points[i].dx - nodeWidth / 2,
                                 top: points[i].dy - 38,
                                 child: _TrailNode(
-                                  title: _topics[i].label,
-                                  icon: _topics[i].icon,
-                                  locked: i != 0,
-                                  complete: i == 0 && _completed,
-                                  onPressed: () => _showTopic(i),
+                                  title: lesson.title,
+                                  icon: const [
+                                    Icons.terminal_rounded,
+                                    Icons.route_outlined,
+                                    Icons.view_in_ar_outlined,
+                                    Icons.grid_view_rounded,
+                                    Icons.layers_outlined,
+                                  ][world - 1],
+                                  locked: !_store.isUnlocked(lesson.id),
+                                  complete: _store.isComplete(lesson.id),
+                                  onPressed: () => _showTopic(lesson, i + 1),
                                 ),
                               ),
                           ],
@@ -329,36 +357,104 @@ class _TrailState extends State<Trail> {
     );
   }
 
-  Widget _buildInfo(
-    IconData icon,
-    String title,
-    String body, {
-    Widget? action,
-  }) {
-    return Center(
-      child: SingleChildScrollView(
-        padding: const EdgeInsets.all(28),
-        child: Column(
-          children: [
-            Icon(icon, size: 36, color: mint),
-            const SizedBox(height: 14),
-            Text(
-              title,
-              textAlign: TextAlign.center,
-              style: Theme.of(context).textTheme.titleLarge,
+  Widget _buildIndex() => ListView(
+    padding: const EdgeInsets.fromLTRB(16, 4, 16, 22),
+    children: [
+      for (final world in _worldOrder)
+        if (_phases(world).isNotEmpty) ...[
+          Padding(
+            padding: const EdgeInsets.fromLTRB(8, 14, 8, 5),
+            child: Text(
+              _worldTitles[world]!,
+              style: const TextStyle(color: mint, fontWeight: FontWeight.w800),
             ),
-            const SizedBox(height: 8),
-            Text(
-              body,
-              textAlign: TextAlign.center,
-              style: const TextStyle(color: muted),
+          ),
+          for (final lesson in _phases(world))
+            Card(
+              color: surface,
+              child: ListTile(
+                leading: Icon(
+                  _store.isComplete(lesson.id)
+                      ? Icons.menu_book_outlined
+                      : Icons.lock_outline,
+                ),
+                title: Text(lesson.title),
+                subtitle: Text(
+                  _store.isComplete(lesson.id)
+                      ? 'Disponível offline'
+                      : 'Desbloqueie ao concluir a fase',
+                ),
+                onTap: () => _showCard(lesson),
+              ),
             ),
-            if (action != null) ...[const SizedBox(height: 12), action],
-          ],
-        ),
+        ],
+    ],
+  );
+
+  Widget _buildProfile() => ListView(
+    padding: const EdgeInsets.all(20),
+    children: [
+      const CircleAvatar(
+        radius: 36,
+        backgroundColor: surface,
+        foregroundColor: mint,
+        child: Icon(Icons.person_outline_rounded, size: 36),
       ),
-    );
-  }
+      const SizedBox(height: 9),
+      Text(
+        'Estudante de Java',
+        textAlign: TextAlign.center,
+        style: Theme.of(
+          context,
+        ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800),
+      ),
+      const SizedBox(height: 16),
+      _profileRow(Icons.bolt_rounded, 'XP total', '${_store.xp} XP'),
+      _profileRow(
+        Icons.local_fire_department_outlined,
+        'Ofensiva diária',
+        '${_store.streak} dia${_store.streak == 1 ? '' : 's'}',
+      ),
+      _profileRow(
+        Icons.flag_outlined,
+        'Fases concluídas',
+        '${_store.completedPhases}',
+      ),
+      const SizedBox(height: 14),
+      DropdownButtonFormField<int>(
+        initialValue: _store.dailyGoal,
+        isExpanded: true,
+        decoration: const InputDecoration(
+          labelText: 'Meta diária',
+          border: OutlineInputBorder(),
+        ),
+        items: [
+          for (final minutes in _goals)
+            DropdownMenuItem(
+              value: minutes,
+              child: Text('$minutes minutos por dia'),
+            ),
+        ],
+        onChanged: (minutes) async {
+          if (minutes == null || minutes == _store.dailyGoal) return;
+          await _store.setDailyGoal(minutes);
+          if (mounted) setState(() {});
+        },
+      ),
+    ],
+  );
+
+  Widget _profileRow(IconData icon, String name, String value) => Card(
+    color: surface,
+    child: ListTile(
+      leading: Icon(icon, color: amber),
+      title: Text(name),
+      trailing: Text(
+        value,
+        style: const TextStyle(fontWeight: FontWeight.w900),
+      ),
+    ),
+  );
 }
 
 class _Metric extends StatelessWidget {

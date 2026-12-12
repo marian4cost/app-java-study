@@ -1,76 +1,78 @@
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:sqflite/sqflite.dart';
 
+import 'course_store.dart';
 import 'lesson_content.dart';
-import 'lesson_screen.dart';
 import 'onboarding.dart';
 import 'theme.dart';
 import 'trail.dart';
 
+const _goals = [10, 15, 25];
+
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  final preferences = await SharedPreferences.getInstance();
   try {
-    final lesson = await LessonContent.load();
-    runApp(JavaApp(preferences: preferences, lesson: lesson));
+    final preferences = await SharedPreferences.getInstance();
+    final lessons = await LessonContent.loadAll();
+    final directory = await getDatabasesPath();
+    final goalChoice = preferences.getInt('onboarding.minutes');
+    final store = await CourseStore.open(
+      factory: databaseFactory,
+      path: '$directory/java_course.db',
+      lessons: lessons,
+      legacyProgress: preferences.getString('learning.progress'),
+      legacyDraft: preferences.getString('lesson.pilhas-lifo.1'),
+      legacyGoal: goalChoice == null
+          ? null
+          : _goals.elementAtOrNull(goalChoice),
+    );
+    runApp(JavaApp(preferences: preferences, store: store));
   } catch (error, stack) {
     FlutterError.reportError(
       FlutterErrorDetails(exception: error, stack: stack),
     );
-    runApp(JavaApp(preferences: preferences));
+    runApp(
+      MaterialApp(
+        title: 'Java em Prática',
+        theme: buildTheme(),
+        home: const Scaffold(
+          body: Center(child: Text('Não foi possível abrir o curso local.')),
+        ),
+      ),
+    );
   }
 }
 
 class JavaApp extends StatefulWidget {
-  const JavaApp({super.key, required this.preferences, this.lesson});
+  const JavaApp({super.key, required this.preferences, required this.store});
 
   final SharedPreferences preferences;
-  final LessonContent? lesson;
+  final CourseStore store;
 
   @override
   State<JavaApp> createState() => _JavaAppState();
 }
 
 class _JavaAppState extends State<JavaApp> {
-  static const onboardingKey = 'onboarding.completed';
+  static const _onboardingKey = 'onboarding.completed';
 
   @override
   Widget build(BuildContext context) {
-    final lesson = widget.lesson;
     return MaterialApp(
       title: 'Java em Prática',
       debugShowCheckedModeBanner: false,
       theme: buildTheme(),
-      home: widget.preferences.getBool(onboardingKey) == true
-          ? Trail(
-              preferences: widget.preferences,
-              lesson: lesson,
-              openLesson: (context) async {
-                if (lesson == null) {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(
-                      content: Text(
-                        'Não foi possível carregar a lição de Pilhas.',
-                      ),
-                    ),
-                  );
-                  return;
-                }
-                await Navigator.of(context).push<void>(
-                  MaterialPageRoute(
-                    builder: (_) => LessonScreen(
-                      content: lesson,
-                      preferences: widget.preferences,
-                    ),
-                  ),
-                );
-              },
-            )
+      home: widget.preferences.getBool(_onboardingKey) == true
+          ? Trail(store: widget.store)
           : Onboarding(
               preferences: widget.preferences,
               onComplete: () async {
+                final minutes =
+                    widget.preferences.getInt('onboarding.minutes') ?? 0;
+                await widget.store.setDailyGoal(_goals[minutes]);
                 final saved = await widget.preferences.setBool(
-                  onboardingKey,
+                  _onboardingKey,
                   true,
                 );
                 if (saved && mounted) setState(() {});

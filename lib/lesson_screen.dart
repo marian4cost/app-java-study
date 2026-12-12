@@ -3,22 +3,17 @@ import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
+import 'course_store.dart';
 import 'exercise_view.dart';
-import 'learning_progress.dart';
 import 'lesson_content.dart';
 import 'theme.dart';
 
 class LessonScreen extends StatefulWidget {
-  const LessonScreen({
-    super.key,
-    required this.content,
-    required this.preferences,
-  });
+  const LessonScreen({super.key, required this.content, required this.store});
 
   final LessonContent content;
-  final SharedPreferences preferences;
+  final CourseStore store;
 
   @override
   State<LessonScreen> createState() => _LessonScreenState();
@@ -27,35 +22,46 @@ class LessonScreen extends StatefulWidget {
 class _LessonScreenState extends State<LessonScreen> {
   final _scroll = ScrollController();
   final _missed = <int>[];
-  final _charged = <int>{};
   bool _practicing = false;
   bool _busy = false;
   int _card = 0;
+  int _frameIndex = 0;
   int _position = 0;
   int? _earned;
   Object? _response;
   bool? _correct;
-  late final _progress = LearningProgress(widget.preferences);
+  static const _startingLives = 5;
+  int _lives = _startingLives;
+  bool _lifeDialogOpen = false;
+  bool _reviewOnly = false;
 
   LessonContent get _lesson => widget.content;
   int get _count => _lesson.exercises.length;
   bool get _reviewing => _position == _count;
   int get _index => _reviewing ? _missed.first : _position;
   Exercise get _exercise => _lesson.exercises[_index];
+  List<String> get _currentFrames {
+    final frames = _lesson.cards[_card]['frames'] as List?;
+    return frames?.cast<String>() ?? const [];
+  }
 
   @override
   void initState() {
     super.initState();
-    final stored = widget.preferences.getString(_lesson.draftKey);
+    final stored = widget.store.draft(_lesson);
     if (stored == null) return;
     final draft = jsonDecode(stored) as Json;
     _card = draft['card'] as int;
+    _frameIndex = draft['frameIndex'] as int? ?? 0;
     _position = draft['position'] as int;
     _practicing = draft['practicing'] as bool;
     _missed.addAll((draft['missed'] as List).cast<int>());
-    _charged.addAll((draft['charged'] as List).cast<int>());
     _response = draft['response'];
     _correct = draft['correct'] as bool?;
+    _lives = draft['lives'] as int? ?? _startingLives;
+    if (_lives == 0) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => _showLifeDialog());
+    }
   }
 
   @override
@@ -64,17 +70,19 @@ class _LessonScreenState extends State<LessonScreen> {
     super.dispose();
   }
 
-  Future<bool> _saveDraft() => widget.preferences.setString(
-    _lesson.draftKey,
+  Future<void> _saveDraft() => widget.store.saveDraft(
+    _lesson,
     jsonEncode({
       'card': _card,
+      'frameIndex': _frameIndex,
       'position': _position,
       'practicing': _practicing,
       'missed': _missed,
-      'charged': _charged.toList(),
       'response': _response,
       'correct': _correct,
+      'lives': _lives,
     }),
+    lives: _lives,
   );
 
   void _moveToTop() {
@@ -82,12 +90,28 @@ class _LessonScreenState extends State<LessonScreen> {
   }
 
   void _advanceTheory({bool skip = false}) {
+    if (!skip &&
+        _currentFrames.isNotEmpty &&
+        _frameIndex + 1 < _currentFrames.length) {
+      setState(() => _frameIndex++);
+      unawaited(_saveDraft());
+      return;
+    }
+    _frameIndex = 0;
+    if (_reviewOnly && !skip && _card + 1 == _lesson.cards.length) {
+      setState(() {
+        _reviewOnly = false;
+        _practicing = true;
+      });
+      unawaited(_showLifeDialog());
+      return;
+    }
     _moveToTop();
     setState(() {
-      if (skip || _card + 1 == _lesson.cards.length) {
+      if (!_reviewOnly && (skip || _card + 1 == _lesson.cards.length)) {
         _practicing = true;
       } else {
-        _card++;
+        _card = (_card + 1) % _lesson.cards.length;
       }
     });
     unawaited(_saveDraft());
@@ -96,17 +120,22 @@ class _LessonScreenState extends State<LessonScreen> {
   Future<void> _verify() async {
     final correct = _exercise.isCorrect(_response);
     setState(() => _busy = true);
-    if (!correct && !_reviewing && !_charged.contains(_index)) {
-      final saved = await _progress.useCoffee();
-      if (!mounted) return;
-      if (saved) _charged.add(_index);
-    }
+    final failedIndex = _index;
     if (!mounted) return;
+    final missed = [..._missed];
+    if (!correct) {
+      if (!_reviewing && !missed.contains(failedIndex)) missed.add(failedIndex);
+      _lives = (_lives - 1).clamp(0, _startingLives);
+    }
     setState(() {
       _correct = correct;
+      _missed
+        ..clear()
+        ..addAll(missed);
       _busy = false;
     });
     await _saveDraft();
+    if (!correct && _lives == 0 && mounted) await _showLifeDialog();
   }
 
   Future<void> _advanceExercise() async {
@@ -119,26 +148,30 @@ class _LessonScreenState extends State<LessonScreen> {
         missed.add(missed.removeAt(0));
       }
     } else {
-      if (_correct == false) missed.add(position);
       position++;
+    }
+
+    if (_correct == false && _lives == 0) return;
+
+    if (_correct == false) {
+      _moveToTop();
+      setState(() {
+        _position = position;
+        _missed
+          ..clear()
+          ..addAll(missed);
+        _correct = null;
+        _response = null;
+      });
+      await _saveDraft();
+      return;
     }
 
     if (position == _count && missed.isEmpty) {
       setState(() => _busy = true);
-      final xp = await _progress.complete(_lesson.xp);
+      final xp = await widget.store.complete(_lesson);
       if (!mounted) return;
-      if (xp == null) {
-        setState(() => _busy = false);
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text(
-              'Não foi possível salvar sua conclusão. Tente novamente.',
-            ),
-          ),
-        );
-        return;
-      }
-      await widget.preferences.remove(_lesson.draftKey);
+      await widget.store.saveDraft(_lesson, null, lives: _startingLives);
       if (mounted) {
         setState(() {
           _earned = xp;
@@ -160,6 +193,68 @@ class _LessonScreenState extends State<LessonScreen> {
     await _saveDraft();
   }
 
+  Future<void> _showLifeDialog() async {
+    if (!mounted || _lives > 0 || _lifeDialogOpen || _earned != null) return;
+    _lifeDialogOpen = true;
+    await _saveDraft();
+    if (!mounted) return;
+    await showDialog<void>(
+      context: context,
+      barrierDismissible: false,
+      builder: (dialog) => AlertDialog(
+        icon: const Icon(Icons.favorite_border_rounded, color: amber, size: 36),
+        title: const Text('Suas vidas acabaram!'),
+        content: Text(
+          '${_exercise.feedback['retry']}\n\nRevise o Cartão de Bolso e tente novamente.',
+          textAlign: TextAlign.center,
+        ),
+        actionsAlignment: MainAxisAlignment.center,
+        actions: [
+          TextButton(
+            onPressed: () {
+              Navigator.pop(dialog);
+              _moveToTop();
+              setState(() {
+                _reviewOnly = true;
+                _practicing = false;
+                _card = 0;
+                _frameIndex = 0;
+                _correct = null;
+                _response = null;
+              });
+              unawaited(_saveDraft());
+            },
+            child: const Text('Revisar teoria da fase'),
+          ),
+          FilledButton(
+            onPressed: () async {
+              Navigator.pop(dialog);
+              await _restart();
+            },
+            child: const Text('Reiniciar lição'),
+          ),
+        ],
+      ),
+    );
+    _lifeDialogOpen = false;
+  }
+
+  Future<void> _restart() async {
+    _moveToTop();
+    setState(() {
+      _missed.clear();
+      _practicing = false;
+      _reviewOnly = false;
+      _card = 0;
+      _frameIndex = 0;
+      _position = 0;
+      _response = null;
+      _correct = null;
+      _lives = _startingLives;
+    });
+    await _saveDraft();
+  }
+
   @override
   Widget build(BuildContext context) {
     return PopScope(
@@ -177,7 +272,7 @@ class _LessonScreenState extends State<LessonScreen> {
           ),
           title: _earned == null ? _buildProgress() : const Text('Conclusão'),
           actions: [
-            if (!_practicing)
+            if (!_practicing && !_reviewOnly)
               TextButton(
                 onPressed: () => _advanceTheory(skip: true),
                 child: const Text('Praticar', style: TextStyle(color: amber)),
@@ -185,16 +280,18 @@ class _LessonScreenState extends State<LessonScreen> {
             Padding(
               padding: const EdgeInsets.only(right: 16, left: 5),
               child: Semantics(
-                label: 'Cafés: ${_progress.coffees}',
-                excludeSemantics: true,
+                label: 'Vidas: $_lives de $_startingLives',
                 child: Row(
+                  mainAxisSize: MainAxisSize.min,
                   children: [
-                    const Icon(Icons.coffee_outlined, color: amber, size: 19),
-                    const SizedBox(width: 4),
-                    Text(
-                      '${_progress.coffees}',
-                      style: const TextStyle(fontWeight: FontWeight.w800),
-                    ),
+                    for (var index = 0; index < _startingLives; index++)
+                      Icon(
+                        Icons.favorite_rounded,
+                        size: 17,
+                        color: index < _lives
+                            ? const Color(0xFFFF6680)
+                            : border,
+                      ),
                   ],
                 ),
               ),
@@ -230,8 +327,14 @@ class _LessonScreenState extends State<LessonScreen> {
   }
 
   Widget _buildProgress() {
-    final value = _practicing ? (_position - _missed.length) / _count : 0.0;
-    final label = !_practicing
+    final value = _practicing
+        ? (_position - _missed.length) / _count
+        : _reviewOnly
+        ? (_card + 1) / _lesson.cards.length
+        : 0.0;
+    final label = _reviewOnly
+        ? 'Revisão · ${_card + 1} de ${_lesson.cards.length}'
+        : !_practicing
         ? 'Teoria ${_card + 1} de ${_lesson.cards.length}'
         : _reviewing
         ? 'Reforço · ${_missed.length} restante${_missed.length == 1 ? '' : 's'}'
@@ -381,7 +484,71 @@ class _LessonScreenState extends State<LessonScreen> {
             ),
           ),
         ),
+        if (_currentFrames.isNotEmpty) _buildTrace(_currentFrames),
+        if (_lesson.setup['stdin'] is String) ...[
+          const SizedBox(height: 12),
+          const Text(
+            'Entrada do programa',
+            style: TextStyle(color: muted, fontWeight: FontWeight.w800),
+          ),
+          const SizedBox(height: 6),
+          CodePanel(code: _lesson.setup['stdin'] as String),
+        ],
       ],
+    );
+  }
+
+  Widget _buildTrace(List<String> frames) {
+    final frame = _frameIndex.clamp(0, frames.length - 1);
+    return Padding(
+      padding: const EdgeInsets.only(top: 14),
+      child: Container(
+        padding: const EdgeInsets.all(12),
+        decoration: BoxDecoration(
+          color: surface,
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(color: border),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(
+              'Rastreamento · etapa ${frame + 1} de ${frames.length}',
+              style: const TextStyle(color: mint, fontWeight: FontWeight.w800),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              frames[frame],
+              style: const TextStyle(fontFamily: 'monospace'),
+            ),
+            Row(
+              children: [
+                IconButton(
+                  tooltip: 'Etapa anterior',
+                  onPressed: frame == 0
+                      ? null
+                      : () => setState(() => _frameIndex--),
+                  icon: const Icon(Icons.chevron_left),
+                ),
+                Expanded(
+                  child: LinearProgressIndicator(
+                    value: (frame + 1) / frames.length,
+                    color: mint,
+                    backgroundColor: border,
+                  ),
+                ),
+                IconButton(
+                  tooltip: 'Próxima etapa',
+                  onPressed: frame + 1 >= frames.length
+                      ? null
+                      : () => setState(() => _frameIndex++),
+                  icon: const Icon(Icons.chevron_right),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
     );
   }
 
@@ -407,7 +574,7 @@ class _LessonScreenState extends State<LessonScreen> {
           key: ValueKey((_position, _index)),
           exercise: exercise,
           response: _response,
-          enabled: _correct == null && !_busy,
+          enabled: _lives > 0 && _correct == null && !_busy,
           onChanged: (response) {
             setState(() => _response = response);
             unawaited(_saveDraft());
@@ -422,10 +589,20 @@ class _LessonScreenState extends State<LessonScreen> {
     String label;
     VoidCallback? action;
     if (!_practicing) {
-      label = _card == _lesson.cards.length - 1
+      label =
+          _currentFrames.isNotEmpty && _frameIndex + 1 < _currentFrames.length
+          ? 'Próxima etapa'
+          : _reviewOnly
+          ? _card == _lesson.cards.length - 1
+                ? 'Voltar às vidas'
+                : 'Próximo cartão'
+          : _card == _lesson.cards.length - 1
           ? 'Ir aos exercícios'
           : 'Próximo';
       action = _advanceTheory;
+    } else if (_lives == 0) {
+      label = 'Recuperar vidas';
+      action = _busy ? null : _showLifeDialog;
     } else if (correct != null) {
       label = 'Continuar';
       action = _busy ? null : _advanceExercise;

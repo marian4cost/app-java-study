@@ -108,7 +108,7 @@ class _ExerciseViewState extends State<ExerciseView> {
             ),
         ],
       ),
-      ExerciseType.memory => _buildStack(),
+      ExerciseType.memory => _buildMemory(),
     };
   }
 
@@ -245,10 +245,13 @@ class _ExerciseViewState extends State<ExerciseView> {
     );
   }
 
-  Widget _buildStack() {
-    final run = StackRun.replay(exercise.scene, sequence);
-    final full = sequence.length >= 32;
-    final reducedMotion = MediaQuery.disableAnimationsOf(context);
+  Widget _buildMemory() {
+    final run = MemoryRun.replay(exercise.scene, sequence);
+    final structure = exercise.scene['structure'] as String;
+    final values = run.values;
+    final ordered = structure == 'stack' || structure == 'call_stack'
+        ? values.reversed.toList()
+        : values;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -261,61 +264,17 @@ class _ExerciseViewState extends State<ExerciseView> {
           child: Column(
             children: [
               AnimatedSwitcher(
-                duration: reducedMotion
+                duration: MediaQuery.disableAnimationsOf(context)
                     ? Duration.zero
-                    : const Duration(milliseconds: 220),
-                transitionBuilder: (child, animation) =>
-                    SizeTransition(sizeFactor: animation, child: child),
-                child: Column(
-                  key: ValueKey(run.values.join(',')),
-                  children: [
-                    if (run.values.isEmpty)
-                      const Text('Pilha vazia', style: TextStyle(color: muted)),
-                    for (final (i, value)
-                        in run.values.reversed.take(6).indexed)
-                      Padding(
-                        padding: const EdgeInsets.only(bottom: 4),
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            Container(
-                              width: 82,
-                              padding: const EdgeInsets.symmetric(vertical: 5),
-                              decoration: BoxDecoration(
-                                color: i == 0
-                                    ? const Color(0xFF165143)
-                                    : surface,
-                                border: Border.all(
-                                  color: i == 0 ? mint : border,
-                                ),
-                                borderRadius: BorderRadius.circular(6),
-                              ),
-                              child: Text(
-                                '$value',
-                                textAlign: TextAlign.center,
-                                style: const TextStyle(
-                                  fontFamily: 'monospace',
-                                  fontWeight: FontWeight.w800,
-                                ),
-                              ),
-                            ),
-                            if (i == 0)
-                              const Padding(
-                                padding: EdgeInsets.only(left: 8),
-                                child: Text(
-                                  '← topo',
-                                  style: TextStyle(color: mint),
-                                ),
-                              ),
-                          ],
-                        ),
-                      ),
-                    if (run.values.length > 6)
-                      Text('+${run.values.length - 6} na base'),
-                  ],
+                    : const Duration(milliseconds: 200),
+                child: KeyedSubtree(
+                  key: ValueKey((structure, run.head, ordered.join(','))),
+                  child: run.capacity == null
+                      ? _memoryDiagram(structure, ordered)
+                      : _circularQueue(run),
                 ),
               ),
-              const SizedBox(height: 6),
+              const SizedBox(height: 8),
               Semantics(
                 liveRegion: true,
                 child: Text(run.status, textAlign: TextAlign.center),
@@ -331,7 +290,7 @@ class _ExerciseViewState extends State<ExerciseView> {
             for (final action
                 in (exercise.scene['actions'] as List).cast<Json>())
               OutlinedButton(
-                onPressed: enabled && !full
+                onPressed: enabled && sequence.length < 32
                     ? () => widget.onChanged([
                         ...sequence,
                         action['id'] as String,
@@ -361,6 +320,125 @@ class _ExerciseViewState extends State<ExerciseView> {
           ],
         ),
       ],
+    );
+  }
+
+  Widget _memoryDiagram(String structure, List<int> values) {
+    final callStack = structure == 'call_stack';
+    final linked = structure == 'linked_list';
+    if (values.isEmpty) {
+      return Text(
+        linked ? 'head → null' : 'Estrutura vazia',
+        style: const TextStyle(color: muted),
+      );
+    }
+    final shown = values.take(6).toList(growable: false);
+    if (structure == 'stack' || callStack) {
+      return Column(
+        children: [
+          for (final (index, value) in shown.indexed)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 4),
+              child: _memoryBlock(
+                callStack ? 'quadro n=$value' : '$value',
+                label: index == 0
+                    ? (callStack ? 'chamada atual' : 'topo')
+                    : null,
+              ),
+            ),
+          if (shown.length < values.length)
+            Text('+${values.length - shown.length} na base'),
+        ],
+      );
+    }
+    return Wrap(
+      alignment: WrapAlignment.center,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      spacing: 5,
+      runSpacing: 6,
+      children: [
+        for (final (index, value) in shown.indexed) ...[
+          _memoryBlock(
+            '$value',
+            label: index == 0
+                ? linked
+                      ? 'head'
+                      : (values.length == 1 ? 'início / fim' : 'início')
+                : !linked && index == values.length - 1
+                ? 'fim'
+                : null,
+          ),
+          if (index < shown.length - 1)
+            Text(
+              '→',
+              semanticsLabel: linked ? 'next' : 'seguinte',
+              style: const TextStyle(color: mint, fontWeight: FontWeight.w900),
+            ),
+        ],
+        if (shown.length < values.length)
+          Text('… +${values.length - shown.length}')
+        else if (linked)
+          const Text(
+            '→ null',
+            style: TextStyle(color: muted, fontFamily: 'monospace'),
+          ),
+      ],
+    );
+  }
+
+  Widget _circularQueue(MemoryRun run) {
+    final cells = run.slots;
+    final next = (run.head + run.values.length) % cells.length;
+    return Column(
+      children: [
+        Text(
+          'Fila circular · capacidade ${cells.length}',
+          style: const TextStyle(color: muted),
+        ),
+        const SizedBox(height: 8),
+        Wrap(
+          spacing: 5,
+          runSpacing: 5,
+          alignment: WrapAlignment.center,
+          children: [
+            for (final (index, value) in cells.indexed)
+              _memoryBlock(
+                '[$index] ${value ?? '·'}',
+                label: switch ((index == run.head, index == next)) {
+                  (true, true) => 'frente / fim',
+                  (true, false) => 'frente',
+                  (false, true) => 'próximo fim',
+                  _ => null,
+                },
+              ),
+          ],
+        ),
+      ],
+    );
+  }
+
+  Widget _memoryBlock(String value, {String? label}) {
+    return Container(
+      constraints: const BoxConstraints(minWidth: 56),
+      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
+      decoration: BoxDecoration(
+        color: label != null ? const Color(0xFF165143) : surface,
+        border: Border.all(color: label != null ? mint : border),
+        borderRadius: BorderRadius.circular(6),
+      ),
+      child: Column(
+        children: [
+          Text(
+            value,
+            style: const TextStyle(
+              fontFamily: 'monospace',
+              fontWeight: FontWeight.w800,
+            ),
+          ),
+          if (label != null)
+            Text(label, style: const TextStyle(color: mint, fontSize: 11)),
+        ],
+      ),
     );
   }
 }
