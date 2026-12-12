@@ -1,5 +1,15 @@
 # Java gamificado para celular
 
+## MVP Flutter
+
+```sh
+flutter pub get
+flutter test
+flutter run
+```
+
+O app abre na fase Pilhas para permitir o teste da lição piloto desde o primeiro acesso. O onboarding, as tentativas, o progresso, os cafés e o cartão desbloqueado são guardados no dispositivo. `pilhas.json` é o asset de autoria lido pelo app. Filas, Listas encadeadas, Recursividade, sincronização, ranking online e execução no Playground estão previstos na especificação abaixo.
+
 Especificação do MVP para Android e iOS. A primeira visita leva da calibração à primeira micro-lição de 3 a 5 minutos. A trilha registra uma sequência obrigatória, e o índice dá acesso direto à consulta e à revisão. As capturas de Motiro e Duolingo orientam a hierarquia das telas, o mapa e a interação por toque. A identidade usa tipografia, ícones e componentes próprios.
 
 ## 1. Fluxo e wireframes textuais

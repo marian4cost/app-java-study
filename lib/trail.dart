@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'learning_progress.dart';
+import 'lesson_content.dart';
 import 'theme.dart';
 
 class Trail extends StatefulWidget {
@@ -8,12 +10,12 @@ class Trail extends StatefulWidget {
     super.key,
     required this.preferences,
     this.openLesson,
-    this.pocketCard,
+    this.lesson,
   });
 
   final SharedPreferences preferences;
   final Future<void> Function(BuildContext context)? openLesson;
-  final Widget? pocketCard;
+  final LessonContent? lesson;
 
   @override
   State<Trail> createState() => _TrailState();
@@ -49,9 +51,9 @@ class _TrailState extends State<Trail> {
     ),
   ];
 
-  bool get _completed =>
-      widget.preferences.getBool('pilhas.completed') ?? false;
-  int get _xp => widget.preferences.getInt('pilhas.xp') ?? 0;
+  late final _progress = LearningProgress(widget.preferences);
+  bool get _completed => _progress.completed;
+  int get _xp => _progress.xp;
 
   Future<void> _showTopic(int index) async {
     final topic = _topics[index];
@@ -68,8 +70,8 @@ class _TrailState extends State<Trail> {
       showDragHandle: true,
       backgroundColor: surface,
       builder: (sheet) => _SheetBody(
-        title: 'Pilhas e o topo',
-        subtitle: 'LIFO · 4 min',
+        title: widget.lesson?.title ?? 'Pilhas e o topo',
+        subtitle: 'LIFO · ${widget.lesson?.minutes ?? 4} min',
         child: SizedBox(
           width: double.infinity,
           child: FilledButton(
@@ -77,7 +79,13 @@ class _TrailState extends State<Trail> {
             onPressed: widget.openLesson == null
                 ? null
                 : () => Navigator.pop(sheet, true),
-            child: Text(_completed ? 'Revisar lição' : 'Começar +25 XP'),
+            child: Text(
+              widget.preferences.containsKey(widget.lesson?.draftKey ?? '')
+                  ? 'Retomar lição'
+                  : _completed
+                  ? 'Revisar lição'
+                  : 'Começar +${widget.lesson?.xp ?? 25} XP',
+            ),
           ),
         ),
       ),
@@ -101,11 +109,31 @@ class _TrailState extends State<Trail> {
   }
 
   void _showCard() {
+    final lesson = widget.lesson;
     _showDetails(
       'Cartão de Bolso',
       'Pilhas · LIFO',
-      _completed && widget.pocketCard != null
-          ? widget.pocketCard!
+      _completed && lesson != null
+          ? Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  lesson.pocketCard['title'] as String,
+                  style: Theme.of(context).textTheme.titleMedium,
+                ),
+                const SizedBox(height: 10),
+                for (final text
+                    in (lesson.pocketCard['bullets'] as List).cast<String>())
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 8),
+                    child: Text('• $text'),
+                  ),
+                Text(
+                  'DevNotes · seção ${lesson.source['section']} · pp. ${(lesson.source['pages'] as List).join('–')}',
+                  style: const TextStyle(color: muted),
+                ),
+              ],
+            )
           : const Text('Conclua a lição de Pilhas para liberar o resumo.'),
     );
   }
@@ -131,13 +159,13 @@ class _TrailState extends State<Trail> {
             _Metric(
               icon: Icons.local_fire_department_outlined,
               label: 'Ofensiva',
-              value: _completed ? 1 : 0,
+              value: _progress.streak,
             ),
             const SizedBox(width: 12),
             _Metric(
               icon: Icons.coffee_outlined,
               label: 'Cafés',
-              value: widget.preferences.getInt('pilhas.coffees') ?? 5,
+              value: _progress.coffees,
             ),
             const SizedBox(width: 4),
             IconButton(
