@@ -28,7 +28,10 @@ void main() {
     await tester.tap(find.text('Começar'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Trilha Java'), findsOneWidget);
+    expect(find.text('Estruturas de Dados 1'), findsOneWidget);
+    await tester.tap(find.text('Pilhas'));
+    await tester.pumpAndSettle();
+    expect(find.text('Começar +25 XP'), findsOneWidget);
     expect(preferences.getInt('onboarding.social'), 0);
     expect(preferences.getInt('onboarding.level'), 0);
     expect(preferences.getBool('onboarding.completed'), true);

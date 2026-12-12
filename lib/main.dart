@@ -3,6 +3,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'onboarding.dart';
 import 'theme.dart';
+import 'trail.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -28,7 +29,7 @@ class _JavaAppState extends State<JavaApp> {
       debugShowCheckedModeBanner: false,
       theme: buildTheme(),
       home: widget.preferences.getBool(onboardingKey) == true
-          ? const Scaffold(body: Center(child: Text('Trilha Java')))
+          ? Trail(preferences: widget.preferences)
           : Onboarding(
               preferences: widget.preferences,
               onComplete: () async {
