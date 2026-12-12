@@ -1,0 +1,222 @@
+{
+  "schemaVersion": 1,
+  "worldId": "estaticas",
+  "phaseId": "matrizes",
+  "id": "matrizes",
+  "revision": 1,
+  "position": 1,
+  "title": "Ler uma matriz",
+  "objective": "Acessar linhas e colunas de um array bidimensional.",
+  "estimatedSeconds": 240,
+  "xp": 25,
+  "source": {
+    "title": "Estruturas de Dados em Java",
+    "url": "https://github.com/marian4cost/DevNotes/blob/aee6ecdca5dccc2281006e56eca7acf513737697/Estruturas_de_Dados_Java.pdf#page=3",
+    "section": "7.1",
+    "pages": [
+      3
+    ]
+  },
+  "setup": {
+    "imports": [],
+    "body": ""
+  },
+  "cards": [
+    {
+      "title": "[][]",
+      "text": "Uma matriz é um array de arrays. Cada par de índices escolhe linha e coluna.",
+      "highlights": [
+        "[][]"
+      ],
+      "code": "int[][] m = {{1, 2}, {3, 4}};\nSystem.out.println(m[1][0]);",
+      "stdout": "3"
+    },
+    {
+      "title": "Length",
+      "text": "A quantidade de linhas vem de length. Cada linha também tem seu próprio length.",
+      "highlights": [
+        "length"
+      ],
+      "code": "int[][] m = {{2, 4, 6}, {8, 10, 12}};\nSystem.out.println(m.length + \" \" + m[0].length);",
+      "stdout": "2 3"
+    },
+    {
+      "title": "For",
+      "text": "Um laço percorre as linhas. Outro percorre as colunas de cada linha.",
+      "highlights": [
+        "for"
+      ],
+      "code": "int[][] m = {{1, 2}, {3, 4}};\nfor (int[] linha : m) for (int n : linha) System.out.print(n);",
+      "stdout": "1234"
+    }
+  ],
+  "exercises": [
+    {
+      "id": "matrizes-trace",
+      "type": "trace",
+      "skillId": "matrizes",
+      "prompt": "Qual saída aparece no console?",
+      "code": "int[][] m = {{1, 2}, {3, 4}};\nSystem.out.println(m[0][1]);",
+      "options": [
+        {
+          "id": "b",
+          "text": "3"
+        },
+        {
+          "id": "a",
+          "text": "2"
+        },
+        {
+          "id": "c",
+          "text": "4"
+        }
+      ],
+      "answer": "a",
+      "feedback": {
+        "correct": "Você previu a saída. Leia primeiro a linha 0, depois a coluna 1.",
+        "retry": "Leia primeiro a linha 0, depois a coluna 1."
+      }
+    },
+    {
+      "id": "matrizes-parsons",
+      "type": "parsons",
+      "skillId": "matrizes",
+      "prompt": "Declare a matriz. Percorra primeiro suas linhas, depois suas colunas.",
+      "blocks": [
+        {
+          "id": "d",
+          "text": "for (int j = 0; j < m[i].length; j++)"
+        },
+        {
+          "id": "a",
+          "text": "System.out.println(m[i][j]);"
+        },
+        {
+          "id": "c",
+          "text": "for (int i = 0; i < m.length; i++)"
+        },
+        {
+          "id": "b",
+          "text": "int[][] m = {{1, 2}, {3, 4}};"
+        }
+      ],
+      "answer": [
+        "b",
+        "c",
+        "d",
+        "a"
+      ],
+      "stdout": "1\n2\n3\n4\n",
+      "feedback": {
+        "correct": "Sequência certa. Declare a matriz antes de percorrer as linhas e só depois as colunas.",
+        "retry": "Declare a matriz antes de percorrer as linhas e só depois as colunas."
+      }
+    },
+    {
+      "id": "matrizes-lacunas",
+      "type": "fill_blank",
+      "skillId": "matrizes",
+      "prompt": "Escolha os tokens que completam o código.",
+      "code": "int[][] t = {{5, 7}, {9, 11}};\nSystem.out.println(t[{{linha}}][1]);",
+      "slots": [
+        "linha"
+      ],
+      "tokens": [
+        {
+          "id": "token_1",
+          "text": "1"
+        },
+        {
+          "id": "token_2",
+          "text": "2"
+        },
+        {
+          "id": "token_3",
+          "text": "-1"
+        }
+      ],
+      "answer": {
+        "linha": "token_1"
+      },
+      "stdout": "11\n",
+      "feedback": {
+        "correct": "Lacuna preenchida. A segunda coluna já foi selecionada. Em qual linha ela vale 11?",
+        "retry": "A segunda coluna já foi selecionada. Em qual linha ela vale 11?"
+      }
+    },
+    {
+      "id": "matrizes-bug",
+      "type": "spot_error",
+      "skillId": "matrizes",
+      "prompt": "Toque na linha que lança uma exceção em execução.",
+      "lines": [
+        {
+          "id": "a",
+          "text": "int[][] tabela = {{1, 2}, {3, 4}};"
+        },
+        {
+          "id": "b",
+          "text": "int linha = 1;"
+        },
+        {
+          "id": "c",
+          "text": "System.out.println(tabela[linha][2]);"
+        }
+      ],
+      "answer": "c",
+      "exception": "ArrayIndexOutOfBoundsException",
+      "feedback": {
+        "correct": "Linha correta. A linha existe, mas nessa matriz cada linha só tem colunas 0 e 1.",
+        "retry": "A linha existe, mas nessa matriz cada linha só tem colunas 0 e 1."
+      }
+    },
+    {
+      "id": "matrizes-revisao",
+      "type": "trace",
+      "skillId": "matrizes",
+      "prompt": "Qual é a saída desta outra situação?",
+      "code": "int[][] m = {{2, 4, 6}, {8, 10, 12}};\nSystem.out.println(m.length + \" \" + m[0].length);",
+      "options": [
+        {
+          "id": "a",
+          "text": "2 3"
+        },
+        {
+          "id": "c",
+          "text": "sem saída"
+        },
+        {
+          "id": "b",
+          "text": "0"
+        }
+      ],
+      "answer": "a",
+      "feedback": {
+        "correct": "Você previu a saída. m.length conta as linhas; m[0].length conta as colunas da primeira linha.",
+        "retry": "m.length conta as linhas; m[0].length conta as colunas da primeira linha."
+      }
+    }
+  ],
+  "pocketCard": {
+    "id": "matrizes-cartao",
+    "unlockAfterPhaseId": "matrizes",
+    "title": "Matrizes",
+    "bullets": [
+      "Uma matriz é um array de arrays. Cada par de índices escolhe linha e coluna.",
+      "A quantidade de linhas vem de length. Cada linha também tem seu próprio length.",
+      "Um laço percorre as linhas. Outro percorre as colunas de cada linha."
+    ],
+    "recursos_extras": [
+      {
+        "type": "article",
+        "title": "Java: arrays multidimensionais",
+        "url": "https://www.w3schools.com/java/java_arrays_multi.asp"
+      },
+      {
+        "type": "video",
+        "title": "Matrizes em Java · Loiane Groner",
+        "url": "https://www.youtube.com/watch?v=P66G0rxdL-k"
+      }
+    ]
+  }
+}

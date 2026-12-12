@@ -1,0 +1,224 @@
+{
+  "schemaVersion": 1,
+  "worldId": "controle",
+  "phaseId": "condicionais",
+  "id": "condicionais",
+  "revision": 1,
+  "position": 1,
+  "title": "Decidir com Java",
+  "objective": "Selecionar o ramo correto usando if, else-if e switch.",
+  "estimatedSeconds": 240,
+  "xp": 25,
+  "source": {
+    "title": "Lógica e Introdução ao Java",
+    "url": "https://github.com/marian4cost/DevNotes/blob/aee6ecdca5dccc2281006e56eca7acf513737697/Fundamentos_Programação_Java.pdf#page=6",
+    "section": "2.1–2.2",
+    "pages": [
+      6,
+      7
+    ]
+  },
+  "setup": {
+    "imports": [],
+    "body": ""
+  },
+  "cards": [
+    {
+      "title": "If",
+      "text": "if executa seu bloco quando a condição é verdadeira. else cobre o outro caso.",
+      "highlights": [
+        "if",
+        "else"
+      ],
+      "code": "int nota = 8;\nif (nota >= 7) System.out.println(\"Aprovado\"); else System.out.println(\"Estude\");",
+      "stdout": "Aprovado"
+    },
+    {
+      "title": "Else if",
+      "text": "else if testa outra condição. A primeira condição verdadeira encerra a cadeia.",
+      "highlights": [
+        "else if"
+      ],
+      "code": "int pontos = 12;\nif (pontos >= 20) System.out.println(\"ouro\"); else if (pontos >= 10) System.out.println(\"prata\"); else System.out.println(\"bronze\");",
+      "stdout": "prata"
+    },
+    {
+      "title": "Switch",
+      "text": "switch escolhe entre casos fixos. break encerra o caso selecionado.",
+      "highlights": [
+        "switch",
+        "break"
+      ],
+      "code": "int dia = 2;\nswitch (dia) { case 1: System.out.println(\"seg\"); break; case 2: System.out.println(\"ter\"); break; default: System.out.println(\"outro\"); }",
+      "stdout": "ter"
+    }
+  ],
+  "exercises": [
+    {
+      "id": "condicionais-trace",
+      "type": "trace",
+      "skillId": "condicionais",
+      "prompt": "Qual saída aparece no console?",
+      "code": "int n = 6;\nSystem.out.println(n % 2 == 0 ? \"par\" : \"ímpar\");",
+      "options": [
+        {
+          "id": "a",
+          "text": "par"
+        },
+        {
+          "id": "b",
+          "text": "ímpar"
+        },
+        {
+          "id": "c",
+          "text": "6"
+        }
+      ],
+      "answer": "a",
+      "feedback": {
+        "correct": "Você previu a saída. Teste n % 2 == 0. O ternário escolhe a opção antes do : quando a condição é verdadeira.",
+        "retry": "Teste n % 2 == 0. O ternário escolhe a opção antes do : quando a condição é verdadeira."
+      }
+    },
+    {
+      "id": "condicionais-parsons",
+      "type": "parsons",
+      "skillId": "condicionais",
+      "prompt": "Declare saldo e monte um if/else que imprima sim para saldo positivo.",
+      "blocks": [
+        {
+          "id": "c",
+          "text": "int saldo = 4;"
+        },
+        {
+          "id": "b",
+          "text": "if (saldo > 0) System.out.println(\"sim\");"
+        },
+        {
+          "id": "a",
+          "text": "else System.out.println(\"não\");"
+        }
+      ],
+      "answer": [
+        "c",
+        "b",
+        "a"
+      ],
+      "stdout": "sim\n",
+      "feedback": {
+        "correct": "Sequência certa. Declare saldo primeiro. Depois associe o else ao if.",
+        "retry": "Declare saldo primeiro. Depois associe o else ao if."
+      }
+    },
+    {
+      "id": "condicionais-lacunas",
+      "type": "fill_blank",
+      "skillId": "condicionais",
+      "prompt": "Escolha os tokens que completam o código.",
+      "code": "int valor = 5;\nif (valor > {{limite}}) System.out.println(\"passou\");",
+      "slots": [
+        "limite"
+      ],
+      "tokens": [
+        {
+          "id": "token_1",
+          "text": "3"
+        },
+        {
+          "id": "token_2",
+          "text": "8"
+        },
+        {
+          "id": "token_3",
+          "text": "5"
+        }
+      ],
+      "answer": {
+        "limite": "token_1"
+      },
+      "stdout": "passou\n",
+      "feedback": {
+        "correct": "Lacuna preenchida. A condição deve permitir que 5 passe. Observe que > é estrito.",
+        "retry": "A condição deve permitir que 5 passe. Observe que > é estrito."
+      }
+    },
+    {
+      "id": "condicionais-bug",
+      "type": "spot_error",
+      "skillId": "condicionais",
+      "prompt": "Toque na linha que lança uma exceção em execução.",
+      "lines": [
+        {
+          "id": "a",
+          "text": "int[] dados = {1, 2};"
+        },
+        {
+          "id": "b",
+          "text": "if (dados.length == 2) {"
+        },
+        {
+          "id": "c",
+          "text": "    System.out.println(dados[2]);"
+        },
+        {
+          "id": "d",
+          "text": "}"
+        }
+      ],
+      "answer": "c",
+      "exception": "ArrayIndexOutOfBoundsException",
+      "feedback": {
+        "correct": "Linha correta. Leia a condição antes de entrar no ramo. Qual instrução usa um índice fora do vetor?",
+        "retry": "Leia a condição antes de entrar no ramo. Qual instrução usa um índice fora do vetor?"
+      }
+    },
+    {
+      "id": "condicionais-revisao",
+      "type": "trace",
+      "skillId": "condicionais",
+      "prompt": "Qual é a saída desta outra situação?",
+      "code": "int pontos = 12;\nif (pontos >= 20) System.out.println(\"ouro\"); else if (pontos >= 10) System.out.println(\"prata\"); else System.out.println(\"bronze\");",
+      "options": [
+        {
+          "id": "b",
+          "text": "0"
+        },
+        {
+          "id": "a",
+          "text": "prata"
+        },
+        {
+          "id": "c",
+          "text": "sem saída"
+        }
+      ],
+      "answer": "a",
+      "feedback": {
+        "correct": "Você previu a saída. A primeira condição verdadeira decide a mensagem. 12 alcança 10, mas fica abaixo de 20.",
+        "retry": "A primeira condição verdadeira decide a mensagem. 12 alcança 10, mas fica abaixo de 20."
+      }
+    }
+  ],
+  "pocketCard": {
+    "id": "condicionais-cartao",
+    "unlockAfterPhaseId": "condicionais",
+    "title": "Decisões em Java",
+    "bullets": [
+      "if executa seu bloco quando a condição é verdadeira. else cobre o outro caso.",
+      "else if testa outra condição. A primeira condição verdadeira encerra a cadeia.",
+      "switch escolhe entre casos fixos. break encerra o caso selecionado."
+    ],
+    "recursos_extras": [
+      {
+        "type": "article",
+        "title": "Java: instruções if e switch",
+        "url": "https://dev.java/learn/language-basics/"
+      },
+      {
+        "type": "video",
+        "title": "Estruturas condicionais · Curso em Vídeo",
+        "url": "https://www.youtube.com/watch?v=oNSrBld06qs"
+      }
+    ]
+  }
+}

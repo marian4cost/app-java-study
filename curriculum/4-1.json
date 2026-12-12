@@ -1,0 +1,226 @@
+{
+  "schemaVersion": 1,
+  "worldId": "estaticas",
+  "phaseId": "vetores",
+  "id": "vetores",
+  "revision": 1,
+  "position": 1,
+  "title": "Percorrer vetores",
+  "objective": "Ler e percorrer posições de um array e respeitar seu índice final.",
+  "estimatedSeconds": 240,
+  "xp": 25,
+  "source": {
+    "title": "Estruturas de Dados em Java",
+    "url": "https://github.com/marian4cost/DevNotes/blob/aee6ecdca5dccc2281006e56eca7acf513737697/Estruturas_de_Dados_Java.pdf#page=3",
+    "section": "7.1",
+    "pages": [
+      3
+    ]
+  },
+  "setup": {
+    "imports": [],
+    "body": ""
+  },
+  "cards": [
+    {
+      "title": "Array",
+      "text": "Um array guarda valores do mesmo tipo. Seu tamanho é definido ao criá-lo.",
+      "highlights": [
+        "array"
+      ],
+      "code": "int[] notas = {7, 9};\nSystem.out.println(notas.length);",
+      "stdout": "2"
+    },
+    {
+      "title": "Índice",
+      "text": "O primeiro índice é 0. A posição final é length - 1.",
+      "highlights": [
+        "índice"
+      ],
+      "code": "int[] notas = {7, 9};\nSystem.out.println(notas[1]);",
+      "stdout": "9"
+    },
+    {
+      "title": "Length",
+      "text": "Um percurso termina antes de o índice alcançar length.",
+      "highlights": [
+        "length"
+      ],
+      "code": "int[] valores = {2, 4, 6};\nfor (int v : valores) System.out.print(v);",
+      "stdout": "246"
+    }
+  ],
+  "exercises": [
+    {
+      "id": "vetores-trace",
+      "type": "trace",
+      "skillId": "vetores",
+      "prompt": "Qual saída aparece no console?",
+      "code": "int[] n = {5, 8, 2};\nSystem.out.println(n[2]);",
+      "options": [
+        {
+          "id": "a",
+          "text": "2"
+        },
+        {
+          "id": "b",
+          "text": "8"
+        },
+        {
+          "id": "c",
+          "text": "3"
+        }
+      ],
+      "answer": "a",
+      "feedback": {
+        "correct": "Você previu a saída. Comece a contagem no índice 0 para localizar n[2].",
+        "retry": "Comece a contagem no índice 0 para localizar n[2]."
+      }
+    },
+    {
+      "id": "vetores-parsons",
+      "type": "parsons",
+      "skillId": "vetores",
+      "prompt": "Declare o vetor e use um for para imprimir cada valor da esquerda para a direita.",
+      "blocks": [
+        {
+          "id": "c",
+          "text": "for (int i = 0; i < dados.length; i++) {"
+        },
+        {
+          "id": "d",
+          "text": "}"
+        },
+        {
+          "id": "b",
+          "text": "int[] dados = {3, 4};"
+        },
+        {
+          "id": "a",
+          "text": "System.out.println(dados[i]);"
+        }
+      ],
+      "answer": [
+        "b",
+        "c",
+        "a",
+        "d"
+      ],
+      "stdout": "3\n4\n",
+      "feedback": {
+        "correct": "Sequência certa. Declare dados, abra o for, leia dados[i] e feche o laço.",
+        "retry": "Declare dados, abra o for, leia dados[i] e feche o laço."
+      }
+    },
+    {
+      "id": "vetores-lacunas",
+      "type": "fill_blank",
+      "skillId": "vetores",
+      "prompt": "Escolha os tokens que completam o código.",
+      "code": "int[] valores = {4, 9};\nSystem.out.println(valores[{{indice}}]);",
+      "slots": [
+        "indice"
+      ],
+      "tokens": [
+        {
+          "id": "token_2",
+          "text": "2"
+        },
+        {
+          "id": "token_1",
+          "text": "1"
+        },
+        {
+          "id": "token_3",
+          "text": "-1"
+        }
+      ],
+      "answer": {
+        "indice": "token_1"
+      },
+      "stdout": "9\n",
+      "feedback": {
+        "correct": "Lacuna preenchida. O valor 9 está na segunda posição, cujo índice começa em 1.",
+        "retry": "O valor 9 está na segunda posição, cujo índice começa em 1."
+      }
+    },
+    {
+      "id": "vetores-bug",
+      "type": "spot_error",
+      "skillId": "vetores",
+      "prompt": "Toque na linha que lança uma exceção em execução.",
+      "lines": [
+        {
+          "id": "a",
+          "text": "int[] dados = {5, 6};"
+        },
+        {
+          "id": "b",
+          "text": "for (int i = 0; i <= dados.length; i++) {"
+        },
+        {
+          "id": "c",
+          "text": "System.out.println(dados[i]);"
+        },
+        {
+          "id": "close-loop",
+          "text": "}"
+        }
+      ],
+      "answer": "c",
+      "exception": "ArrayIndexOutOfBoundsException",
+      "feedback": {
+        "correct": "Linha correta. A condição aceita i igual a length. Em qual linha isso acessa uma posição inválida?",
+        "retry": "A condição aceita i igual a length. Em qual linha isso acessa uma posição inválida?"
+      }
+    },
+    {
+      "id": "vetores-revisao",
+      "type": "trace",
+      "skillId": "vetores",
+      "prompt": "Qual é a saída desta outra situação?",
+      "code": "int[] notas = {7, 9};\nSystem.out.println(notas[1]);",
+      "options": [
+        {
+          "id": "a",
+          "text": "9"
+        },
+        {
+          "id": "b",
+          "text": "0"
+        },
+        {
+          "id": "c",
+          "text": "sem saída"
+        }
+      ],
+      "answer": "a",
+      "feedback": {
+        "correct": "Você previu a saída. O índice 1 corresponde à segunda nota.",
+        "retry": "O índice 1 corresponde à segunda nota."
+      }
+    }
+  ],
+  "pocketCard": {
+    "id": "vetores-cartao",
+    "unlockAfterPhaseId": "vetores",
+    "title": "Vetores e índices",
+    "bullets": [
+      "Um array guarda valores do mesmo tipo. Seu tamanho é definido ao criá-lo.",
+      "O primeiro índice é 0. A posição final é length - 1.",
+      "Um percurso termina antes de o índice alcançar length."
+    ],
+    "recursos_extras": [
+      {
+        "type": "article",
+        "title": "Java: arrays",
+        "url": "https://www.w3schools.com/java/java_arrays.asp"
+      },
+      {
+        "type": "video",
+        "title": "Introdução a vetores · Loiane Groner",
+        "url": "https://www.youtube.com/watch?v=K5kaYF4ePS0"
+      }
+    ]
+  }
+}

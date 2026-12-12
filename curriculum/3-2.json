@@ -1,0 +1,225 @@
+{
+  "schemaVersion": 1,
+  "worldId": "poo",
+  "phaseId": "classes-objetos",
+  "id": "classes-objetos",
+  "revision": 1,
+  "position": 1,
+  "title": "Criar objetos",
+  "objective": "Construir uma classe, inicializar atributos e usar this.",
+  "estimatedSeconds": 240,
+  "xp": 25,
+  "source": {
+    "title": "Programação Orientada a Objetos com Java",
+    "url": "https://github.com/marian4cost/DevNotes/blob/aee6ecdca5dccc2281006e56eca7acf513737697/Prog_Orientada_Objetos_Java.pdf#page=2",
+    "section": "2.1–2.3",
+    "pages": [
+      2,
+      3,
+      4
+    ]
+  },
+  "setup": {
+    "imports": [],
+    "body": ""
+  },
+  "cards": [
+    {
+      "title": "Class",
+      "text": "Uma classe descreve atributos e métodos de objetos. new cria uma instância.",
+      "highlights": [
+        "class",
+        "new"
+      ],
+      "code": "class Caixa { int valor; }\nCaixa caixa = new Caixa();\ncaixa.valor = 7;\nSystem.out.println(caixa.valor);",
+      "stdout": "7"
+    },
+    {
+      "title": "Construtor",
+      "text": "O construtor inicializa um objeto no momento em que ele é criado.",
+      "highlights": [
+        "construtor"
+      ],
+      "code": "class Livro { String nome; Livro(String nome) { this.nome = nome; } }\nLivro livro = new Livro(\"Java\");\nSystem.out.println(livro.nome);",
+      "stdout": "Java"
+    },
+    {
+      "title": "This",
+      "text": "this.nome indica o atributo do objeto atual, mesmo quando existe parâmetro com o mesmo nome.",
+      "highlights": [
+        "this"
+      ],
+      "code": "class Perfil { String nome; Perfil(String nome) { this.nome = nome; } }\nSystem.out.println(new Perfil(\"Ana\").nome);",
+      "stdout": "Ana"
+    }
+  ],
+  "exercises": [
+    {
+      "id": "classes-objetos-trace",
+      "type": "trace",
+      "skillId": "classes-objetos",
+      "prompt": "Qual saída aparece no console?",
+      "code": "class Ponto { int x; Ponto(int x) { this.x = x; } }\nSystem.out.println(new Ponto(5).x);",
+      "options": [
+        {
+          "id": "a",
+          "text": "5"
+        },
+        {
+          "id": "b",
+          "text": "0"
+        },
+        {
+          "id": "c",
+          "text": "null"
+        }
+      ],
+      "answer": "a",
+      "feedback": {
+        "correct": "Você previu a saída. O construtor atribui o argumento 5 ao atributo x do objeto.",
+        "retry": "O construtor atribui o argumento 5 ao atributo x do objeto."
+      }
+    },
+    {
+      "id": "classes-objetos-parsons",
+      "type": "parsons",
+      "skillId": "classes-objetos",
+      "prompt": "Monte a classe Moeda com seu atributo e construtor. Depois imprima o valor de uma instância.",
+      "blocks": [
+        {
+          "id": "c",
+          "text": "Moeda(int valor) { this.valor = valor; }"
+        },
+        {
+          "id": "a",
+          "text": "}"
+        },
+        {
+          "id": "d",
+          "text": "System.out.println(new Moeda(2).valor);"
+        },
+        {
+          "id": "b",
+          "text": "class Moeda { int valor;"
+        }
+      ],
+      "answer": [
+        "b",
+        "c",
+        "a",
+        "d"
+      ],
+      "stdout": "2\n",
+      "feedback": {
+        "correct": "Sequência certa. Declare a classe Moeda e o construtor antes de criar a instância.",
+        "retry": "Declare a classe Moeda e o construtor antes de criar a instância."
+      }
+    },
+    {
+      "id": "classes-objetos-lacunas",
+      "type": "fill_blank",
+      "skillId": "classes-objetos",
+      "prompt": "Escolha os tokens que completam o código.",
+      "code": "class Caneca { int ml; Caneca(int ml) { this.ml = ml; } }\nSystem.out.println(new Caneca({{volume}}).ml);",
+      "slots": [
+        "volume"
+      ],
+      "tokens": [
+        {
+          "id": "token_1",
+          "text": "250"
+        },
+        {
+          "id": "token_2",
+          "text": "\"250\""
+        },
+        {
+          "id": "token_3",
+          "text": "250.0"
+        }
+      ],
+      "answer": {
+        "volume": "token_1"
+      },
+      "stdout": "250\n",
+      "feedback": {
+        "correct": "Lacuna preenchida. O construtor grava o valor passado em ml. Qual argumento representa 250 mL?",
+        "retry": "O construtor grava o valor passado em ml. Qual argumento representa 250 mL?"
+      }
+    },
+    {
+      "id": "classes-objetos-bug",
+      "type": "spot_error",
+      "skillId": "classes-objetos",
+      "prompt": "Toque na linha que lança a exceção.",
+      "lines": [
+        {
+          "id": "a",
+          "text": "class Nota { int valor; }"
+        },
+        {
+          "id": "b",
+          "text": "Nota nota = null;"
+        },
+        {
+          "id": "c",
+          "text": "System.out.println(nota.valor);"
+        }
+      ],
+      "answer": "c",
+      "exception": "NullPointerException",
+      "feedback": {
+        "correct": "Linha correta. Procure o acesso ao atributo de uma referência que ainda está null.",
+        "retry": "Procure o acesso ao atributo de uma referência que ainda está null."
+      }
+    },
+    {
+      "id": "classes-objetos-revisao",
+      "type": "trace",
+      "skillId": "classes-objetos",
+      "prompt": "Qual é a saída desta outra situação?",
+      "code": "class Livro { String nome; Livro(String nome) { this.nome = nome; } }\nLivro livro = new Livro(\"Java\");\nSystem.out.println(livro.nome);",
+      "options": [
+        {
+          "id": "a",
+          "text": "Java"
+        },
+        {
+          "id": "c",
+          "text": "sem saída"
+        },
+        {
+          "id": "b",
+          "text": "0"
+        }
+      ],
+      "answer": "a",
+      "feedback": {
+        "correct": "Você previu a saída. this.nome identifica o atributo que recebe o argumento Java.",
+        "retry": "this.nome identifica o atributo que recebe o argumento Java."
+      }
+    }
+  ],
+  "pocketCard": {
+    "id": "classes-objetos-cartao",
+    "unlockAfterPhaseId": "classes-objetos",
+    "title": "Classes e objetos",
+    "bullets": [
+      "Uma classe descreve atributos e métodos de objetos. new cria uma instância.",
+      "O construtor inicializa um objeto no momento em que ele é criado.",
+      "this.nome indica o atributo do objeto atual, mesmo quando existe parâmetro com o mesmo nome."
+    ],
+    "recursos_extras": [
+      {
+        "type": "article",
+        "title": "Java: classes e objetos",
+        "url": "https://dev.java/learn/language-basics/"
+      },
+      {
+        "type": "video",
+        "title": "Classes e objetos · Curso em Vídeo",
+        "url": "https://www.youtube.com/watch?v=wNaoX6VOj54"
+      }
+    ]
+  }
+}

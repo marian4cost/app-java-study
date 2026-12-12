@@ -1,0 +1,223 @@
+{
+  "schemaVersion": 1,
+  "worldId": "fundamentos",
+  "phaseId": "anatomia-java",
+  "id": "anatomia-java",
+  "revision": 1,
+  "position": 1,
+  "title": "Primeiro programa Java",
+  "objective": "Identificar a classe e o método main e imprimir uma mensagem.",
+  "estimatedSeconds": 240,
+  "xp": 25,
+  "source": {
+    "title": "Lógica e Introdução ao Java",
+    "url": "https://github.com/marian4cost/DevNotes/blob/aee6ecdca5dccc2281006e56eca7acf513737697/Fundamentos_Programação_Java.pdf#page=2",
+    "section": "1.1",
+    "pages": [
+      2,
+      3
+    ]
+  },
+  "setup": {
+    "imports": [],
+    "body": ""
+  },
+  "cards": [
+    {
+      "title": "Main",
+      "text": "Java executa instruções em ordem. O método main inicia a execução do programa.",
+      "highlights": [
+        "main"
+      ],
+      "code": "System.out.println(\"Olá, Java!\");",
+      "stdout": "Olá, Java!",
+      "frames": [
+        "class Main contém o método main.",
+        "main inicia a execução.",
+        "println mostra: Olá, Java!"
+      ]
+    },
+    {
+      "title": "Class",
+      "text": "A classe agrupa código. O nome do arquivo público deve acompanhar o nome da classe.",
+      "highlights": [
+        "class"
+      ],
+      "code": "System.out.println(\"Primeira aula\");",
+      "stdout": "Primeira aula"
+    },
+    {
+      "title": "//",
+      "text": "Comentários com // descrevem uma linha e não são executados.",
+      "highlights": [
+        "//"
+      ],
+      "code": "// Esta linha explica a saída\nSystem.out.println(\"Vamos começar\");",
+      "stdout": "Vamos começar"
+    }
+  ],
+  "exercises": [
+    {
+      "id": "anatomia-java-trace",
+      "type": "trace",
+      "skillId": "anatomia-java",
+      "prompt": "Qual saída aparece no console?",
+      "code": "int valor = 2;\nSystem.out.println(valor + 3);",
+      "options": [
+        {
+          "id": "c",
+          "text": "2"
+        },
+        {
+          "id": "b",
+          "text": "23"
+        },
+        {
+          "id": "a",
+          "text": "5"
+        }
+      ],
+      "answer": "a",
+      "feedback": {
+        "correct": "Você previu a saída. Calcule 2 + 3 antes de ler o console.",
+        "retry": "Calcule 2 + 3 antes de ler o console."
+      }
+    },
+    {
+      "id": "anatomia-java-parsons",
+      "type": "parsons",
+      "skillId": "anatomia-java",
+      "prompt": "Comente antes da primeira instrução. Imprima Oi e depois Java.",
+      "blocks": [
+        {
+          "id": "a",
+          "text": "System.out.println(\"Oi\");"
+        },
+        {
+          "id": "b",
+          "text": "// mostra uma mensagem"
+        },
+        {
+          "id": "c",
+          "text": "System.out.println(\"Java\");"
+        }
+      ],
+      "answer": [
+        "b",
+        "a",
+        "c"
+      ],
+      "stdout": "Oi\nJava\n",
+      "feedback": {
+        "correct": "Sequência certa. O comentário explica a primeira mensagem. Depois, imprima Oi e Java nessa ordem.",
+        "retry": "O comentário explica a primeira mensagem. Depois, imprima Oi e Java nessa ordem."
+      }
+    },
+    {
+      "id": "anatomia-java-lacunas",
+      "type": "fill_blank",
+      "skillId": "anatomia-java",
+      "prompt": "Escolha os tokens que completam o código.",
+      "code": "System.out.println({{mensagem}});",
+      "slots": [
+        "mensagem"
+      ],
+      "tokens": [
+        {
+          "id": "token_1",
+          "text": "\"Oi\""
+        },
+        {
+          "id": "token_2",
+          "text": "\"Tchau\""
+        },
+        {
+          "id": "token_3",
+          "text": "\"Java\""
+        }
+      ],
+      "answer": {
+        "mensagem": "token_1"
+      },
+      "stdout": "Oi\n",
+      "feedback": {
+        "correct": "Lacuna preenchida. Para imprimir Oi, escolha o texto entre aspas duplas.",
+        "retry": "Para imprimir Oi, escolha o texto entre aspas duplas."
+      }
+    },
+    {
+      "id": "anatomia-java-bug",
+      "type": "spot_error",
+      "skillId": "anatomia-java",
+      "prompt": "Toque na linha que lança a exceção.",
+      "lines": [
+        {
+          "id": "a",
+          "text": "System.out.println(\"Início\");"
+        },
+        {
+          "id": "b",
+          "text": "int divisor = 0;"
+        },
+        {
+          "id": "c",
+          "text": "System.out.println(4 / divisor);"
+        }
+      ],
+      "answer": "c",
+      "exception": "ArithmeticException",
+      "feedback": {
+        "correct": "Linha correta. Qual linha tenta dividir um inteiro por zero?",
+        "retry": "Qual linha tenta dividir um inteiro por zero?"
+      }
+    },
+    {
+      "id": "anatomia-java-revisao",
+      "type": "trace",
+      "skillId": "anatomia-java",
+      "prompt": "Qual é a saída desta outra situação?",
+      "code": "System.out.println(\"Primeira aula\");",
+      "options": [
+        {
+          "id": "c",
+          "text": "sem saída"
+        },
+        {
+          "id": "a",
+          "text": "Primeira aula"
+        },
+        {
+          "id": "b",
+          "text": "0"
+        }
+      ],
+      "answer": "a",
+      "feedback": {
+        "correct": "Você previu a saída. println exibe o texto que está entre aspas duplas.",
+        "retry": "println exibe o texto que está entre aspas duplas."
+      }
+    }
+  ],
+  "pocketCard": {
+    "id": "anatomia-java-cartao",
+    "unlockAfterPhaseId": "anatomia-java",
+    "title": "Anatomia do Java",
+    "bullets": [
+      "Java executa instruções em ordem. O método main inicia a execução do programa.",
+      "A classe agrupa código. O nome do arquivo público deve acompanhar o nome da classe.",
+      "Comentários com // descrevem uma linha e não são executados."
+    ],
+    "recursos_extras": [
+      {
+        "type": "article",
+        "title": "Primeiros passos · Dev.java",
+        "url": "https://dev.java/learn/getting-started/"
+      },
+      {
+        "type": "video",
+        "title": "Primeiro programa em Java · Curso em Vídeo",
+        "url": "https://www.youtube.com/watch?v=ijXXaIYsVx4"
+      }
+    ]
+  }
+}

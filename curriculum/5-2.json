@@ -1,0 +1,274 @@
+{
+  "schemaVersion": 1,
+  "worldId": "ed1",
+  "phaseId": "filas",
+  "id": "filas",
+  "revision": 1,
+  "position": 1,
+  "title": "Atender em ordem",
+  "objective": "Aplicar FIFO com offer, poll e peek e acompanhar a fila.",
+  "estimatedSeconds": 240,
+  "xp": 25,
+  "source": {
+    "title": "Estruturas de Dados em Java",
+    "url": "https://github.com/marian4cost/DevNotes/blob/aee6ecdca5dccc2281006e56eca7acf513737697/Estruturas_de_Dados_Java.pdf#page=8",
+    "section": "7.4",
+    "pages": [
+      8
+    ]
+  },
+  "setup": {
+    "imports": [],
+    "body": ""
+  },
+  "cards": [
+    {
+      "title": "Fifo",
+      "text": "FIFO atende primeiro quem entrou primeiro. A fila recebe no fim e sai pelo início.",
+      "highlights": [
+        "FIFO"
+      ],
+      "code": "java.util.Queue<Integer> f = new java.util.ArrayDeque<>();\nf.offer(4); f.offer(7);\nSystem.out.println(f.poll());",
+      "stdout": "4"
+    },
+    {
+      "title": "Offer",
+      "text": "offer coloca no fim. poll remove e devolve o primeiro elemento.",
+      "highlights": [
+        "offer",
+        "poll"
+      ],
+      "code": "java.util.Queue<Integer> f = new java.util.ArrayDeque<>();\nf.offer(2); f.offer(6);\nf.poll();\nSystem.out.println(f.peek());",
+      "stdout": "6"
+    },
+    {
+      "title": "Peek",
+      "text": "peek observa a frente sem remover. Uma fila circular reutiliza posições livres ao avançar os índices.",
+      "highlights": [
+        "peek"
+      ],
+      "code": "java.util.Queue<Integer> f = new java.util.ArrayDeque<>();\nf.offer(9);\nSystem.out.println(f.peek() + \" \" + f.size());",
+      "stdout": "9 1"
+    },
+    {
+      "title": "Fila circular",
+      "text": "Use % capacidade para voltar à posição 0 quando o índice chegar ao fim do vetor.",
+      "highlights": [
+        "% capacidade"
+      ],
+      "code": "int capacidade = 3;\nint fim = 2;\nfim = (fim + 1) % capacidade;\nSystem.out.println(fim);",
+      "stdout": "0",
+      "frames": [
+        "Capacidade 3 · próximo índice de escrita = 2",
+        "Gravou no índice 2 · (2 + 1) % 3 volta a 0",
+        "Próximo índice de escrita = 0"
+      ]
+    }
+  ],
+  "exercises": [
+    {
+      "id": "filas-trace",
+      "type": "trace",
+      "skillId": "filas",
+      "prompt": "Qual saída aparece no console?",
+      "code": "java.util.Queue<Integer> f = new java.util.ArrayDeque<>();\nf.offer(3); f.offer(5);\nSystem.out.println(f.poll());",
+      "options": [
+        {
+          "id": "b",
+          "text": "5"
+        },
+        {
+          "id": "c",
+          "text": "null"
+        },
+        {
+          "id": "a",
+          "text": "3"
+        }
+      ],
+      "answer": "a",
+      "feedback": {
+        "correct": "Você previu a saída. poll() retira o primeiro elemento colocado por offer().",
+        "retry": "poll() retira o primeiro elemento colocado por offer()."
+      }
+    },
+    {
+      "id": "filas-parsons",
+      "type": "parsons",
+      "skillId": "filas",
+      "prompt": "Crie a fila, enfileire 4 e depois 8. Imprima o valor removido.",
+      "blocks": [
+        {
+          "id": "c",
+          "text": "java.util.Queue<Integer> f = new java.util.ArrayDeque<>();"
+        },
+        {
+          "id": "a",
+          "text": "f.offer(8);"
+        },
+        {
+          "id": "d",
+          "text": "f.offer(4);"
+        },
+        {
+          "id": "b",
+          "text": "System.out.println(f.poll());"
+        }
+      ],
+      "answer": [
+        "c",
+        "d",
+        "a",
+        "b"
+      ],
+      "stdout": "4\n",
+      "feedback": {
+        "correct": "Sequência certa. Crie a fila, coloque 4 antes de 8 e retire o primeiro.",
+        "retry": "Crie a fila, coloque 4 antes de 8 e retire o primeiro."
+      }
+    },
+    {
+      "id": "filas-lacunas",
+      "type": "fill_blank",
+      "skillId": "filas",
+      "prompt": "Escolha os tokens que completam o código.",
+      "code": "java.util.Queue<Integer> f = new java.util.ArrayDeque<>();\nf.offer(6);\nSystem.out.println(f.{{op}}());",
+      "slots": [
+        "op"
+      ],
+      "tokens": [
+        {
+          "id": "token_2",
+          "text": "offer"
+        },
+        {
+          "id": "token_1",
+          "text": "peek"
+        },
+        {
+          "id": "token_3",
+          "text": "size"
+        }
+      ],
+      "answer": {
+        "op": "token_1"
+      },
+      "stdout": "6\n",
+      "feedback": {
+        "correct": "Lacuna preenchida. peek() consulta a frente e preserva o tamanho da fila.",
+        "retry": "peek() consulta a frente e preserva o tamanho da fila."
+      }
+    },
+    {
+      "id": "filas-bug",
+      "type": "spot_error",
+      "skillId": "filas",
+      "prompt": "Toque na linha que lança uma exceção em execução.",
+      "lines": [
+        {
+          "id": "a",
+          "text": "java.util.Queue<Integer> f = new java.util.ArrayDeque<>();"
+        },
+        {
+          "id": "b",
+          "text": "f.offer(2);"
+        },
+        {
+          "id": "c",
+          "text": "f.poll();"
+        },
+        {
+          "id": "d",
+          "text": "System.out.println(f.remove());"
+        }
+      ],
+      "answer": "d",
+      "exception": "NoSuchElementException",
+      "feedback": {
+        "correct": "Linha correta. Depois de poll(), a fila está vazia. remove() exige um elemento.",
+        "retry": "Depois de poll(), a fila está vazia. remove() exige um elemento."
+      }
+    },
+    {
+      "id": "filas-simulador",
+      "type": "memory_sim",
+      "skillId": "filas",
+      "prompt": "Enfileire 11 e 22, consulte e remova uma vez. Confirme 22 na frente.",
+      "scene": {
+        "structure": "queue",
+        "orientation": "front_to_back",
+        "initialValues": [],
+        "referenceLabels": [
+          "frente",
+          "fim"
+        ],
+        "actions": [
+          {
+            "id": "e1",
+            "op": "enqueue",
+            "value": 11
+          },
+          {
+            "id": "e2",
+            "op": "enqueue",
+            "value": 22
+          },
+          {
+            "id": "p",
+            "op": "peek"
+          },
+          {
+            "id": "d",
+            "op": "dequeue"
+          }
+        ],
+        "capacity": 3,
+        "initialHead": 2
+      },
+      "answer": {
+        "operations": [
+          "e1",
+          "e2",
+          "p",
+          "d"
+        ],
+        "finalValues": [
+          22
+        ],
+        "returns": [
+          null,
+          null,
+          11,
+          11
+        ]
+      },
+      "feedback": {
+        "correct": "Operações certas. A frente avança ao remover. O próximo fim volta ao índice 0 quando alcança a capacidade.",
+        "retry": "A frente avança ao remover. O próximo fim volta ao índice 0 quando alcança a capacidade."
+      }
+    }
+  ],
+  "pocketCard": {
+    "id": "filas-cartao",
+    "unlockAfterPhaseId": "filas",
+    "title": "Filas FIFO",
+    "bullets": [
+      "FIFO atende primeiro quem entrou primeiro. A fila recebe no fim e sai pelo início.",
+      "offer coloca no fim. poll remove e devolve o primeiro elemento.",
+      "peek observa a frente sem remover. Uma fila circular reutiliza posições livres ao avançar os índices.",
+      "Fila circular de capacidade 3: depois de escrever no índice 2, o próximo índice é 0."
+    ],
+    "recursos_extras": [
+      {
+        "type": "article",
+        "title": "Interface Queue · documentação Java 21",
+        "url": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Queue.html"
+      },
+      {
+        "type": "video",
+        "title": "Exercício de filas · Loiane Groner",
+        "url": "https://www.youtube.com/watch?v=_lq2X9VjOYs"
+      }
+    ]
+  }
+}

@@ -1,0 +1,278 @@
+{
+  "schemaVersion": 1,
+  "worldId": "ed1",
+  "phaseId": "listas-encadeadas",
+  "id": "listas-encadeadas",
+  "revision": 1,
+  "position": 1,
+  "title": "Conectar nós",
+  "objective": "Construir uma lista ligada e atualizar head e next ao inserir e remover.",
+  "estimatedSeconds": 240,
+  "xp": 25,
+  "source": {
+    "title": "Estruturas de Dados em Java",
+    "url": "https://github.com/marian4cost/DevNotes/blob/aee6ecdca5dccc2281006e56eca7acf513737697/Estruturas_de_Dados_Java.pdf#page=4",
+    "section": "7.2",
+    "pages": [
+      4,
+      5,
+      6
+    ]
+  },
+  "setup": {
+    "imports": [],
+    "body": ""
+  },
+  "cards": [
+    {
+      "title": "Nó",
+      "text": "Cada nó guarda um valor e a referência next para o próximo nó.",
+      "highlights": [
+        "nó",
+        "next"
+      ],
+      "code": "class No { int valor; No next; No(int valor) { this.valor = valor; } }\nNo head = new No(4);\nSystem.out.println(head.valor);",
+      "stdout": "4"
+    },
+    {
+      "title": "Head",
+      "text": "head aponta para o primeiro nó. Inserir no início conecta o novo nó ao antigo head.",
+      "highlights": [
+        "head"
+      ],
+      "code": "class No { int valor; No next; No(int valor) { this.valor = valor; } }\nNo head = new No(6); No novo = new No(3); novo.next = head; head = novo;\nSystem.out.println(head.next.valor);",
+      "stdout": "6"
+    },
+    {
+      "title": "Null",
+      "text": "Para inserir no fim, percorra next até encontrar null e conecte o novo nó.",
+      "highlights": [
+        "null"
+      ],
+      "code": "class No { int valor; No next; No(int valor) { this.valor = valor; } }\nNo head = new No(2); head.next = new No(5);\nSystem.out.println(head.next.valor);",
+      "stdout": "5"
+    },
+    {
+      "title": "Inserir no fim e remover no início",
+      "text": "Para inserir no fim, ligue o último next. Para remover o primeiro, avance head.",
+      "highlights": [
+        "next",
+        "head"
+      ],
+      "code": "class No { int valor; No next; No(int valor) { this.valor = valor; } }\nNo head = new No(2);\nhead.next = new No(5);\nhead = head.next;\nSystem.out.println(head.valor);",
+      "stdout": "5"
+    }
+  ],
+  "exercises": [
+    {
+      "id": "listas-encadeadas-trace",
+      "type": "trace",
+      "skillId": "listas-encadeadas",
+      "prompt": "Qual saída aparece no console?",
+      "code": "class No { int valor; No next; No(int v) { valor = v; } }\nNo head = new No(7);\nNo novo = new No(3); novo.next = head; head = novo;\nSystem.out.println(head.valor);",
+      "options": [
+        {
+          "id": "a",
+          "text": "3"
+        },
+        {
+          "id": "c",
+          "text": "null"
+        },
+        {
+          "id": "b",
+          "text": "7"
+        }
+      ],
+      "answer": "a",
+      "feedback": {
+        "correct": "Você previu a saída. A inserção no início liga o novo nó à cabeça anterior e atualiza head.",
+        "retry": "A inserção no início liga o novo nó à cabeça anterior e atualiza head."
+      }
+    },
+    {
+      "id": "listas-encadeadas-parsons",
+      "type": "parsons",
+      "skillId": "listas-encadeadas",
+      "prompt": "Declare No e inicialize head e novo, nessa ordem. Insira novo no início e imprima seu valor.",
+      "blocks": [
+        {
+          "id": "print",
+          "text": "System.out.println(head.valor);"
+        },
+        {
+          "id": "c",
+          "text": "head = novo;"
+        },
+        {
+          "id": "a",
+          "text": "novo.next = head;"
+        },
+        {
+          "id": "b",
+          "text": "No head = new No(6);"
+        },
+        {
+          "id": "d",
+          "text": "No novo = new No(1);"
+        },
+        {
+          "id": "no",
+          "text": "class No { int valor; No next; No(int n) { valor = n; } }"
+        }
+      ],
+      "answer": [
+        "no",
+        "b",
+        "d",
+        "a",
+        "c",
+        "print"
+      ],
+      "stdout": "1\n",
+      "feedback": {
+        "correct": "Sequência certa. Crie head e novo, aponte novo.next para a cabeça antiga e só depois substitua head.",
+        "retry": "Declare No, crie head e novo, depois ligue novo.next à cabeça antiga antes de trocar head."
+      }
+    },
+    {
+      "id": "listas-encadeadas-lacunas",
+      "type": "fill_blank",
+      "skillId": "listas-encadeadas",
+      "prompt": "Escolha os tokens que completam o código.",
+      "code": "class No { int valor; No next; No(int v) { valor=v; } }\nNo head = new No(2);\nNo n = new No(5);\nhead.{{ligacao}} = n;\nSystem.out.println(head.next.valor);",
+      "slots": [
+        "ligacao"
+      ],
+      "tokens": [
+        {
+          "id": "token_2",
+          "text": "valor"
+        },
+        {
+          "id": "token_1",
+          "text": "next"
+        },
+        {
+          "id": "token_3",
+          "text": "head"
+        }
+      ],
+      "answer": {
+        "ligacao": "token_1"
+      },
+      "stdout": "5\n",
+      "feedback": {
+        "correct": "Lacuna preenchida. Atribua o novo nó à referência next da cabeça existente.",
+        "retry": "Atribua o novo nó à referência next da cabeça existente."
+      }
+    },
+    {
+      "id": "listas-encadeadas-bug",
+      "type": "spot_error",
+      "skillId": "listas-encadeadas",
+      "prompt": "Toque na linha que lança uma exceção em execução.",
+      "lines": [
+        {
+          "id": "a",
+          "text": "class No { int valor; No next; No(int v) { valor=v; } }"
+        },
+        {
+          "id": "b",
+          "text": "No head = new No(3);"
+        },
+        {
+          "id": "c",
+          "text": "System.out.println(head.next.valor);"
+        }
+      ],
+      "answer": "c",
+      "exception": "NullPointerException",
+      "feedback": {
+        "correct": "Linha correta. Um nó recém-criado tem next igual a null; procure a leitura que passa por next.",
+        "retry": "Um nó recém-criado tem next igual a null; procure a leitura que passa por next."
+      }
+    },
+    {
+      "id": "listas-encadeadas-simulador",
+      "type": "memory_sim",
+      "skillId": "listas-encadeadas",
+      "prompt": "Insira 5 no início e 20 no fim da lista [10]. Consulte o head e remova o primeiro nó. Confirme [10, 20].",
+      "scene": {
+        "structure": "linked_list",
+        "orientation": "head_to_tail",
+        "initialValues": [
+          10
+        ],
+        "referenceLabels": [
+          "head",
+          "next"
+        ],
+        "actions": [
+          {
+            "id": "inicio",
+            "op": "inserirInicio",
+            "value": 5
+          },
+          {
+            "id": "fim",
+            "op": "inserirFim",
+            "value": 20
+          },
+          {
+            "id": "leitura",
+            "op": "peek"
+          },
+          {
+            "id": "remover",
+            "op": "removerInicio"
+          }
+        ]
+      },
+      "answer": {
+        "operations": [
+          "inicio",
+          "fim",
+          "leitura",
+          "remover"
+        ],
+        "finalValues": [
+          10,
+          20
+        ],
+        "returns": [
+          null,
+          null,
+          5,
+          5
+        ]
+      },
+      "feedback": {
+        "correct": "Operações certas. Inserir no início troca head; inserir no fim preserva a cabeça. Remover retira apenas a cabeça atual.",
+        "retry": "Inserir no início troca head; inserir no fim preserva a cabeça. Remover retira apenas a cabeça atual."
+      }
+    }
+  ],
+  "pocketCard": {
+    "id": "listas-encadeadas-cartao",
+    "unlockAfterPhaseId": "listas-encadeadas",
+    "title": "Nós e referências",
+    "bullets": [
+      "Cada nó guarda um valor e a referência next para o próximo nó.",
+      "head aponta para o primeiro nó. Inserir no início conecta o novo nó ao antigo head.",
+      "Para inserir no fim, percorra next até encontrar null e conecte o novo nó."
+    ],
+    "recursos_extras": [
+      {
+        "type": "article",
+        "title": "DevNotes: listas ligadas em Java",
+        "url": "https://github.com/marian4cost/DevNotes/blob/aee6ecdca5dccc2281006e56eca7acf513737697/Estruturas_de_Dados_Java.pdf"
+      },
+      {
+        "type": "video",
+        "title": "Inserir no fim da lista · Loiane Groner",
+        "url": "https://www.youtube.com/watch?v=Laa5jctwTm8"
+      }
+    ]
+  }
+}

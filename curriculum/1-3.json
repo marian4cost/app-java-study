@@ -1,0 +1,225 @@
+{
+  "schemaVersion": 1,
+  "worldId": "fundamentos",
+  "phaseId": "operadores-entrada",
+  "id": "operadores-entrada",
+  "revision": 1,
+  "position": 1,
+  "title": "Operar e ler dados",
+  "objective": "Aplicar operadores relacionais e lógicos e ler um número com Scanner.",
+  "estimatedSeconds": 240,
+  "xp": 25,
+  "source": {
+    "title": "Lógica e Introdução ao Java",
+    "url": "https://github.com/marian4cost/DevNotes/blob/aee6ecdca5dccc2281006e56eca7acf513737697/Fundamentos_Programação_Java.pdf#page=4",
+    "section": "1.3",
+    "pages": [
+      4,
+      5,
+      6
+    ]
+  },
+  "setup": {
+    "imports": [
+      "import java.util.Scanner;"
+    ],
+    "body": "",
+    "stdin": "18\n"
+  },
+  "cards": [
+    {
+      "title": "%",
+      "text": "O operador % calcula o resto da divisão. Em 7 % 3, o resultado é 1.",
+      "highlights": [
+        "%"
+      ],
+      "code": "System.out.println(10 % 4);",
+      "stdout": "2"
+    },
+    {
+      "title": "&&",
+      "text": "&& exige duas condições verdadeiras. || exige ao menos uma. ! inverte o resultado.",
+      "highlights": [
+        "&&",
+        "||",
+        "!"
+      ],
+      "code": "System.out.println(5 > 2 && 3 < 1);\nSystem.out.println(5 > 2 || 3 < 1);\nSystem.out.println(!(3 < 1));",
+      "stdout": "false\ntrue\ntrue"
+    },
+    {
+      "title": "Scanner",
+      "text": "Scanner lê dados de System.in. nextInt() lê um número inteiro.",
+      "highlights": [
+        "Scanner",
+        "nextInt()"
+      ],
+      "code": "java.util.Scanner sc = new java.util.Scanner(System.in);\nint idade = sc.nextInt();\nSystem.out.println(idade + 1);",
+      "stdout": "19"
+    }
+  ],
+  "exercises": [
+    {
+      "id": "operadores-entrada-trace",
+      "type": "trace",
+      "skillId": "operadores-entrada",
+      "prompt": "Qual saída aparece no console?",
+      "code": "System.out.println(8 % 3);\nSystem.out.println(4 >= 4);",
+      "options": [
+        {
+          "id": "b",
+          "text": "3\nfalse"
+        },
+        {
+          "id": "c",
+          "text": "1\ntrue"
+        },
+        {
+          "id": "a",
+          "text": "2\ntrue"
+        }
+      ],
+      "answer": "a",
+      "feedback": {
+        "correct": "Você previu a saída. Descubra o resto de 8 por 3 e depois compare 4 com 4.",
+        "retry": "Descubra o resto de 8 por 3 e depois compare 4 com 4."
+      }
+    },
+    {
+      "id": "operadores-entrada-parsons",
+      "type": "parsons",
+      "skillId": "operadores-entrada",
+      "prompt": "Crie o Scanner, leia a idade e imprima o dobro dela.",
+      "blocks": [
+        {
+          "id": "b",
+          "text": "java.util.Scanner sc = new java.util.Scanner(System.in);"
+        },
+        {
+          "id": "c",
+          "text": "System.out.println(idade * 2);"
+        },
+        {
+          "id": "a",
+          "text": "int idade = sc.nextInt();"
+        }
+      ],
+      "answer": [
+        "b",
+        "a",
+        "c"
+      ],
+      "stdout": "36\n",
+      "feedback": {
+        "correct": "Sequência certa. Crie o Scanner antes de chamar nextInt().",
+        "retry": "Crie o Scanner antes de chamar nextInt()."
+      }
+    },
+    {
+      "id": "operadores-entrada-lacunas",
+      "type": "fill_blank",
+      "skillId": "operadores-entrada",
+      "prompt": "Escolha os tokens que completam o código.",
+      "code": "int resto = 9 {{op}} 4;\nSystem.out.println(resto);",
+      "slots": [
+        "op"
+      ],
+      "tokens": [
+        {
+          "id": "token_2",
+          "text": "/"
+        },
+        {
+          "id": "token_1",
+          "text": "%"
+        },
+        {
+          "id": "token_3",
+          "text": "*"
+        }
+      ],
+      "answer": {
+        "op": "token_1"
+      },
+      "stdout": "1\n",
+      "feedback": {
+        "correct": "Lacuna preenchida. Use % para obter o resto, como em 9 dividido por 4.",
+        "retry": "Use % para obter o resto, como em 9 dividido por 4."
+      }
+    },
+    {
+      "id": "operadores-entrada-bug",
+      "type": "spot_error",
+      "skillId": "operadores-entrada",
+      "prompt": "Toque na linha que lança a exceção.",
+      "lines": [
+        {
+          "id": "a",
+          "text": "int entrada = 0;"
+        },
+        {
+          "id": "b",
+          "text": "int total = 8;"
+        },
+        {
+          "id": "c",
+          "text": "System.out.println(total / entrada);"
+        }
+      ],
+      "answer": "c",
+      "exception": "ArithmeticException",
+      "feedback": {
+        "correct": "Linha correta. Verifique o divisor que chegou pela entrada antes de calcular.",
+        "retry": "A variável entrada vale zero. Procure a divisão que usa esse divisor."
+      }
+    },
+    {
+      "id": "operadores-entrada-revisao",
+      "type": "trace",
+      "skillId": "operadores-entrada",
+      "prompt": "Qual é a saída desta outra situação?",
+      "code": "System.out.println(5 > 2 && 3 < 1);",
+      "options": [
+        {
+          "id": "a",
+          "text": "false"
+        },
+        {
+          "id": "c",
+          "text": "sem saída"
+        },
+        {
+          "id": "b",
+          "text": "0"
+        }
+      ],
+      "answer": "a",
+      "feedback": {
+        "correct": "Você previu a saída. Com &&, a expressão toda é falsa se uma das comparações for falsa.",
+        "retry": "Com &&, a expressão toda é falsa se uma das comparações for falsa."
+      }
+    }
+  ],
+  "pocketCard": {
+    "id": "operadores-entrada-cartao",
+    "unlockAfterPhaseId": "operadores-entrada",
+    "title": "Operadores e entrada",
+    "bullets": [
+      "O operador % calcula o resto da divisão. Em 7 % 3, o resultado é 1.",
+      "&& exige duas condições verdadeiras. || exige ao menos uma. ! inverte o resultado.",
+      "Scanner lê dados de System.in. nextInt() lê um número inteiro."
+    ],
+    "recursos_extras": [
+      {
+        "type": "article",
+        "title": "Java: operadores",
+        "url": "https://www.w3schools.com/java/java_operators.asp"
+      },
+      {
+        "type": "video",
+        "title": "Operadores lógicos e relacionais · Curso em Vídeo",
+        "url": "https://www.youtube.com/watch?v=xHgnlic7fj8"
+      }
+    ]
+  }
+}

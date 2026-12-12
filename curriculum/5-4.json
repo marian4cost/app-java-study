@@ -1,0 +1,290 @@
+{
+  "schemaVersion": 1,
+  "worldId": "ed1",
+  "phaseId": "recursividade",
+  "id": "recursividade",
+  "revision": 1,
+  "position": 1,
+  "title": "Rastrear chamadas recursivas",
+  "objective": "Identificar caso base, passo recursivo e retorno ao longo da pilha de chamadas.",
+  "estimatedSeconds": 240,
+  "xp": 25,
+  "source": {
+    "title": "Estruturas de Dados em Java",
+    "url": "https://github.com/marian4cost/DevNotes/blob/aee6ecdca5dccc2281006e56eca7acf513737697/Estruturas_de_Dados_Java.pdf#page=16",
+    "section": "9",
+    "pages": [
+      16,
+      17
+    ]
+  },
+  "setup": {
+    "imports": [],
+    "body": ""
+  },
+  "cards": [
+    {
+      "title": "Caso base",
+      "text": "Um caso base alcançável encerra a recursão. Sem ele, pode ocorrer StackOverflowError.",
+      "highlights": [
+        "caso base",
+        "StackOverflowError"
+      ],
+      "code": "class Soma { int calcular(int n) { if (n == 0) return 0; return n + calcular(n - 1); } }\nSystem.out.println(new Soma().calcular(3));",
+      "stdout": "6",
+      "frames": [
+        "soma(3) → soma(2) → soma(1) → soma(0)",
+        "soma(0) retorna 0, o caso base",
+        "soma(1) retorna 1 + 0 = 1",
+        "soma(2) retorna 2 + 1 = 3",
+        "soma(3) retorna 3 + 3 = 6"
+      ]
+    },
+    {
+      "title": "Chamada",
+      "text": "Cada chamada mantém seus próprios parâmetros na pilha de chamadas.",
+      "highlights": [
+        "chamada"
+      ],
+      "code": "class Soma { int contar(int n) { if (n == 1) return 1; return 1 + contar(n - 1); } }\nSystem.out.println(new Soma().contar(3));",
+      "stdout": "3"
+    },
+    {
+      "title": "Retorno",
+      "text": "Os retornos completam operações do nível mais profundo até a chamada inicial.",
+      "highlights": [
+        "retorno"
+      ],
+      "code": "class Produto { int calcular(int n) { if (n <= 1) return 1; return n * calcular(n - 1); } }\nSystem.out.println(new Produto().calcular(4));",
+      "stdout": "24"
+    }
+  ],
+  "exercises": [
+    {
+      "id": "recursividade-trace",
+      "type": "trace",
+      "skillId": "recursividade",
+      "prompt": "Qual saída aparece no console?",
+      "code": "class Soma { int calcular(int n) { if (n == 0) return 0; return n + calcular(n-1); } }\nSystem.out.println(new Soma().calcular(2));",
+      "options": [
+        {
+          "id": "a",
+          "text": "3"
+        },
+        {
+          "id": "c",
+          "text": "0"
+        },
+        {
+          "id": "b",
+          "text": "2"
+        }
+      ],
+      "answer": "a",
+      "feedback": {
+        "correct": "Você previu a saída. A chamada com 0 devolve 0. Ao voltar, some primeiro 1, depois 2.",
+        "retry": "A chamada com 0 devolve 0. Ao voltar, some primeiro 1, depois 2."
+      }
+    },
+    {
+      "id": "recursividade-parsons",
+      "type": "parsons",
+      "skillId": "recursividade",
+      "prompt": "Monte a soma recursiva com o caso base primeiro. Imprima a soma de 1 até 2.",
+      "blocks": [
+        {
+          "id": "base",
+          "text": "if (n == 0) return 0;"
+        },
+        {
+          "id": "method-close",
+          "text": "} // fim do método"
+        },
+        {
+          "id": "method",
+          "text": "int calcular(int n) {"
+        },
+        {
+          "id": "class",
+          "text": "class Soma {"
+        },
+        {
+          "id": "step",
+          "text": "return n + calcular(n - 1);"
+        },
+        {
+          "id": "class-close",
+          "text": "} // fim da classe"
+        },
+        {
+          "id": "call",
+          "text": "System.out.println(new Soma().calcular(2));"
+        }
+      ],
+      "answer": [
+        "class",
+        "method",
+        "base",
+        "step",
+        "method-close",
+        "class-close",
+        "call"
+      ],
+      "stdout": "3\n",
+      "feedback": {
+        "correct": "Sequência certa. Dentro do método, trate o caso base antes da chamada com n - 1 e só depois execute a chamada inicial.",
+        "retry": "Dentro do método, trate o caso base antes da chamada com n - 1 e só depois execute a chamada inicial."
+      }
+    },
+    {
+      "id": "recursividade-lacunas",
+      "type": "fill_blank",
+      "skillId": "recursividade",
+      "prompt": "Escolha os tokens que completam o código.",
+      "code": "class Soma { int passos(int n) { if (n == 0) return 0; return 1 + passos(n - 1); } }\nSystem.out.println(new Soma().passos({{n}}));",
+      "slots": [
+        "n"
+      ],
+      "tokens": [
+        {
+          "id": "token_1",
+          "text": "3"
+        },
+        {
+          "id": "token_3",
+          "text": "5"
+        },
+        {
+          "id": "token_2",
+          "text": "0"
+        }
+      ],
+      "answer": {
+        "n": "token_1"
+      },
+      "stdout": "3\n",
+      "feedback": {
+        "correct": "Lacuna preenchida. Cada redução até 0 conta um passo. Que entrada exige três reduções?",
+        "retry": "Cada redução até 0 conta um passo. Que entrada exige três reduções?"
+      }
+    },
+    {
+      "id": "recursividade-bug",
+      "type": "spot_error",
+      "skillId": "recursividade",
+      "prompt": "Toque na chamada inicial que nunca alcança o caso base.",
+      "lines": [
+        {
+          "id": "a",
+          "text": "class Contagem {"
+        },
+        {
+          "id": "b",
+          "text": "    int contar(int n) { if (n == 1) return 1; return 1 + contar(n - 1); }"
+        },
+        {
+          "id": "c",
+          "text": "}"
+        },
+        {
+          "id": "d",
+          "text": "System.out.println(new Contagem().contar(0));"
+        }
+      ],
+      "answer": "d",
+      "exception": "StackOverflowError",
+      "feedback": {
+        "correct": "Linha correta. O caso base precisa incluir 0 para que a chamada com n - 1 possa parar.",
+        "retry": "O caso base precisa incluir 0 para que a chamada com n - 1 possa parar."
+      }
+    },
+    {
+      "id": "recursividade-simulador",
+      "type": "memory_sim",
+      "skillId": "recursividade",
+      "prompt": "Empilhe as chamadas de n = 3, 2 e 1 nesta ordem. Retire os três quadros até voltar à pilha vazia.",
+      "scene": {
+        "structure": "call_stack",
+        "orientation": "bottom_to_top",
+        "initialValues": [],
+        "referenceLabels": [
+          "chamada atual"
+        ],
+        "actions": [
+          {
+            "id": "c1",
+            "op": "call",
+            "value": 3
+          },
+          {
+            "id": "c2",
+            "op": "call",
+            "value": 2
+          },
+          {
+            "id": "c3",
+            "op": "call",
+            "value": 1
+          },
+          {
+            "id": "r1",
+            "op": "return"
+          },
+          {
+            "id": "r2",
+            "op": "return"
+          },
+          {
+            "id": "r3",
+            "op": "return"
+          }
+        ]
+      },
+      "answer": {
+        "operations": [
+          "c1",
+          "c2",
+          "c3",
+          "r1",
+          "r2",
+          "r3"
+        ],
+        "finalValues": [],
+        "returns": [
+          null,
+          null,
+          null,
+          1,
+          2,
+          3
+        ]
+      },
+      "feedback": {
+        "correct": "Operações certas. As chamadas entram do maior n para o menor. As saídas desenrolam a pilha em ordem inversa.",
+        "retry": "As chamadas entram do maior n para o menor. As saídas desenrolam a pilha em ordem inversa."
+      }
+    }
+  ],
+  "pocketCard": {
+    "id": "recursividade-cartao",
+    "unlockAfterPhaseId": "recursividade",
+    "title": "Pilha de chamadas",
+    "bullets": [
+      "Um caso base alcançável encerra a recursão. Sem ele, pode ocorrer StackOverflowError.",
+      "Cada chamada mantém seus próprios parâmetros na pilha de chamadas.",
+      "Os retornos completam operações do nível mais profundo até a chamada inicial."
+    ],
+    "recursos_extras": [
+      {
+        "type": "article",
+        "title": "Recursão em Java · GeeksforGeeks",
+        "url": "https://www.geeksforgeeks.org/java/recursion-in-java/"
+      },
+      {
+        "type": "video",
+        "title": "Recursividade em Java · Loiane Groner",
+        "url": "https://www.youtube.com/watch?v=X56_FjmbmE4"
+      }
+    ]
+  }
+}

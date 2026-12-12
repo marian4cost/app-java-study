@@ -1,0 +1,232 @@
+{
+  "schemaVersion": 1,
+  "worldId": "controle",
+  "phaseId": "lacos-while",
+  "id": "lacos-while",
+  "revision": 1,
+  "position": 1,
+  "title": "Repetir com while",
+  "objective": "Rastrear a variável de controle em while e do-while.",
+  "estimatedSeconds": 240,
+  "xp": 25,
+  "source": {
+    "title": "Lógica e Introdução ao Java",
+    "url": "https://github.com/marian4cost/DevNotes/blob/aee6ecdca5dccc2281006e56eca7acf513737697/Fundamentos_Programação_Java.pdf#page=7",
+    "section": "2.3",
+    "pages": [
+      7,
+      8
+    ]
+  },
+  "setup": {
+    "imports": [],
+    "body": ""
+  },
+  "cards": [
+    {
+      "title": "While",
+      "text": "while repete o bloco enquanto sua condição for verdadeira.",
+      "highlights": [
+        "while"
+      ],
+      "code": "int n = 1;\nwhile (n <= 3) { System.out.print(n); n++; }",
+      "stdout": "123",
+      "frames": [
+        "n = 1 → imprime 1",
+        "n = 2 → imprime 2",
+        "n = 3 → imprime 3",
+        "n = 4 → condição falsa"
+      ]
+    },
+    {
+      "title": "Contador",
+      "text": "Atualizar o contador faz o laço avançar até a condição ficar falsa.",
+      "highlights": [
+        "contador"
+      ],
+      "code": "int n = 3;\nwhile (n > 0) { System.out.print(n); n--; }",
+      "stdout": "321"
+    },
+    {
+      "title": "Do-while",
+      "text": "do-while executa o bloco uma vez antes de testar a condição.",
+      "highlights": [
+        "do-while"
+      ],
+      "code": "int n = 0;\ndo { n++; } while (n < 1);\nSystem.out.println(n);",
+      "stdout": "1"
+    }
+  ],
+  "exercises": [
+    {
+      "id": "lacos-while-trace",
+      "type": "trace",
+      "skillId": "lacos-while",
+      "prompt": "Qual saída aparece no console?",
+      "code": "int n = 1;\nwhile (n < 4) { System.out.print(n); n++; }",
+      "options": [
+        {
+          "id": "a",
+          "text": "123"
+        },
+        {
+          "id": "b",
+          "text": "12"
+        },
+        {
+          "id": "c",
+          "text": "1234"
+        }
+      ],
+      "answer": "a",
+      "feedback": {
+        "correct": "Você previu a saída. O teste n < 4 acontece antes da impressão. Liste os valores enquanto ele for verdadeiro.",
+        "retry": "O teste n < 4 acontece antes da impressão. Liste os valores enquanto ele for verdadeiro."
+      }
+    },
+    {
+      "id": "lacos-while-parsons",
+      "type": "parsons",
+      "skillId": "lacos-while",
+      "prompt": "Comece em 1, incremente até 3 e imprima apenas o valor final.",
+      "blocks": [
+        {
+          "id": "c",
+          "text": "int n = 1;"
+        },
+        {
+          "id": "d",
+          "text": "while (n < 3) { n++; }"
+        },
+        {
+          "id": "a",
+          "text": "System.out.println(n);"
+        }
+      ],
+      "answer": [
+        "c",
+        "d",
+        "a"
+      ],
+      "stdout": "3\n",
+      "feedback": {
+        "correct": "Sequência certa. Inicialize n antes do laço. Faça a impressão pedida depois do laço.",
+        "retry": "Inicialize n antes do laço. Faça a impressão pedida depois do laço."
+      }
+    },
+    {
+      "id": "lacos-while-lacunas",
+      "type": "fill_blank",
+      "skillId": "lacos-while",
+      "prompt": "Escolha os tokens que completam o código.",
+      "code": "int contagem = 0;\nwhile (contagem < {{limite}}) contagem++;\nSystem.out.println(contagem);",
+      "slots": [
+        "limite"
+      ],
+      "tokens": [
+        {
+          "id": "token_2",
+          "text": "0"
+        },
+        {
+          "id": "token_1",
+          "text": "3"
+        },
+        {
+          "id": "token_3",
+          "text": "2.5"
+        }
+      ],
+      "answer": {
+        "limite": "token_1"
+      },
+      "stdout": "3\n",
+      "feedback": {
+        "correct": "Lacuna preenchida. O contador começa em 0 e cresce de um em um. Onde a condição deve ficar falsa?",
+        "retry": "O contador começa em 0 e cresce de um em um. Onde a condição deve ficar falsa?"
+      }
+    },
+    {
+      "id": "lacos-while-bug",
+      "type": "spot_error",
+      "skillId": "lacos-while",
+      "prompt": "Toque na linha que lança uma exceção em execução.",
+      "lines": [
+        {
+          "id": "a",
+          "text": "int[] fila = {2};"
+        },
+        {
+          "id": "b",
+          "text": "int i = 0;"
+        },
+        {
+          "id": "c",
+          "text": "while (i <= fila.length) {"
+        },
+        {
+          "id": "d",
+          "text": "    System.out.println(fila[i++]);"
+        },
+        {
+          "id": "e",
+          "text": "}"
+        }
+      ],
+      "answer": "d",
+      "exception": "ArrayIndexOutOfBoundsException",
+      "feedback": {
+        "correct": "Linha correta. Acompanhe o contador até ele atingir o tamanho da coleção.",
+        "retry": "Acompanhe o contador até ele atingir o tamanho da coleção."
+      }
+    },
+    {
+      "id": "lacos-while-revisao",
+      "type": "trace",
+      "skillId": "lacos-while",
+      "prompt": "Qual é a saída desta outra situação?",
+      "code": "int n = 3;\nwhile (n > 0) { System.out.print(n); n--; }",
+      "options": [
+        {
+          "id": "b",
+          "text": "0"
+        },
+        {
+          "id": "c",
+          "text": "sem saída"
+        },
+        {
+          "id": "a",
+          "text": "321"
+        }
+      ],
+      "answer": "a",
+      "feedback": {
+        "correct": "Você previu a saída. O contador diminui. O teste n > 0 impede que 0 apareça.",
+        "retry": "O contador diminui. O teste n > 0 impede que 0 apareça."
+      }
+    }
+  ],
+  "pocketCard": {
+    "id": "lacos-while-cartao",
+    "unlockAfterPhaseId": "lacos-while",
+    "title": "Laços while",
+    "bullets": [
+      "while repete o bloco enquanto sua condição for verdadeira.",
+      "Atualizar o contador faz o laço avançar até a condição ficar falsa.",
+      "do-while executa o bloco uma vez antes de testar a condição."
+    ],
+    "recursos_extras": [
+      {
+        "type": "article",
+        "title": "Java: instruções while",
+        "url": "https://www.w3schools.com/java/java_while_loop.asp"
+      },
+      {
+        "type": "video",
+        "title": "Estruturas de repetição · Curso em Vídeo",
+        "url": "https://www.youtube.com/watch?v=ojLALwmvQIU"
+      }
+    ]
+  }
+}

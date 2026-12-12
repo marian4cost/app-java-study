@@ -1,0 +1,235 @@
+{
+  "schemaVersion": 1,
+  "worldId": "poo",
+  "phaseId": "metodos",
+  "id": "metodos",
+  "revision": 1,
+  "position": 1,
+  "title": "Criar métodos úteis",
+  "objective": "Chamar métodos estáticos com parâmetros, sobrecarga e retorno.",
+  "estimatedSeconds": 240,
+  "xp": 25,
+  "source": {
+    "title": "Programação Orientada a Objetos com Java",
+    "url": "https://github.com/marian4cost/DevNotes/blob/aee6ecdca5dccc2281006e56eca7acf513737697/Prog_Orientada_Objetos_Java.pdf#page=2",
+    "section": "2.2–3",
+    "pages": [
+      2,
+      3
+    ]
+  },
+  "setup": {
+    "imports": [],
+    "body": ""
+  },
+  "cards": [
+    {
+      "title": "Static",
+      "text": "Um método static pode ser chamado pela classe. Parâmetros recebem dados da chamada.",
+      "highlights": [
+        "static",
+        "parâmetro"
+      ],
+      "code": "class Calculadora { static int dobro(int valor) { return valor * 2; } }\nSystem.out.println(Calculadora.dobro(3));",
+      "stdout": "6"
+    },
+    {
+      "title": "Sobrecarga",
+      "text": "Uma sobrecarga oferece métodos com o mesmo nome e parâmetros diferentes.",
+      "highlights": [
+        "sobrecarga"
+      ],
+      "code": "class Calculadora { int somar(int a, int b) { return a + b; } int somar(int a, int b, int c) { return a + b + c; } }\nSystem.out.println(new Calculadora().somar(2, 3, 4));",
+      "stdout": "9"
+    },
+    {
+      "title": "Void",
+      "text": "void indica que o método não devolve um valor. return encerra e devolve o resultado.",
+      "highlights": [
+        "void",
+        "return"
+      ],
+      "code": "class Mensagem { void mostrar(String texto) { System.out.println(texto); } }\nnew Mensagem().mostrar(\"Olá\");",
+      "stdout": "Olá"
+    }
+  ],
+  "exercises": [
+    {
+      "id": "metodos-trace",
+      "type": "trace",
+      "skillId": "metodos",
+      "prompt": "Qual saída aparece no console?",
+      "code": "class Calculadora { static int triplo(int n) { return n * 3; } }\nSystem.out.println(Calculadora.triplo(4));",
+      "options": [
+        {
+          "id": "b",
+          "text": "7"
+        },
+        {
+          "id": "a",
+          "text": "12"
+        },
+        {
+          "id": "c",
+          "text": "34"
+        }
+      ],
+      "answer": "a",
+      "feedback": {
+        "correct": "Você previu a saída. Substitua n por 4 e avalie o return do método triplo.",
+        "retry": "Substitua n por 4 e avalie o return do método triplo."
+      }
+    },
+    {
+      "id": "metodos-parsons",
+      "type": "parsons",
+      "skillId": "metodos",
+      "prompt": "Crie a classe e o método seguinte. Depois imprima o resultado para 4.",
+      "blocks": [
+        {
+          "id": "class-close",
+          "text": "} // fim da classe"
+        },
+        {
+          "id": "return",
+          "text": "return valor + 1;"
+        },
+        {
+          "id": "call",
+          "text": "System.out.println(new Calculadora().seguinte(4));"
+        },
+        {
+          "id": "class",
+          "text": "class Calculadora {"
+        },
+        {
+          "id": "method",
+          "text": "int seguinte(int valor) {"
+        },
+        {
+          "id": "method-close",
+          "text": "} // fim do método"
+        }
+      ],
+      "answer": [
+        "class",
+        "method",
+        "return",
+        "method-close",
+        "class-close",
+        "call"
+      ],
+      "stdout": "5\n",
+      "feedback": {
+        "correct": "Sequência certa. Abra a classe, declare o método e seu retorno, feche as duas estruturas e só então faça a chamada.",
+        "retry": "Abra a classe, declare o método e seu retorno, feche as duas estruturas e só então faça a chamada."
+      }
+    },
+    {
+      "id": "metodos-lacunas",
+      "type": "fill_blank",
+      "skillId": "metodos",
+      "prompt": "Escolha os tokens que completam o código.",
+      "code": "class Calculadora { int dobrar(int n) { return n * {{fator}}; } }\nSystem.out.println(new Calculadora().dobrar(3));",
+      "slots": [
+        "fator"
+      ],
+      "tokens": [
+        {
+          "id": "token_2",
+          "text": "1"
+        },
+        {
+          "id": "token_1",
+          "text": "2"
+        },
+        {
+          "id": "token_3",
+          "text": "0"
+        }
+      ],
+      "answer": {
+        "fator": "token_1"
+      },
+      "stdout": "6\n",
+      "feedback": {
+        "correct": "Lacuna preenchida. Triplique? Confira a saída pedida: para dobrar 3, o fator é 2.",
+        "retry": "Triplique? Confira a saída pedida: para dobrar 3, o fator é 2."
+      }
+    },
+    {
+      "id": "metodos-bug",
+      "type": "spot_error",
+      "skillId": "metodos",
+      "prompt": "Toque na linha que lança a exceção.",
+      "lines": [
+        {
+          "id": "a",
+          "text": "class Calc { static int dividir(int a, int b) { return a / b; } }"
+        },
+        {
+          "id": "b",
+          "text": "int divisor = 0;"
+        },
+        {
+          "id": "c",
+          "text": "System.out.println(Calc.dividir(4, divisor));"
+        }
+      ],
+      "answer": "c",
+      "exception": "ArithmeticException",
+      "feedback": {
+        "correct": "Linha correta. Observe a chamada e o argumento. Em que linha o divisor zero é usado?",
+        "retry": "Observe a chamada e o argumento. Em que linha o divisor zero é usado?"
+      }
+    },
+    {
+      "id": "metodos-revisao",
+      "type": "trace",
+      "skillId": "metodos",
+      "prompt": "Qual é a saída desta outra situação?",
+      "code": "class Calculadora { int somar(int a, int b) { return a + b; } int somar(int a, int b, int c) { return a + b + c; } }\nSystem.out.println(new Calculadora().somar(2, 3, 4));",
+      "options": [
+        {
+          "id": "c",
+          "text": "sem saída"
+        },
+        {
+          "id": "b",
+          "text": "0"
+        },
+        {
+          "id": "a",
+          "text": "9"
+        }
+      ],
+      "answer": "a",
+      "feedback": {
+        "correct": "Você previu a saída. Três argumentos selecionam a versão de somar que recebe três parâmetros.",
+        "retry": "Três argumentos selecionam a versão de somar que recebe três parâmetros."
+      }
+    }
+  ],
+  "pocketCard": {
+    "id": "metodos-cartao",
+    "unlockAfterPhaseId": "metodos",
+    "title": "Métodos",
+    "bullets": [
+      "Um método static pode ser chamado pela classe. Parâmetros recebem dados da chamada.",
+      "Uma sobrecarga oferece métodos com o mesmo nome e parâmetros diferentes.",
+      "void indica que o método não devolve um valor. return encerra e devolve o resultado."
+    ],
+    "recursos_extras": [
+      {
+        "type": "article",
+        "title": "Java: métodos",
+        "url": "https://dev.java/learn/language-basics/"
+      },
+      {
+        "type": "video",
+        "title": "Métodos · Curso em Vídeo",
+        "url": "https://www.youtube.com/watch?v=EuxmbXZCFVQ"
+      }
+    ]
+  }
+}

@@ -1,0 +1,220 @@
+{
+  "schemaVersion": 1,
+  "worldId": "fundamentos",
+  "phaseId": "variaveis-tipos",
+  "id": "variaveis-tipos",
+  "revision": 1,
+  "position": 1,
+  "title": "Variáveis guardam valores",
+  "objective": "Declarar tipos primitivos e String e prever atribuições e conversões simples.",
+  "estimatedSeconds": 240,
+  "xp": 25,
+  "source": {
+    "title": "Lógica e Introdução ao Java",
+    "url": "https://github.com/marian4cost/DevNotes/blob/aee6ecdca5dccc2281006e56eca7acf513737697/Fundamentos_Programação_Java.pdf#page=3",
+    "section": "1.2",
+    "pages": [
+      3,
+      4
+    ]
+  },
+  "setup": {
+    "imports": [],
+    "body": ""
+  },
+  "cards": [
+    {
+      "title": "Int",
+      "text": "Um tipo define os valores que uma variável pode guardar. int guarda números inteiros.",
+      "highlights": [
+        "int"
+      ],
+      "code": "int idade = 20;\nSystem.out.println(idade);",
+      "stdout": "20"
+    },
+    {
+      "title": "Double",
+      "text": "double aceita casas decimais. boolean representa verdadeiro ou falso.",
+      "highlights": [
+        "double",
+        "boolean"
+      ],
+      "code": "double preco = 4.5;\nboolean ativo = true;\nSystem.out.println(preco + \" \" + ativo);",
+      "stdout": "4.5 true"
+    },
+    {
+      "title": "Char",
+      "text": "char guarda um símbolo entre aspas simples. String guarda texto entre aspas duplas.",
+      "highlights": [
+        "char",
+        "String"
+      ],
+      "code": "char inicial = 'L';\nString nome = \"Lia\";\nSystem.out.println(inicial + \" \" + nome);",
+      "stdout": "L Lia"
+    }
+  ],
+  "exercises": [
+    {
+      "id": "variaveis-tipos-trace",
+      "type": "trace",
+      "skillId": "variaveis-tipos",
+      "prompt": "Qual saída aparece no console?",
+      "code": "int pontos = 4;\npontos += 3;\nSystem.out.println(pontos);",
+      "options": [
+        {
+          "id": "c",
+          "text": "4"
+        },
+        {
+          "id": "a",
+          "text": "7"
+        },
+        {
+          "id": "b",
+          "text": "43"
+        }
+      ],
+      "answer": "a",
+      "feedback": {
+        "correct": "Você previu a saída. Some 3 ao valor que pontos já guarda.",
+        "retry": "Some 3 ao valor que pontos já guarda."
+      }
+    },
+    {
+      "id": "variaveis-tipos-parsons",
+      "type": "parsons",
+      "skillId": "variaveis-tipos",
+      "prompt": "Declare idade e depois nome. Por fim, imprima nome.",
+      "blocks": [
+        {
+          "id": "b",
+          "text": "System.out.println(nome);"
+        },
+        {
+          "id": "a",
+          "text": "String nome = \"Bia\";"
+        },
+        {
+          "id": "c",
+          "text": "int idade = 18;"
+        }
+      ],
+      "answer": [
+        "c",
+        "a",
+        "b"
+      ],
+      "stdout": "Bia\n",
+      "feedback": {
+        "correct": "Sequência certa. Declare nome e guarde Bia nele antes de imprimir.",
+        "retry": "Declare nome e guarde Bia nele antes de imprimir."
+      }
+    },
+    {
+      "id": "variaveis-tipos-lacunas",
+      "type": "fill_blank",
+      "skillId": "variaveis-tipos",
+      "prompt": "Escolha os tokens que completam o código.",
+      "code": "int idade = {{valor}};\nSystem.out.println(idade);",
+      "slots": [
+        "valor"
+      ],
+      "tokens": [
+        {
+          "id": "token_2",
+          "text": "\"18\""
+        },
+        {
+          "id": "token_3",
+          "text": "18.5"
+        },
+        {
+          "id": "token_1",
+          "text": "18"
+        }
+      ],
+      "answer": {
+        "valor": "token_1"
+      },
+      "stdout": "18\n",
+      "feedback": {
+        "correct": "Lacuna preenchida. Escolha um inteiro que represente o valor 20.",
+        "retry": "Escolha um inteiro que represente o valor 20."
+      }
+    },
+    {
+      "id": "variaveis-tipos-bug",
+      "type": "spot_error",
+      "skillId": "variaveis-tipos",
+      "prompt": "Toque na linha que lança a exceção.",
+      "lines": [
+        {
+          "id": "a",
+          "text": "int numero = 0;"
+        },
+        {
+          "id": "b",
+          "text": "int pontos = 5;"
+        },
+        {
+          "id": "c",
+          "text": "System.out.println(pontos / numero);"
+        }
+      ],
+      "answer": "c",
+      "exception": "ArithmeticException",
+      "feedback": {
+        "correct": "Linha correta. Siga a inicialização de numero. Qual expressão usa esse valor como divisor?",
+        "retry": "Siga a inicialização de numero. Qual expressão usa esse valor como divisor?"
+      }
+    },
+    {
+      "id": "variaveis-tipos-revisao",
+      "type": "trace",
+      "skillId": "variaveis-tipos",
+      "prompt": "Qual é a saída desta outra situação?",
+      "code": "double preco = 4.5;\nboolean ativo = true;\nSystem.out.println(preco + \" \" + ativo);",
+      "options": [
+        {
+          "id": "a",
+          "text": "4.5 true"
+        },
+        {
+          "id": "c",
+          "text": "sem saída"
+        },
+        {
+          "id": "b",
+          "text": "0"
+        }
+      ],
+      "answer": "a",
+      "feedback": {
+        "correct": "Você previu a saída. O booleano true se torna texto quando concatenado com um espaço.",
+        "retry": "O booleano true se torna texto quando concatenado com um espaço."
+      }
+    }
+  ],
+  "pocketCard": {
+    "id": "variaveis-tipos-cartao",
+    "unlockAfterPhaseId": "variaveis-tipos",
+    "title": "Tipos essenciais",
+    "bullets": [
+      "Um tipo define os valores que uma variável pode guardar. int guarda números inteiros.",
+      "double aceita casas decimais. boolean representa verdadeiro ou falso.",
+      "char guarda um símbolo entre aspas simples. String guarda texto entre aspas duplas."
+    ],
+    "recursos_extras": [
+      {
+        "type": "article",
+        "title": "Java: tipos de dados",
+        "url": "https://dev.java/learn/language-basics/"
+      },
+      {
+        "type": "video",
+        "title": "Tipos primitivos e dados · Curso em Vídeo",
+        "url": "https://www.youtube.com/watch?v=JEAQeT7YGs4"
+      }
+    ]
+  }
+}

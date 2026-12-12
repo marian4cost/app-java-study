@@ -74,7 +74,7 @@
       "items": {
         "$ref": "#/$defs/exercise"
       },
-      "minItems": 1,
+      "minItems": 5,
       "maxItems": 5
     },
     "pocketCard": {
@@ -153,8 +153,13 @@
           "minItems": 0
         },
         "body": {
-          "type": "string",
-          "minLength": 1
+          "type": "string"
+        },
+        "members": {
+          "type": "string"
+        },
+        "stdin": {
+          "type": "string"
         }
       },
       "additionalProperties": false
@@ -175,7 +180,8 @@
         },
         "text": {
           "type": "string",
-          "minLength": 1
+          "minLength": 1,
+          "maxLength": 115
         },
         "highlights": {
           "type": "array",
@@ -192,6 +198,14 @@
         "stdout": {
           "type": "string",
           "minLength": 1
+        },
+        "frames": {
+          "type": "array",
+          "minItems": 2,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
         }
       },
       "additionalProperties": false
@@ -228,7 +242,8 @@
           "enum": [
             "stack",
             "queue",
-            "linked_list"
+            "linked_list",
+            "call_stack"
           ]
         },
         "orientation": {
@@ -260,9 +275,40 @@
             "$ref": "#/$defs/simAction"
           },
           "minItems": 1
+        },
+        "capacity": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 8
+        },
+        "initialHead": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 7
         }
       },
-      "additionalProperties": false
+      "additionalProperties": false,
+      "dependentRequired": {
+        "initialHead": [
+          "capacity"
+        ]
+      },
+      "allOf": [
+        {
+          "if": {
+            "required": [
+              "capacity"
+            ]
+          },
+          "then": {
+            "properties": {
+              "structure": {
+                "const": "queue"
+              }
+            }
+          }
+        }
+      ]
     },
     "simAction": {
       "oneOf": [
@@ -281,7 +327,9 @@
               "enum": [
                 "push",
                 "enqueue",
-                "inserirInicio"
+                "inserirInicio",
+                "inserirFim",
+                "call"
               ]
             },
             "value": {
@@ -304,7 +352,9 @@
               "enum": [
                 "pop",
                 "peek",
-                "dequeue"
+                "dequeue",
+                "removerInicio",
+                "return"
               ]
             }
           },
@@ -338,6 +388,19 @@
             "minLength": 1
           },
           "minItems": 1
+        },
+        "recursos_extras": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 2,
+          "prefixItems": [
+            {
+              "$ref": "#/$defs/articleResource"
+            },
+            {
+              "$ref": "#/$defs/videoResource"
+            }
+          ]
         }
       },
       "additionalProperties": false
@@ -640,6 +703,52 @@
           "$ref": "#/$defs/memory_sim"
         }
       ]
+    },
+    "articleResource": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type",
+        "title",
+        "url"
+      ],
+      "properties": {
+        "type": {
+          "const": "article"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1
+        },
+        "url": {
+          "type": "string",
+          "format": "uri",
+          "pattern": "^https://"
+        }
+      }
+    },
+    "videoResource": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type",
+        "title",
+        "url"
+      ],
+      "properties": {
+        "type": {
+          "const": "video"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1
+        },
+        "url": {
+          "type": "string",
+          "format": "uri",
+          "pattern": "^https://"
+        }
+      }
     }
   }
 }

@@ -129,6 +129,18 @@
       "push(x) coloca x no topo. peek() consulta o topo.",
       "pop() retira e devolve o topo. Use isEmpty() antes de remover.",
       "Exemplo: empilhe 10, depois 20. pop() devolve 20. O topo passa a ser 10."
+    ],
+    "recursos_extras": [
+      {
+        "type": "article",
+        "title": "Deque como pilha · Java 21",
+        "url": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Deque.html"
+      },
+      {
+        "type": "video",
+        "title": "Consultar o topo de uma pilha · Loiane Groner",
+        "url": "https://www.youtube.com/watch?v=1G0T4jYgz9A"
+      }
     ]
   }
 }

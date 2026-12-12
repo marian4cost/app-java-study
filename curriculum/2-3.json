@@ -1,0 +1,228 @@
+{
+  "schemaVersion": 1,
+  "worldId": "controle",
+  "phaseId": "lacos-for",
+  "id": "lacos-for",
+  "revision": 1,
+  "position": 1,
+  "title": "Contar com for",
+  "objective": "Percorrer intervalos com for e reconhecer break e continue.",
+  "estimatedSeconds": 240,
+  "xp": 25,
+  "source": {
+    "title": "Lógica e Introdução ao Java",
+    "url": "https://github.com/marian4cost/DevNotes/blob/aee6ecdca5dccc2281006e56eca7acf513737697/Fundamentos_Programação_Java.pdf#page=7",
+    "section": "2.3",
+    "pages": [
+      7,
+      8
+    ]
+  },
+  "setup": {
+    "imports": [],
+    "body": ""
+  },
+  "cards": [
+    {
+      "title": "For",
+      "text": "for reúne início, condição e atualização em um cabeçalho.",
+      "highlights": [
+        "for"
+      ],
+      "code": "for (int i = 1; i <= 3; i++) System.out.print(i);",
+      "stdout": "123",
+      "frames": [
+        "i = 1 → imprime 1",
+        "i = 2 → imprime 2",
+        "i = 3 → imprime 3",
+        "i = 4 → condição falsa"
+      ]
+    },
+    {
+      "title": "Continue",
+      "text": "continue pula o restante da iteração atual e passa à próxima.",
+      "highlights": [
+        "continue"
+      ],
+      "code": "for (int i = 1; i <= 4; i++) { if (i == 2) continue; System.out.print(i); }",
+      "stdout": "134"
+    },
+    {
+      "title": "Laços aninhados",
+      "text": "break encerra o laço mais interno. Um laço interno pode repetir para cada passo do laço externo.",
+      "highlights": [
+        "break"
+      ],
+      "code": "for (int linha = 0; linha < 2; linha++) {\n    for (int coluna = 0; coluna < 3; coluna++) {\n        if (coluna == 2) break;\n        System.out.print(\"*\");\n    }\n    System.out.println();\n}",
+      "stdout": "**\n**"
+    }
+  ],
+  "exercises": [
+    {
+      "id": "lacos-for-trace",
+      "type": "trace",
+      "skillId": "lacos-for",
+      "prompt": "Qual saída aparece no console?",
+      "code": "for (int i = 0; i < 3; i++) System.out.print(i);",
+      "options": [
+        {
+          "id": "c",
+          "text": "01"
+        },
+        {
+          "id": "a",
+          "text": "012"
+        },
+        {
+          "id": "b",
+          "text": "123"
+        }
+      ],
+      "answer": "a",
+      "feedback": {
+        "correct": "Você previu a saída. O contador começa em 0 e o teste i < 3 exclui o 3.",
+        "retry": "O contador começa em 0 e o teste i < 3 exclui o 3."
+      }
+    },
+    {
+      "id": "lacos-for-parsons",
+      "type": "parsons",
+      "skillId": "lacos-for",
+      "prompt": "Monte um for que imprima 1 e 2, um número por linha.",
+      "blocks": [
+        {
+          "id": "a",
+          "text": "System.out.println(i);"
+        },
+        {
+          "id": "b",
+          "text": "for (int i = 1; i <= 2; i++) {"
+        },
+        {
+          "id": "c",
+          "text": "}"
+        }
+      ],
+      "answer": [
+        "b",
+        "a",
+        "c"
+      ],
+      "stdout": "1\n2\n",
+      "feedback": {
+        "correct": "Sequência certa. Abra o for antes de usar i. A linha final fecha o bloco.",
+        "retry": "Abra o for antes de usar i. A linha final fecha o bloco."
+      }
+    },
+    {
+      "id": "lacos-for-lacunas",
+      "type": "fill_blank",
+      "skillId": "lacos-for",
+      "prompt": "Escolha os tokens que completam o código.",
+      "code": "for (int i = 1; i <= {{fim}}; i++) System.out.print(i);",
+      "slots": [
+        "fim"
+      ],
+      "tokens": [
+        {
+          "id": "token_1",
+          "text": "3"
+        },
+        {
+          "id": "token_3",
+          "text": "2.5"
+        },
+        {
+          "id": "token_2",
+          "text": "0"
+        }
+      ],
+      "answer": {
+        "fim": "token_1"
+      },
+      "stdout": "123",
+      "feedback": {
+        "correct": "Lacuna preenchida. O último valor impresso é o limite usado em i <= fim.",
+        "retry": "O último valor impresso é o limite usado em i <= fim."
+      }
+    },
+    {
+      "id": "lacos-for-bug",
+      "type": "spot_error",
+      "skillId": "lacos-for",
+      "prompt": "Toque na linha que lança uma exceção em execução.",
+      "lines": [
+        {
+          "id": "a",
+          "text": "int[] dados = {1, 2};"
+        },
+        {
+          "id": "b",
+          "text": "for (int i = 0; i <= dados.length; i++) {"
+        },
+        {
+          "id": "c",
+          "text": "System.out.println(dados[i]);"
+        },
+        {
+          "id": "d",
+          "text": "}"
+        }
+      ],
+      "answer": "c",
+      "exception": "ArrayIndexOutOfBoundsException",
+      "feedback": {
+        "correct": "Linha correta. O maior índice válido é length - 1. Onde o acesso estoura quando i chega a length?",
+        "retry": "O maior índice válido é length - 1. Onde o acesso estoura quando i chega a length?"
+      }
+    },
+    {
+      "id": "lacos-for-revisao",
+      "type": "trace",
+      "skillId": "lacos-for",
+      "prompt": "Qual é a saída desta outra situação?",
+      "code": "for (int i = 1; i <= 4; i++) { if (i == 2) continue; System.out.print(i); }",
+      "options": [
+        {
+          "id": "b",
+          "text": "0"
+        },
+        {
+          "id": "c",
+          "text": "sem saída"
+        },
+        {
+          "id": "a",
+          "text": "134"
+        }
+      ],
+      "answer": "a",
+      "feedback": {
+        "correct": "Você previu a saída. Quando i vale 2, continue pula a impressão. Nos demais valores, o laço imprime normalmente.",
+        "retry": "Quando i vale 2, continue pula a impressão. Nos demais valores, o laço imprime normalmente."
+      }
+    }
+  ],
+  "pocketCard": {
+    "id": "lacos-for-cartao",
+    "unlockAfterPhaseId": "lacos-for",
+    "title": "for e controle de fluxo",
+    "bullets": [
+      "for reúne início, condição e atualização em um cabeçalho.",
+      "continue pula o restante da iteração atual e passa à próxima.",
+      "break encerra o laço mais interno. Um laço interno pode repetir para cada passo do laço externo."
+    ],
+    "recursos_extras": [
+      {
+        "type": "article",
+        "title": "Java: instruções for",
+        "url": "https://www.w3schools.com/java/java_for_loop.asp"
+      },
+      {
+        "type": "video",
+        "title": "Laços de repetição com for · Curso em Vídeo",
+        "url": "https://www.youtube.com/watch?v=XLqPZh6n8IA"
+      }
+    ]
+  }
+}
