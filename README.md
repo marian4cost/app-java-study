@@ -19,8 +19,8 @@ O validador do catálogo usa Python 3 com `jsonschema` e os comandos `java` e `j
 1. **Onboarding** · Objetivo → tempo por dia → preferência de estudo → nível atual. Cada etapa registra a escolha e a segunda define a meta inicial.
 2. **Trilha** · Cinco mundos e fases em zigue-zague. O banner mostra o mundo selecionado e o avanço. Tocar em uma fase abre o objetivo, o pré-requisito ou a ação de começar, retomar ou revisar. Concluir uma fase libera a próxima da sequência.
 3. **Micro-lição** · Cards breves, código, saída esperada e exercícios por toque. O botão **Praticar** pula a teoria. As respostas podem ser retomadas após fechar a lição. Os cards com rastreamento mostram um estado por vez.
-4. **Cartões** · Índice agrupado por mundo, com filtro de fases desbloqueadas. A conclusão libera o resumo offline, o exemplo Java copiável e seus links complementares.
-5. **Playground** · Editor local, modelo Java opcional, atalhos de sintaxe e cópia de código. A execução de Java no aparelho fica para uma etapa futura.
+4. **Cartões** · Índice agrupado por mundo, com filtro de fases desbloqueadas. A conclusão libera o resumo offline, o exemplo Java copiável e seus links complementares. **Testar no Playground** carrega o programa e a entrada do exemplo.
+5. **Playground** · Editor com linhas numeradas, modelo inicial e atalhos de sintaxe. O console exibe a saída, os erros e o tempo do programa.
 6. **Perfil** · Avatar, XP total, ofensiva diária, fases concluídas e meta de 10, 15 ou 25 minutos. Builds de depuração oferecem um reset de teste com confirmação.
 
 A navegação inferior tem quatro destinos, na ordem **Trilha**, **Cartões**, **Playground** e **Perfil**. A identidade usa `#131F24` no fundo, `#1D2B32` nos cards, menta `#00E5A8` para ação e âmbar `#FF9600` para destaque. Código aparece em `#0D1117` e saída em `#000000`.
@@ -57,3 +57,17 @@ A curadoria parte dos PDFs DevNotes e dos capítulos da Caelum FJ-11 e do Dev.ja
 - **Tentativa** · `user_progress` guarda conclusão, XP concedido, rascunho de tentativa e saldo de vidas de 0 a 5. Uma nova tentativa começa com cinco vidas. Cada marcação incorreta perde uma vida e entra ou permanece na fila de reforço. A tentativa conclui ao corrigir todos os exercícios. Com saldo zero, a teoria pode ser consultada e **Reiniciar lição** abre uma tentativa com cinco vidas.
 - **Perfil** · `user_state` guarda XP total, último dia de estudo, ofensiva, meta e rascunho do Playground. O XP é concedido uma vez por lição e a ofensiva conta dias civis com conclusão ou revisão.
 - **Compatibilidade** · A migração preserva XP, ofensiva, conclusões e meta. Uma tentativa em andamento usa a revisão em que começou, inclusive após a atualização do catálogo. O reset de teste limpa XP, ofensiva, conclusões e tentativas e mantém a meta, o onboarding e o código do Playground.
+
+## Playground e revisão diária
+
+O editor e os rascunhos funcionam offline. **Executar** envia o código e a entrada padrão via HTTPS ao compilador, com limite de 10 segundos para a solicitação completa. O serviço padrão é o [Judge0 CE](https://ce.judge0.com/), com Java 17 (ID 91). A validação local do currículo usa JDK 21. Para usar outra instância Judge0 com execução Java, configure `JAVA_PLAYGROUND_ENDPOINT` e `JAVA_PLAYGROUND_LANGUAGE_ID` via `--dart-define`.
+
+Na Trilha, a revisão diária reúne até cinco exercícios e prioriza os erros que já chegaram à data de revisão. Depois de um erro, a questão volta após um dia. Acertos na revisão ampliam o intervalo para 3, 7 e até 14 dias. Na falta de questões vencidas, o app usa exercícios de fases já concluídas. A revisão concluída concede 15 XP uma vez por dia e repõe as vidas da tentativa em andamento.
+
+## APK Android
+
+```sh
+flutter build apk --release
+```
+
+O APK fica em `build/app/outputs/flutter-apk/app-release.apk`. Sem credenciais de produção, o build usa a chave de depuração para teste local. Para publicar, configure `android/key.properties` com `storeFile`, `storePassword`, `keyAlias` e `keyPassword`, ou forneça as variáveis `ANDROID_KEYSTORE_PATH`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS` e `ANDROID_KEY_PASSWORD`. Na CI, use a propriedade Gradle `allowDebugReleaseSigning=false` para exigir a chave de produção.
