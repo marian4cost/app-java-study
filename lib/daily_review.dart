@@ -29,6 +29,7 @@ class _DailyReviewScreenState extends State<DailyReviewScreen> {
   ReviewItem get _current => _items[_index];
 
   Future<void> _verify() async {
+    if (_busy || _correct != null) return;
     final item = _current;
     final correct = item.exercise.isCorrect(_response);
     unawaited(
@@ -48,7 +49,7 @@ class _DailyReviewScreenState extends State<DailyReviewScreen> {
   }
 
   Future<void> _continue() async {
-    if (_correct != true) return;
+    if (_busy || _correct != true) return;
     if (_index + 1 < _items.length) {
       setState(() {
         _index++;

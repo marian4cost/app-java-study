@@ -45,10 +45,15 @@ class Judge0JavaRunner implements JavaRunner {
       'JAVA_PLAYGROUND_LANGUAGE_ID',
       defaultValue: 91,
     ),
+    this.javaVersion = const String.fromEnvironment(
+      'JAVA_PLAYGROUND_VERSION',
+      defaultValue: '17',
+    ),
   });
 
   final String endpoint;
   final int languageId;
+  final String javaVersion;
 
   @override
   Future<JavaRunResult> run(String source, {String stdin = ''}) async {

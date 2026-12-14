@@ -77,4 +77,35 @@ void main() {
       findsOneWidget,
     );
   });
+  testWidgets('QA-11 abre o Cartão de Scanner com código e stdin', (
+    tester,
+  ) async {
+    SharedPreferences.setMockInitialValues({'onboarding.completed': true});
+    final preferences = await SharedPreferences.getInstance();
+    final lesson = loadLesson('curriculum/1-3.json');
+    final course = CourseFixture([lesson]);
+    await course.complete(lesson);
+    await course.setPlayground('class MeuRascunho {}');
+    await tester.pumpWidget(JavaApp(preferences: preferences, store: course));
+
+    await tester.tap(find.text('Cartões'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Operadores e entrada'));
+    await tester.pumpAndSettle();
+
+    final button = find.text('Testar no Playground');
+    await tester.ensureVisible(button);
+    await tester.tap(button);
+    await tester.pumpAndSettle();
+
+    final editor = tester.widget<TextField>(
+      find.byKey(const ValueKey('playground.editor')),
+    );
+    final input = tester.widget<TextField>(
+      find.byKey(const ValueKey('playground.stdin')),
+    );
+    expect(editor.controller!.text, contains('Scanner'));
+    expect(input.controller!.text, '18\n');
+    expect(course.playground, 'class MeuRascunho {}');
+  });
 }

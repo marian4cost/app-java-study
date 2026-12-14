@@ -201,11 +201,13 @@ class _OnboardingState extends State<Onboarding> {
                             padding: EdgeInsets.all(12),
                             child: Icon(Icons.terminal_rounded, color: mint),
                           ),
-                        const Text(
-                          'Java em Prática',
-                          style: TextStyle(fontWeight: FontWeight.w800),
+                        const Expanded(
+                          child: Text(
+                            'Java em Prática',
+                            style: TextStyle(fontWeight: FontWeight.w800),
+                          ),
                         ),
-                        const Spacer(),
+                        const SizedBox(width: 8),
                         Text(
                           '${_step + 1} de 4',
                           style: const TextStyle(color: muted),

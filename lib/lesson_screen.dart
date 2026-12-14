@@ -51,13 +51,14 @@ class _LessonScreenState extends State<LessonScreen> {
     final stored = widget.store.draft(_lesson);
     if (stored == null) return;
     final draft = jsonDecode(stored) as Json;
-    _card = draft['card'] as int;
-    _frameIndex = draft['frameIndex'] as int? ?? 0;
-    _position = draft['position'] as int;
-    _practicing = draft['practicing'] as bool;
-    _missed.addAll((draft['missed'] as List).cast<int>());
-    _response = draft['response'];
-    _correct = draft['correct'] as bool?;
+    _card = draft['card'] as int? ?? 0;
+    final savedFrame = draft['frameIndex'] as int? ?? 0;
+    _frameIndex = savedFrame < _currentFrames.length ? savedFrame : 0;
+    _position = draft['position'] as int? ?? 0;
+    _practicing = draft['practicing'] as bool? ?? false;
+    _missed.addAll((draft['missed'] as List? ?? const []).cast<int>());
+    if (_practicing) _response = draft['response'];
+    if (_practicing) _correct = draft['correct'] as bool?;
     _lives =
         widget.store.lives(_lesson) ?? draft['lives'] as int? ?? _startingLives;
     if (_lives == 0) {
@@ -119,39 +120,43 @@ class _LessonScreenState extends State<LessonScreen> {
   }
 
   Future<void> _verify() async {
+    if (_busy || _correct != null || _lives == 0) return;
     final correct = _exercise.isCorrect(_response);
     final exercise = _exercise;
     final registerReview = _practicing && !_reviewOnly && !_reviewing;
     unawaited(
       correct ? HapticFeedback.lightImpact() : HapticFeedback.heavyImpact(),
     );
-    setState(() => _busy = true);
     final failedIndex = _index;
-    if (!mounted) return;
     final missed = [..._missed];
     if (!correct) {
       if (!_reviewing && !missed.contains(failedIndex)) missed.add(failedIndex);
       _lives = (_lives - 1).clamp(0, _startingLives);
     }
     setState(() {
+      _busy = true;
       _correct = correct;
       _missed
         ..clear()
         ..addAll(missed);
-      _busy = false;
     });
-    await _saveDraft();
-    if (registerReview) {
-      await widget.store.recordReviewAttempt(
-        _lesson,
-        exercise,
-        correct: correct,
-      );
+    try {
+      await _saveDraft();
+      if (registerReview) {
+        await widget.store.recordReviewAttempt(
+          _lesson,
+          exercise,
+          correct: correct,
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _busy = false);
     }
     if (!correct && _lives == 0 && mounted) await _showLifeDialog();
   }
 
   Future<void> _advanceExercise() async {
+    if (_busy || _correct == null) return;
     final missed = [..._missed];
     var position = _position;
     if (_reviewing) {

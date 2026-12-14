@@ -54,9 +54,13 @@ class _PlaygroundState extends State<Playground> {
   JavaRunResult? _result;
   String? _error;
   bool _running = false;
+  bool _debouncing = false;
   bool _showInput = false;
+  bool _hasLocalEdits = false;
   int _exampleGeneration = 0;
   PlaygroundSample? _previousDraft;
+  PlaygroundSample? _pendingSample;
+  Timer? _runDebounce;
 
   @override
   void initState() {
@@ -70,9 +74,48 @@ class _PlaygroundState extends State<Playground> {
     super.didUpdateWidget(oldWidget);
     final sample = widget.sample;
     if (sample != null && !identical(sample, oldWidget.sample)) {
-      _previousDraft ??= PlaygroundSample(_editor.text, stdin: _stdin.text);
-      _applySample(sample);
+      _pendingSample = sample;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _confirmSample(sample);
+      });
     }
+  }
+
+  Future<void> _confirmSample(PlaygroundSample sample) async {
+    final hasUnsavedDraft = _hasLocalEdits || _stdin.text.isNotEmpty;
+    if (hasUnsavedDraft) {
+      final replace = await showDialog<bool>(
+        context: context,
+        builder: (dialog) => AlertDialog(
+          title: const Text('Substituir o código atual?'),
+          content: const Text(
+            'Seu código e a entrada do Playground serão preservados para você restaurar depois.',
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(dialog, false),
+              child: const Text('Continuar editando'),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.pop(dialog, true),
+              child: const Text('Usar exemplo'),
+            ),
+          ],
+        ),
+      );
+      if (!mounted || !identical(_pendingSample, sample)) {
+        return;
+      }
+      if (replace != true) {
+        _pendingSample = null;
+        return;
+      }
+    }
+    _pendingSample = null;
+    setState(() {
+      _previousDraft = PlaygroundSample(_editor.text, stdin: _stdin.text);
+      _applySample(sample);
+    });
   }
 
   void _applySample(PlaygroundSample sample) {
@@ -86,13 +129,19 @@ class _PlaygroundState extends State<Playground> {
     _showInput = sample.stdin.isNotEmpty;
     _result = null;
     _error = null;
-    if (_editorScroll.hasClients) _editorScroll.jumpTo(0);
+    if (_editorScroll.positions.length == 1) _editorScroll.jumpTo(0);
   }
 
   void _persist() {
     if (_saved == _editor.text) return;
     _saved = _editor.text;
-    unawaited(widget.store.setPlayground(_saved));
+    _hasLocalEdits = true;
+    unawaited(_saveCode(_saved));
+  }
+
+  Future<void> _saveCode(String code) async {
+    await widget.store.setPlayground(code);
+    if (mounted && _editor.text == code) _hasLocalEdits = false;
   }
 
   void _insert(String text) {
@@ -108,6 +157,19 @@ class _PlaygroundState extends State<Playground> {
   }
 
   Future<void> _run() async {
+    if (_running || _debouncing) return;
+    setState(() => _debouncing = true);
+    _runDebounce?.cancel();
+    _runDebounce = Timer(const Duration(milliseconds: 300), () {
+      _runDebounce = null;
+      if (!mounted) return;
+      setState(() => _debouncing = false);
+      unawaited(_execute());
+    });
+  }
+
+  Future<void> _execute() async {
+    if (_running) return;
     final generation = _exampleGeneration;
     FocusScope.of(context).unfocus();
     setState(() {
@@ -131,6 +193,7 @@ class _PlaygroundState extends State<Playground> {
 
   @override
   void dispose() {
+    _runDebounce?.cancel();
     _editor.dispose();
     _stdin.dispose();
     _focus.dispose();
@@ -139,8 +202,14 @@ class _PlaygroundState extends State<Playground> {
   }
 
   @override
-  Widget build(BuildContext context) {
-    final keyboardOpen = MediaQuery.viewInsetsOf(context).bottom > 0;
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, _) => _buildBody(
+      context,
+      keyboardOpen: View.of(context).viewInsets.bottom > 0,
+    ),
+  );
+
+  Widget _buildBody(BuildContext context, {required bool keyboardOpen}) {
     return SafeArea(
       top: false,
       child: Padding(
@@ -148,26 +217,42 @@ class _PlaygroundState extends State<Playground> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Row(
+            Wrap(
+              alignment: WrapAlignment.spaceBetween,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              spacing: 2,
+              runSpacing: 0,
               children: [
                 ValueListenableBuilder(
                   valueListenable: _editor,
-                  builder: (context, value, _) => FilledButton.icon(
-                    onPressed: _running || value.text.trim().isEmpty
+                  builder: (context, value, _) {
+                    final waiting = _running || _debouncing;
+                    final execute = waiting || value.text.trim().isEmpty
                         ? null
-                        : _run,
-                    icon: const Icon(Icons.play_arrow_rounded, size: 18),
-                    label: Text(_running ? 'Executando…' : 'EXECUTAR'),
-                    style: FilledButton.styleFrom(
-                      minimumSize: const Size(48, 42),
-                    ),
-                  ),
+                        : _run;
+                    const icon = Icon(Icons.play_arrow_rounded, size: 18);
+                    return keyboardOpen
+                        ? IconButton.filled(
+                            tooltip: waiting
+                                ? 'Executando…'
+                                : 'Executar no servidor',
+                            onPressed: execute,
+                            icon: icon,
+                          )
+                        : FilledButton.icon(
+                            onPressed: execute,
+                            icon: icon,
+                            label: Text(waiting ? 'Executando…' : 'EXECUTAR'),
+                            style: FilledButton.styleFrom(
+                              minimumSize: const Size(48, 42),
+                            ),
+                          );
+                  },
                 ),
-                const Spacer(),
                 IconButton(
                   tooltip: 'Entrada padrão',
                   isSelected: _showInput,
-                  onPressed: _running
+                  onPressed: _running || _debouncing
                       ? null
                       : () => setState(() => _showInput = !_showInput),
                   icon: const Icon(Icons.input_rounded, size: 21),
@@ -185,35 +270,30 @@ class _PlaygroundState extends State<Playground> {
                   },
                   icon: const Icon(Icons.copy_outlined, size: 20),
                 ),
+                if (_previousDraft != null)
+                  IconButton(
+                    tooltip: 'Restaurar rascunho anterior',
+                    onPressed: _running || _debouncing
+                        ? null
+                        : () => setState(() {
+                            final previous = _previousDraft!;
+                            _previousDraft = null;
+                            _applySample(previous);
+                            _hasLocalEdits = true;
+                            unawaited(_saveCode(previous.code));
+                          }),
+                    icon: const Icon(Icons.undo_rounded, size: 20),
+                  ),
               ],
             ),
-            if (!keyboardOpen && _previousDraft != null)
-              Align(
-                alignment: Alignment.centerLeft,
-                child: TextButton.icon(
-                  onPressed: _running
-                      ? null
-                      : () => setState(() {
-                          final previous = _previousDraft!;
-                          _previousDraft = null;
-                          _applySample(previous);
-                          if (widget.store.playground != previous.code) {
-                            unawaited(
-                              widget.store.setPlayground(previous.code),
-                            );
-                          }
-                        }),
-                  icon: const Icon(Icons.undo, size: 17),
-                  label: const Text('Restaurar rascunho anterior'),
-                ),
-              ),
+            if (!keyboardOpen) _buildExecutionDisclosure(),
             if (_showInput)
               Padding(
                 padding: const EdgeInsets.only(bottom: 6),
                 child: TextField(
                   key: const ValueKey('playground.stdin'),
                   controller: _stdin,
-                  readOnly: _running,
+                  readOnly: _running || _debouncing,
                   maxLines: 2,
                   style: _codeStyle,
                   decoration: const InputDecoration(
@@ -223,11 +303,40 @@ class _PlaygroundState extends State<Playground> {
                   ),
                 ),
               ),
-            Expanded(child: _buildEditor()),
+            Expanded(
+              key: const ValueKey('playground.code-region'),
+              child: _buildEditor(),
+            ),
             const SizedBox(height: 4),
             _buildTokens(),
             if (!keyboardOpen) _buildConsole(),
           ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildExecutionDisclosure() {
+    final version = widget.runner is Judge0JavaRunner
+        ? (widget.runner as Judge0JavaRunner).javaVersion
+        : 'não informado';
+    const notice =
+        'O código e a entrada (stdin) são enviados ao servidor de compilação apenas para execução.';
+    return Padding(
+      padding: const EdgeInsets.only(top: 2, bottom: 4),
+      child: Semantics(
+        label: 'Java $version. $notice',
+        child: ExcludeSemantics(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                'Java $version',
+                style: const TextStyle(color: mint, fontSize: 11),
+              ),
+              const Text(notice, style: TextStyle(color: muted, fontSize: 11)),
+            ],
+          ),
         ),
       ),
     );
@@ -279,7 +388,7 @@ class _PlaygroundState extends State<Playground> {
                   focusNode: _focus,
                   controller: _editor,
                   scrollController: _editorScroll,
-                  readOnly: _running,
+                  readOnly: _running || _debouncing,
                   textDirection: TextDirection.ltr,
                   autocorrect: false,
                   enableSuggestions: false,
@@ -312,6 +421,8 @@ class _PlaygroundState extends State<Playground> {
           Padding(
             padding: const EdgeInsets.only(right: 4),
             child: OutlinedButton(
+              key: ValueKey('playground.token.$token'),
+              onPressed: _running || _debouncing ? null : () => _insert(token),
               style: OutlinedButton.styleFrom(
                 foregroundColor: mint,
                 minimumSize: const Size(44, 44),
@@ -320,8 +431,10 @@ class _PlaygroundState extends State<Playground> {
                   borderRadius: BorderRadius.circular(8),
                 ),
               ),
-              onPressed: _running ? null : () => _insert(token),
-              child: Text(token, style: _codeStyle.copyWith(fontSize: 16)),
+              child: Tooltip(
+                message: 'Inserir $token',
+                child: Text(token, style: _codeStyle.copyWith(fontSize: 16)),
+              ),
             ),
           ),
       ],
@@ -444,7 +557,10 @@ class _LineNumbers extends CustomPainter {
       textDirection: TextDirection.ltr,
       textScaler: textScaler,
     );
-    final offset = scroll.hasClients ? scroll.offset : 0.0;
+    final position = scroll.positions.lastOrNull;
+    final offset = position != null && position.hasPixels
+        ? position.pixels
+        : 0.0;
     var start = 0;
     var line = 1;
     while (start <= text.length) {

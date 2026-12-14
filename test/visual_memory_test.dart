@@ -69,6 +69,7 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('array-cell-0')));
     await tester.pumpAndSettle();
     expect(find.textContaining('Troca aplicada aos índices'), findsOneWidget);
+    expect(find.bySemanticsLabel(RegExp('Índice 0, valor 2')), findsOneWidget);
     expect(find.byKey(const ValueKey('array-cell-0')), findsOneWidget);
     expect(
       find.descendant(
