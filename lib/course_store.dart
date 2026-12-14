@@ -390,9 +390,13 @@ class CourseStore {
     final byId = {for (final lesson in lessons) lesson.id: lesson};
     final allRows = await _database.query('review_items');
     for (final row in allRows) {
-      keys.add(
-        _reviewKey(row['lesson_id'] as String, row['exercise_id'] as String),
-      );
+      final lesson = byId[row['lesson_id']];
+      if (lesson != null && row['revision'] == lesson.revision) {
+        final exerciseId = row['exercise_id'] as String;
+        if (lesson.exercises.any((item) => item.data['id'] == exerciseId)) {
+          keys.add(_reviewKey(lesson.id, exerciseId));
+        }
+      }
     }
     final rows = await _database.query(
       'review_items',
@@ -405,6 +409,7 @@ class CourseStore {
       if (selected.length == 5) break;
       final lesson = byId[row['lesson_id']];
       if (lesson == null) continue;
+      if (row['revision'] != lesson.revision) continue;
       final exerciseId = row['exercise_id'] as String;
       final exercise = lesson.exercises
           .where((item) => item.data['id'] == exerciseId)
@@ -768,6 +773,141 @@ class CourseStore {
           'streak': 0,
           'legacy_migrated': 1,
           'daily_review_claim_day': null,
+        },
+        where: 'id = ?',
+        whereArgs: [_stateId],
+      );
+    });
+    await refreshState();
+    await _refreshProgress();
+    await _refreshReviewItems();
+  }
+
+  Future<Map<String, Object?>> readBackupData() async {
+    return _database.transaction((txn) async {
+      final state = (await txn.query(
+        'user_state',
+        where: 'id = ?',
+        whereArgs: [_stateId],
+        limit: 1,
+      )).single;
+      final progress = await txn.query('user_progress', orderBy: 'lesson_id');
+      final reviews = await txn.query(
+        'review_items',
+        orderBy: 'lesson_id, exercise_id',
+      );
+      return {
+        'userState': {
+          'xp': state['xp'],
+          'day': state['day'],
+          'streak': state['streak'],
+          'dailyGoal': state['daily_goal'],
+          'playground': state['playground'],
+          'playgroundEdited': state['playground_edited'],
+          'dailyReviewClaimDay': state['daily_review_claim_day'],
+        },
+        'userProgress': [
+          for (final row in progress)
+            {
+              'lessonId': row['lesson_id'],
+              'completed': row['completed'],
+              'xpAwarded': row['xp_awarded'],
+              'draft': row['draft'],
+              'draftPayload': row['draft_payload'],
+              'draftSavedAt': row['draft_saved_at'],
+              'lives': row['lives'],
+            },
+        ],
+        'reviewItems': [
+          for (final row in reviews)
+            {
+              'lessonId': row['lesson_id'],
+              'exerciseId': row['exercise_id'],
+              'revision': row['revision'],
+              'dueDay': row['due_day'],
+              'intervalStep': row['interval_step'],
+              'wrongCount': row['wrong_count'],
+              'lastAttemptDay': row['last_attempt_day'],
+            },
+        ],
+      };
+    });
+  }
+
+  Future<void> restoreBackupData(Map<String, dynamic> data) async {
+    final progress = data['userProgress'] as List<dynamic>;
+    final reviews = data['reviewItems'] as List<dynamic>;
+    final state = data['userState'] as Map<String, dynamic>;
+    final lessonIds = _lessons.map((lesson) => lesson.id).toSet();
+    final progressIds = <String>{};
+    for (final item in progress.cast<Map<String, dynamic>>()) {
+      final lessonId = item['lessonId'] as String;
+      if (!lessonIds.contains(lessonId) || !progressIds.add(lessonId)) {
+        throw const FormatException(
+          'O backup contém fases desconhecidas ou repetidas.',
+        );
+      }
+    }
+    final reviewKeys = <String>{};
+    for (final item in reviews.cast<Map<String, dynamic>>()) {
+      final lessonId = item['lessonId'] as String;
+      final exerciseId = item['exerciseId'] as String;
+      if (!lessonIds.contains(lessonId) ||
+          exerciseId.isEmpty ||
+          !reviewKeys.add('$lessonId/$exerciseId')) {
+        throw const FormatException(
+          'O backup contém questões desconhecidas ou repetidas.',
+        );
+      }
+    }
+
+    await _database.transaction((txn) async {
+      await txn.delete('review_items');
+      await txn.update('user_progress', {
+        'completed': 0,
+        'xp_awarded': 0,
+        'draft': null,
+        'draft_payload': null,
+        'draft_saved_at': null,
+        'lives': 5,
+      });
+      for (final item in progress.cast<Map<String, dynamic>>()) {
+        await txn.update(
+          'user_progress',
+          {
+            'completed': item['completed'],
+            'xp_awarded': item['xpAwarded'],
+            'draft': item['draft'],
+            'draft_payload': item['draftPayload'],
+            'draft_saved_at': item['draftSavedAt'],
+            'lives': item['lives'],
+          },
+          where: 'lesson_id = ?',
+          whereArgs: [item['lessonId']],
+        );
+      }
+      for (final item in reviews.cast<Map<String, dynamic>>()) {
+        await txn.insert('review_items', {
+          'lesson_id': item['lessonId'],
+          'exercise_id': item['exerciseId'],
+          'revision': item['revision'],
+          'due_day': item['dueDay'],
+          'interval_step': item['intervalStep'],
+          'wrong_count': item['wrongCount'],
+          'last_attempt_day': item['lastAttemptDay'],
+        });
+      }
+      await txn.update(
+        'user_state',
+        {
+          'xp': state['xp'],
+          'day': state['day'],
+          'streak': state['streak'],
+          'daily_goal': state['dailyGoal'],
+          'playground': state['playground'],
+          'playground_edited': state['playgroundEdited'],
+          'daily_review_claim_day': state['dailyReviewClaimDay'],
+          'legacy_migrated': 1,
         },
         where: 'id = ?',
         whereArgs: [_stateId],

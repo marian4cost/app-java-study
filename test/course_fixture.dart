@@ -12,6 +12,14 @@ class CourseFixture implements CourseStore {
   @override
   final List<LessonContent> lessons;
 
+  @override
+  Future<Map<String, Object?>> readBackupData() async =>
+      throw UnimplementedError();
+
+  @override
+  Future<void> restoreBackupData(Map<String, dynamic> data) async =>
+      throw UnimplementedError();
+
   final _completed = <String>{};
   final _draft = <String, String?>{};
   final _lives = <String, int>{};
@@ -35,9 +43,8 @@ class CourseFixture implements CourseStore {
   bool get hasPlaygroundDraft => _playgroundEdited || playground.isNotEmpty;
 
   @override
-  List<ReviewItem> get dailyReview => _reviewClaimed
-      ? const []
-      : _reviewItems.values.take(5).toList();
+  List<ReviewItem> get dailyReview =>
+      _reviewClaimed ? const [] : _reviewItems.values.take(5).toList();
 
   @override
   bool get dailyReviewClaimed => _reviewClaimed;

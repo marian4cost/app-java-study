@@ -11,6 +11,7 @@ import 'exercise_view.dart';
 import 'lesson_content.dart';
 import 'lesson_screen.dart';
 import 'playground.dart';
+import 'progress_backup_panel.dart';
 import 'theme.dart';
 
 const _worldTitles = {
@@ -37,6 +38,7 @@ class _TrailState extends State<Trail> {
   int _tab = 0;
   bool _unlockedCardsOnly = false;
   PlaygroundSample? _playgroundSample;
+  int _restoredProgress = 0;
   bool _openingReview = false;
   late final AppLifecycleListener _lifecycle;
 
@@ -411,7 +413,11 @@ class _TrailState extends State<Trail> {
         children: [
           _buildMap(),
           _buildIndex(),
-          Playground(store: _store, sample: _playgroundSample),
+          Playground(
+            key: ValueKey(_restoredProgress),
+            store: _store,
+            sample: _playgroundSample,
+          ),
           _buildProfile(),
         ],
       ),
@@ -696,6 +702,7 @@ class _TrailState extends State<Trail> {
       ),
       const SizedBox(height: 14),
       DropdownButtonFormField<int>(
+        key: ValueKey(('daily-goal', _restoredProgress)),
         initialValue: _store.dailyGoal,
         isExpanded: true,
         decoration: const InputDecoration(
@@ -714,6 +721,15 @@ class _TrailState extends State<Trail> {
           await _store.setDailyGoal(minutes);
           if (mounted) setState(() {});
         },
+      ),
+      const SizedBox(height: 16),
+      ProgressBackupPanel(
+        store: _store,
+        onRestored: () => setState(() {
+          _restoredProgress++;
+          _playgroundSample = null;
+          _world = _nextLesson?.worldId ?? _store.lessons.last.worldId;
+        }),
       ),
       if (kDebugMode) ...[
         const SizedBox(height: 28),
