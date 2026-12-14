@@ -325,12 +325,32 @@
           "type": "integer",
           "minimum": 0,
           "maximum": 7
+        },
+        "nodes": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 8,
+          "items": {
+            "$ref": "#/$defs/memoryNode"
+          }
+        },
+        "head": {
+          "$ref": "#/$defs/id"
+        },
+        "function": {
+          "const": "fatorial"
         }
       },
       "additionalProperties": false,
       "dependentRequired": {
         "initialHead": [
           "capacity"
+        ],
+        "nodes": [
+          "head"
+        ],
+        "head": [
+          "nodes"
         ]
       },
       "allOf": [
@@ -344,6 +364,37 @@
             "properties": {
               "structure": {
                 "const": "queue"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "nodes"
+            ]
+          },
+          "then": {
+            "properties": {
+              "structure": {
+                "const": "linked_list"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "function"
+            ]
+          },
+          "then": {
+            "properties": {
+              "structure": {
+                "const": "call_stack"
+              },
+              "initialValues": {
+                "maxItems": 0
               }
             }
           }
@@ -395,6 +446,69 @@
                 "dequeue",
                 "removerInicio",
                 "return"
+              ]
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "id",
+            "op",
+            "node",
+            "target"
+          ],
+          "properties": {
+            "id": {
+              "$ref": "#/$defs/id"
+            },
+            "op": {
+              "const": "setNext"
+            },
+            "node": {
+              "$ref": "#/$defs/id"
+            },
+            "target": {
+              "$ref": "#/$defs/id"
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "id",
+            "op",
+            "target"
+          ],
+          "properties": {
+            "id": {
+              "$ref": "#/$defs/id"
+            },
+            "op": {
+              "const": "setHead"
+            },
+            "target": {
+              "$ref": "#/$defs/id"
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "id",
+            "op"
+          ],
+          "properties": {
+            "id": {
+              "$ref": "#/$defs/id"
+            },
+            "op": {
+              "enum": [
+                "startCursor",
+                "advanceCursor"
               ]
             }
           },
@@ -730,6 +844,11 @@
                 ]
               },
               "minItems": 0
+            },
+            "finalHead": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 7
             }
           },
           "additionalProperties": false
@@ -1110,6 +1229,35 @@
         },
         "target": {
           "type": "integer"
+        }
+      },
+      "additionalProperties": false
+    },
+    "memoryNode": {
+      "type": "object",
+      "required": [
+        "id",
+        "value",
+        "next"
+      ],
+      "properties": {
+        "id": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/id"
+            },
+            {
+              "not": {
+                "const": "null"
+              }
+            }
+          ]
+        },
+        "value": {
+          "type": "integer"
+        },
+        "next": {
+          "$ref": "#/$defs/id"
         }
       },
       "additionalProperties": false

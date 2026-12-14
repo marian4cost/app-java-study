@@ -99,7 +99,10 @@ class Exercise {
       response is List && response.length == entries('blocks').length,
     ExerciseType.fillBlank =>
       response is Map && slots.every(response.containsKey),
-    ExerciseType.memory => response is List && response.isNotEmpty,
+    ExerciseType.memory =>
+      response is List &&
+          response.isNotEmpty &&
+          response.every((id) => id is String),
     ExerciseType.variables =>
       response is List &&
           response.length == entries('steps').length &&
@@ -145,7 +148,8 @@ class Exercise {
     final run = MemoryRun.replay(scene, operations.cast<String>());
     return run.error == null &&
         listEquals(answer['finalValues'] as List, run.values) &&
-        listEquals(answer['returns'] as List, run.returns);
+        listEquals(answer['returns'] as List, run.returns) &&
+        (!answer.containsKey('finalHead') || answer['finalHead'] == run.head);
   }
 
   List<List<int>> _indexOperations(List response) =>
@@ -212,11 +216,24 @@ class ArrayRun {
   bool get valid => _valid;
 }
 
+class MemoryNode {
+  const MemoryNode(this.id, this.value, this.next);
+
+  final String id;
+  final int value;
+  final String next;
+}
+
 class MemoryRun {
   MemoryRun.replay(Json scene, List<String> operations)
     : values = (scene['initialValues'] as List).cast<int>().toList(),
       capacity = scene['capacity'] as int?,
-      head = scene['initialHead'] as int? ?? 0 {
+      head = scene['initialHead'] as int? ?? 0,
+      listHead = scene['head'] as String? ?? 'null' {
+    for (final node in (scene['nodes'] as List? ?? const []).cast<Json>()) {
+      final id = node['id'] as String;
+      _nodes[id] = MemoryNode(id, node['value'] as int, node['next'] as String);
+    }
     final actions = {
       for (final action in (scene['actions'] as List).cast<Json>())
         action['id'] as String: action,
@@ -230,8 +247,18 @@ class MemoryRun {
       _ => <String>{},
     };
     final firstIsHead = structure == 'queue' || structure == 'linked_list';
+    final factorial =
+        structure == 'call_stack' && scene['function'] == 'fatorial';
     for (final id in operations) {
       final action = actions[id];
+      if (action != null && _nodes.isNotEmpty) {
+        returns.add(_stepList(action));
+        continue;
+      }
+      if (action != null && factorial) {
+        returns.add(_stepFactorial(action));
+        continue;
+      }
       final op = action?['op'] as String?;
       if (!allowed.contains(op)) {
         error = 'Operação inválida';
@@ -281,14 +308,124 @@ class MemoryRun {
               : '$op() → ${value ?? 'null'}';
       }
     }
+    if (_nodes.isNotEmpty) {
+      final chain = linkedOrder;
+      values
+        ..clear()
+        ..addAll(chain.map((node) => node.value));
+      if (chain.isNotEmpty && chain.last.next != 'null') {
+        _fail('O percurso não termina em null. Confira as ligações prox.');
+      }
+    }
   }
 
   final List<int> values;
   final int? capacity;
   int head;
+  String listHead;
+  String cursor = 'null';
+  final _nodes = <String, MemoryNode>{};
+  final _childReturns = <int?>[];
   final List<int?> returns = [];
   String status = 'Toque em uma operação para começar.';
   String? error;
+
+  List<MemoryNode> get nodes => _nodes.values.toList(growable: false);
+
+  List<MemoryNode> get linkedOrder {
+    final seen = <String>{};
+    final chain = <MemoryNode>[];
+    var id = listHead;
+    while (seen.add(id)) {
+      final node = _nodes[id];
+      if (node == null) break;
+      chain.add(node);
+      id = node.next;
+    }
+    return chain;
+  }
+
+  int? get nextSlot {
+    final size = capacity;
+    return size == null ? null : (head + values.length) % size;
+  }
+
+  int? _fail(String message) {
+    error ??= message;
+    status = message;
+    return null;
+  }
+
+  int? _stepList(Json action) {
+    final target = action['target'] as String?;
+    if (target != null && target != 'null' && !_nodes.containsKey(target)) {
+      return _fail('Destino da referência inválido.');
+    }
+    switch (action['op']) {
+      case 'setNext':
+        final node = _nodes[action['node']];
+        if (node == null || target == null) {
+          return _fail('Escolha um nó e o destino de prox.');
+        }
+        _nodes[node.id] = MemoryNode(node.id, node.value, target);
+        status = '${node.id}.prox → $target';
+        return null;
+      case 'setHead':
+        if (target == null) return _fail('Escolha o destino de head.');
+        listHead = target;
+        status = 'Cabeça atualizada para $listHead.';
+        return null;
+      case 'startCursor':
+        cursor = listHead;
+      case 'advanceCursor':
+        cursor = _nodes[cursor]?.next ?? 'null';
+      default:
+        return _fail('Operação inválida para lista encadeada.');
+    }
+    final value = _nodes[cursor]?.value;
+    status = value == null
+        ? 'Fim do percurso: atual é null.'
+        : 'atual.dado em $cursor = $value.';
+    return value;
+  }
+
+  int? _stepFactorial(Json action) {
+    switch (action['op']) {
+      case 'call':
+        final n = action['value'] as int;
+        if (n < 1 ||
+            n > 12 ||
+            (values.isNotEmpty &&
+                (n != values.last - 1 || _childReturns.last != null))) {
+          return _fail('A chamada recursiva deve reduzir n até chegar a 1.');
+        }
+        values.add(n);
+        _childReturns.add(null);
+        status = n == 1
+            ? 'fatorial(1) chegou ao caso base.'
+            : 'Entrou fatorial($n).';
+        return null;
+      case 'return':
+        if (values.isEmpty) return _fail('A pilha de chamadas está vazia.');
+        final n = values.last;
+        final child = _childReturns.last;
+        if (n > 1 && child == null) {
+          return _fail('fatorial($n) ainda aguarda fatorial(${n - 1}).');
+        }
+        final result = n == 1 ? 1 : n * child!;
+        values.removeLast();
+        _childReturns.removeLast();
+        if (_childReturns.isNotEmpty) {
+          _childReturns[_childReturns.length - 1] = result;
+        }
+        status = n == 1
+            ? 'fatorial(1) retorna 1.'
+            : 'fatorial($n) retorna $n × $child = $result.';
+        return result;
+      default:
+        return _fail('Operação inválida para a pilha de chamadas.');
+    }
+  }
 
   List<int?> get slots {
     final size = capacity;

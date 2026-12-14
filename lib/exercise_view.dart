@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter/material.dart';
 
 import 'lesson_content.dart';
@@ -712,10 +713,23 @@ class _ExerciseViewState extends State<ExerciseView> {
   Widget _buildMemory() {
     final run = MemoryRun.replay(exercise.scene, sequence);
     final structure = exercise.scene['structure'] as String;
+    final scene = exercise.scene;
+    final actions = (scene['actions'] as List).cast<Json>();
     final values = run.values;
     final ordered = structure == 'stack' || structure == 'call_stack'
         ? values.reversed.toList()
         : values;
+    final hasNodes = run.nodes.isNotEmpty;
+    final isQueue = structure == 'queue';
+    final diagram = hasNodes
+        ? _linkedListDiagram(run)
+        : structure == 'call_stack' && scene['function'] == 'fatorial'
+        ? _factorialStack(run, ordered)
+        : isQueue && run.capacity != null
+        ? _circularQueue(run)
+        : isQueue
+        ? _QueueLine(values: values)
+        : _memoryDiagram(structure, ordered);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -727,17 +741,24 @@ class _ExerciseViewState extends State<ExerciseView> {
           ),
           child: Column(
             children: [
-              AnimatedSwitcher(
-                duration: MediaQuery.disableAnimationsOf(context)
-                    ? Duration.zero
-                    : const Duration(milliseconds: 200),
-                child: KeyedSubtree(
-                  key: ValueKey((structure, run.head, ordered.join(','))),
-                  child: run.capacity == null
-                      ? _memoryDiagram(structure, ordered)
-                      : _circularQueue(run),
+              if (isQueue)
+                diagram
+              else
+                AnimatedSwitcher(
+                  duration: MediaQuery.disableAnimationsOf(context)
+                      ? Duration.zero
+                      : const Duration(milliseconds: 200),
+                  child: KeyedSubtree(
+                    key: ValueKey((
+                      structure,
+                      run.head,
+                      ordered.join(','),
+                      sequence.length,
+                      run.status,
+                    )),
+                    child: diagram,
+                  ),
                 ),
-              ),
               const SizedBox(height: 8),
               Semantics(
                 liveRegion: true,
@@ -751,8 +772,7 @@ class _ExerciseViewState extends State<ExerciseView> {
           spacing: 6,
           runSpacing: 4,
           children: [
-            for (final action
-                in (exercise.scene['actions'] as List).cast<Json>())
+            for (final action in actions)
               OutlinedButton(
                 onPressed: enabled && sequence.length < 32
                     ? () => widget.onChanged([
@@ -760,7 +780,7 @@ class _ExerciseViewState extends State<ExerciseView> {
                         action['id'] as String,
                       ])
                     : null,
-                child: Text("${action['op']}(${action['value'] ?? ''})"),
+                child: Text(_memoryActionLabel(action)),
               ),
           ],
         ),
@@ -785,6 +805,24 @@ class _ExerciseViewState extends State<ExerciseView> {
         ),
       ],
     );
+  }
+
+  String _memoryActionLabel(Json action) {
+    final op = action['op'] as String;
+    final value = action['value'];
+    if (op == 'call' && exercise.scene['function'] == 'fatorial') {
+      return 'fatorial($value)';
+    }
+    if (op == 'return' && exercise.scene['function'] == 'fatorial') {
+      return 'Retornar';
+    }
+    if (op == 'setHead') return 'head → ${action['target']}';
+    if (op == 'setNext') {
+      return '${action['node']}.prox ← ${action['target']}';
+    }
+    if (op == 'startCursor') return 'atual ← head';
+    if (op == 'advanceCursor') return 'atual ← atual.prox';
+    return value == null ? '$op()' : '$op($value)';
   }
 
   Widget _memoryDiagram(String structure, List<int> values) {
@@ -852,7 +890,7 @@ class _ExerciseViewState extends State<ExerciseView> {
 
   Widget _circularQueue(MemoryRun run) {
     final cells = run.slots;
-    final next = (run.head + run.values.length) % cells.length;
+    final next = run.nextSlot;
     return Column(
       children: [
         Text(
@@ -860,23 +898,122 @@ class _ExerciseViewState extends State<ExerciseView> {
           style: const TextStyle(color: muted),
         ),
         const SizedBox(height: 8),
-        Wrap(
-          spacing: 5,
-          runSpacing: 5,
-          alignment: WrapAlignment.center,
-          children: [
-            for (final (index, value) in cells.indexed)
-              _memoryBlock(
-                '[$index] ${value ?? '·'}',
-                label: switch ((index == run.head, index == next)) {
-                  (true, true) => 'frente / fim',
-                  (true, false) => 'frente',
-                  (false, true) => 'próximo fim',
-                  _ => null,
-                },
-              ),
-          ],
+        _QueueLine(values: run.values),
+        const SizedBox(height: 10),
+        const Align(
+          alignment: Alignment.centerLeft,
+          child: Text('Slots físicos', style: TextStyle(color: muted)),
         ),
+        SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          child: Row(
+            children: [
+              for (final (index, value) in cells.indexed)
+                Padding(
+                  padding: const EdgeInsets.only(right: 5),
+                  child: _memoryBlock(
+                    '[$index] ${value ?? '·'}',
+                    label: switch ((index == run.head, index == next)) {
+                      (true, true) => 'início / próximo fim',
+                      (true, false) => 'início',
+                      (false, true) => 'próximo fim',
+                      _ => null,
+                    },
+                  ),
+                ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _factorialStack(MemoryRun run, List<int> ordered) {
+    final returns = run.returns;
+    return Column(
+      children: [
+        const Text('Pilha de chamadas', style: TextStyle(color: muted)),
+        for (final (index, value) in ordered.indexed)
+          _memoryBlock(
+            'fatorial($value)',
+            label: index == 0
+                ? value <= 1
+                      ? 'caso base · chamada atual'
+                      : 'chamada atual'
+                : value <= 1
+                ? 'caso base'
+                : 'aguardando retorno',
+          ),
+        if (ordered.isEmpty)
+          Text(
+            returns.isEmpty ? 'Aguardando a primeira chamada.' : 'Pilha vazia.',
+          ),
+        if (returns.isNotEmpty && returns.last != null)
+          Padding(
+            padding: const EdgeInsets.only(top: 8),
+            child: Text('Retorno real: ${returns.last}'),
+          ),
+      ],
+    );
+  }
+
+  Widget _linkedListDiagram(MemoryRun run) {
+    final nodes = run.nodes;
+    final linkedOrder = run.linkedOrder;
+    final head = run.listHead;
+    final cursor = run.cursor;
+    final orderedIds = linkedOrder.map((node) => node.id).toSet();
+    final detached = nodes.where((node) => !orderedIds.contains(node.id));
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text('head → $head', style: const TextStyle(color: mint)),
+        Text('atual → $cursor', style: const TextStyle(color: amber)),
+        const SizedBox(height: 8),
+        SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          child: Row(
+            children: [
+              for (final node in linkedOrder) ...[
+                _memoryBlock(
+                  '[${node.value} | ${node.next}]',
+                  label: node.id == cursor
+                      ? '${node.id} · atual'
+                      : node.id == head
+                      ? '${node.id} · head'
+                      : node.id,
+                  description: 'dado | prox',
+                ),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 5),
+                  child: Text(
+                    '${node.id} → ${node.next}',
+                    style: const TextStyle(color: mint, fontSize: 11),
+                  ),
+                ),
+              ],
+            ],
+          ),
+        ),
+        if (detached.isNotEmpty) ...[
+          const SizedBox(height: 8),
+          const Align(
+            alignment: Alignment.centerLeft,
+            child: Text('Nós desligados', style: TextStyle(color: muted)),
+          ),
+          Wrap(
+            spacing: 6,
+            children: [
+              for (final node in detached)
+                _memoryBlock(
+                  '[${node.value} | ${node.next}]',
+                  label: node.id == cursor ? '${node.id} · atual' : node.id,
+                  description: 'dado | prox',
+                ),
+            ],
+          ),
+        ],
+        if (head == 'null') const Text('head → null · lista vazia'),
       ],
     );
   }
@@ -909,6 +1046,113 @@ class _ExerciseViewState extends State<ExerciseView> {
             ),
         ],
       ),
+    );
+  }
+}
+
+class _QueueLine extends StatefulWidget {
+  const _QueueLine({required this.values});
+
+  final List<int> values;
+
+  @override
+  State<_QueueLine> createState() => _QueueLineState();
+}
+
+class _QueueLineState extends State<_QueueLine> {
+  var _listKey = GlobalKey<AnimatedListState>();
+  late var _items = widget.values.toList();
+
+  Duration get _duration => MediaQuery.disableAnimationsOf(context)
+      ? Duration.zero
+      : const Duration(milliseconds: 240);
+
+  @override
+  void didUpdateWidget(covariant _QueueLine oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    final next = widget.values;
+    if (listEquals(next, _items)) return;
+
+    final list = _listKey.currentState;
+    if (list != null &&
+        next.length == _items.length + 1 &&
+        listEquals(next.sublist(0, _items.length), _items)) {
+      _items.add(next.last);
+      list.insertItem(_items.length - 1, duration: _duration);
+    } else if (list != null &&
+        _items.length == next.length + 1 &&
+        listEquals(_items.sublist(1), next)) {
+      final removed = _items.removeAt(0);
+      list.removeItem(
+        0,
+        (_, animation) => _cell(removed, animation, entering: false),
+        duration: _duration,
+      );
+    } else {
+      _items = next.toList();
+      _listKey = GlobalKey<AnimatedListState>();
+    }
+  }
+
+  Widget _cell(int value, Animation<double> animation, {bool entering = true}) {
+    return SizeTransition(
+      axis: Axis.horizontal,
+      sizeFactor: animation,
+      child: SlideTransition(
+        position: animation.drive(
+          Tween(begin: Offset(entering ? .5 : -.7, 0), end: Offset.zero),
+        ),
+        child: Align(
+          alignment: Alignment.centerLeft,
+          child: Container(
+            alignment: Alignment.center,
+            constraints: const BoxConstraints(minWidth: 42),
+            margin: const EdgeInsets.only(right: 5),
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 9),
+            decoration: BoxDecoration(
+              color: surface,
+              border: Border.all(color: mint),
+              borderRadius: BorderRadius.circular(6),
+            ),
+            child: Text(
+              '$value',
+              style: const TextStyle(fontFamily: 'monospace'),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final height = MediaQuery.textScalerOf(context).scale(22) + 34;
+    return Row(
+      children: [
+        const Text('INÍCIO', style: TextStyle(color: mint, fontSize: 10)),
+        const SizedBox(width: 5),
+        Expanded(
+          child: SizedBox(
+            height: height,
+            child: Stack(
+              alignment: Alignment.centerLeft,
+              children: [
+                if (_items.isEmpty)
+                  const Text('vazia', style: TextStyle(color: muted)),
+                AnimatedList(
+                  key: _listKey,
+                  scrollDirection: Axis.horizontal,
+                  initialItemCount: _items.length,
+                  itemBuilder: (_, index, animation) =>
+                      _cell(_items[index], animation),
+                ),
+              ],
+            ),
+          ),
+        ),
+        const SizedBox(width: 5),
+        const Text('FIM', style: TextStyle(color: mint, fontSize: 10)),
+      ],
     );
   }
 }

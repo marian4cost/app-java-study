@@ -57,9 +57,21 @@ def memory_scenario(exercise):
     if "capacity" in scene:
         assert 0 <= scene.get("initialHead", 0) < scene["capacity"]
         assert len(scene["initialValues"]) <= scene["capacity"]
+    assert "finalHead" not in answer or "capacity" in scene
     actions = unique_index(scene["actions"])
-    assert {action["op"] for action in actions.values()} <= methods.keys()
     assert len(answer["operations"]) == len(answer["returns"])
+    operations = [actions[key] for key in answer["operations"]]
+    if "nodes" in scene:
+        assert structure == "linked_list"
+        assert {action["op"] for action in actions.values()} <= {
+            "setNext", "setHead", "startCursor", "advanceCursor",
+        }
+        return linked_memory_scenario(exercise["id"], scene, answer, operations)
+    assert {action["op"] for action in actions.values()} <= methods.keys()
+    if scene.get("function") == "fatorial":
+        return factorial_memory_scenario(exercise["id"], answer, operations)
+    if "capacity" in scene:
+        return circular_memory_scenario(exercise["id"], scene, answer, operations)
     collection = "LinkedList" if structure == "linked_list" else "ArrayDeque"
     lines = [f"Deque<Integer> data = new {collection}<>();"]
     lines += [f"data.{initialize}({value});" for value in scene["initialValues"]]
@@ -79,6 +91,126 @@ def memory_scenario(exercise):
     return Scenario(
         exercise["id"], "\n".join(lines), "\n".join(expected) + "\n",
         setup={"imports": ["import java.util.*;"], "body": ""},
+    )
+
+
+def linked_memory_scenario(label, scene, answer, operations):
+    nodes = unique_index(scene["nodes"])
+    names = {"null": "null", **{key: f"node_{i}" for i, key in enumerate(nodes)}}
+    assert "null" not in nodes
+    for action in scene["actions"]:
+        assert action.get("node", "null") in names, label
+        assert action.get("target", "null") in names, label
+    lines = [f"No {names[key]} = new No({node['value']});" for key, node in nodes.items()]
+    lines += [f"{names[key]}.prox = {names[node['next']]};" for key, node in nodes.items()]
+    lines += [
+        f"No head = {names[scene['head']]}, atual = null;",
+        'System.out.println(percurso(head));',
+    ]
+    for action in operations:
+        operation = action["op"]
+        if operation == "setNext":
+            lines += [f"{names[action['node']]}.prox = {names[action['target']]};",
+                      'System.out.println("null");']
+        elif operation == "setHead":
+            lines += [f"head = {names[action['target']]};", 'System.out.println("null");']
+        elif operation == "startCursor":
+            lines += ["atual = head;", "System.out.println(valor(atual));"]
+        elif operation == "advanceCursor":
+            lines += ["if (atual != null) atual = atual.prox;", "System.out.println(valor(atual));"]
+    lines.append("System.out.println(percurso(head));")
+    outputs = [str(scene["initialValues"]), *map(literal, answer["returns"]), str(answer["finalValues"])]
+    return Scenario(
+        label, "\n".join(lines), "\n".join(outputs) + "\n",
+        setup={"imports": ["import java.util.*;"], "body": "", "members": """
+static class No {
+    final int dado;
+    No prox;
+    No(int dado) { this.dado = dado; }
+}
+static Integer valor(No no) { return no == null ? null : no.dado; }
+static List<Integer> percurso(No head) {
+    List<Integer> resultado = new ArrayList<>();
+    Set<No> visitados = Collections.newSetFromMap(new IdentityHashMap<>());
+    for (No atual = head; atual != null; atual = atual.prox) {
+        if (!visitados.add(atual)) throw new IllegalStateException("Ciclo");
+        resultado.add(atual.dado);
+    }
+    return resultado;
+}"""},
+    )
+
+
+def factorial_memory_scenario(label, answer, operations):
+    assert operations and operations[0]["op"] == "call", label
+    assert answer["finalValues"] == [], label
+    assert all(1 <= action["value"] <= 12 for action in operations if action["op"] == "call")
+    outputs = [
+        f"call:{action['value']}" if action["op"] == "call" else f"return:{value}"
+        for action, value in zip(operations, answer["returns"], strict=True)
+    ]
+    assert all(
+        value is None if action["op"] == "call" else value is not None
+        for action, value in zip(operations, answer["returns"], strict=True)
+    ), label
+    return Scenario(
+        label, f"fatorial({operations[0]['value']});", "\n".join(outputs) + "\n",
+        setup={"imports": [], "body": "", "members": """
+static int fatorial(int n) {
+    System.out.println("call:" + n);
+    int resultado = n == 1 ? 1 : n * fatorial(n - 1);
+    System.out.println("return:" + resultado);
+    return resultado;
+}"""},
+    )
+
+
+def circular_memory_scenario(label, scene, answer, operations):
+    capacity = scene["capacity"]
+    lines = [f"Fila fila = new Fila({capacity}, {scene.get('initialHead', 0)});"]
+    lines += [f"fila.enqueue({value});" for value in scene["initialValues"]]
+    for action in operations:
+        operation = action["op"]
+        if operation == "enqueue":
+            lines += [f"fila.enqueue({action['value']});", 'System.out.println("null");']
+        else:
+            lines.append(f"System.out.println(fila.{operation}());")
+    lines.append("System.out.println(fila.ordem());")
+    outputs = [*map(literal, answer["returns"]), str(answer["finalValues"])]
+    if "finalHead" in answer:
+        assert 0 <= answer["finalHead"] < capacity, label
+        lines.append("System.out.println(fila.inicio);")
+        outputs.append(str(answer["finalHead"]))
+    return Scenario(
+        label, "\n".join(lines), "\n".join(outputs) + "\n",
+        setup={"imports": ["import java.util.*;"], "body": "", "members": """
+static class Fila {
+    final int[] slots;
+    int inicio, fim, tamanho;
+    Fila(int capacidade, int indice) {
+        slots = new int[capacidade];
+        inicio = fim = indice;
+    }
+    void enqueue(int valor) {
+        if (tamanho == slots.length) throw new IllegalStateException("Fila cheia");
+        slots[fim] = valor;
+        fim = (fim + 1) % slots.length;
+        tamanho++;
+    }
+    Integer dequeue() {
+        if (tamanho == 0) return null;
+        int valor = slots[inicio];
+        inicio = (inicio + 1) % slots.length;
+        tamanho--;
+        return valor;
+    }
+    Integer peek() { return tamanho == 0 ? null : slots[inicio]; }
+    List<Integer> ordem() {
+        List<Integer> ordem = new ArrayList<>();
+        for (int i = 0; i < tamanho; i++) ordem.add(slots[(inicio + i) % slots.length]);
+        return ordem;
+    }
+}"""},
     )
 
 

@@ -3,7 +3,7 @@
   "worldId": "ed1",
   "phaseId": "filas",
   "id": "filas",
-  "revision": 1,
+  "revision": 2,
   "position": 1,
   "title": "Atender em ordem",
   "objective": "Aplicar FIFO com offer, poll e peek e acompanhar a fila.",
@@ -12,9 +12,15 @@
   "source": {
     "title": "Estruturas de Dados em Java",
     "url": "https://github.com/marian4cost/DevNotes/blob/aee6ecdca5dccc2281006e56eca7acf513737697/Estruturas_de_Dados_Java.pdf#page=8",
-    "section": "7.4",
+    "section": "Filas FIFO e fila circular (complemento didático)",
     "pages": [
       8
+    ],
+    "related": [
+      {
+        "title": "Loiane: curso de Estrutura de Dados com Java",
+        "url": "https://loiane.training/curso/estrutura-de-dados"
+      }
     ]
   },
   "setup": {
@@ -23,46 +29,33 @@
   },
   "cards": [
     {
-      "title": "Fifo",
-      "text": "FIFO atende primeiro quem entrou primeiro. A fila recebe no fim e sai pelo início.",
+      "title": "Fila FIFO",
+      "text": "FIFO: quem entra primeiro sai primeiro. Inserção ocorre no fim; remoção, no início.",
       "highlights": [
         "FIFO"
       ],
-      "code": "java.util.Queue<Integer> f = new java.util.ArrayDeque<>();\nf.offer(4); f.offer(7);\nSystem.out.println(f.poll());",
+      "code": "java.util.Queue<Integer> fila = new java.util.ArrayDeque<>();\nfila.offer(4); fila.offer(7);\nSystem.out.println(fila.poll());",
       "stdout": "4"
     },
     {
-      "title": "Offer",
-      "text": "offer coloca no fim. poll remove e devolve o primeiro elemento.",
-      "highlights": [
-        "offer",
-        "poll"
-      ],
-      "code": "java.util.Queue<Integer> f = new java.util.ArrayDeque<>();\nf.offer(2); f.offer(6);\nf.poll();\nSystem.out.println(f.peek());",
-      "stdout": "6"
-    },
-    {
-      "title": "Peek",
-      "text": "peek observa a frente sem remover. Uma fila circular reutiliza posições livres ao avançar os índices.",
-      "highlights": [
-        "peek"
-      ],
-      "code": "java.util.Queue<Integer> f = new java.util.ArrayDeque<>();\nf.offer(9);\nSystem.out.println(f.peek() + \" \" + f.size());",
-      "stdout": "9 1"
-    },
-    {
       "title": "Fila circular",
-      "text": "Use % capacidade para voltar à posição 0 quando o índice chegar ao fim do vetor.",
+      "text": "A fila circular guarda início, fim e tamanho num vetor de capacidade fixa.",
       "highlights": [
-        "% capacidade"
+        "início",
+        "fim",
+        "tamanho"
       ],
-      "code": "int capacidade = 3;\nint fim = 2;\nfim = (fim + 1) % capacidade;\nSystem.out.println(fim);",
-      "stdout": "0",
-      "frames": [
-        "Capacidade 3 · próximo índice de escrita = 2",
-        "Gravou no índice 2 · (2 + 1) % 3 volta a 0",
-        "Próximo índice de escrita = 0"
-      ]
+      "code": "class Fila { int[] dados=new int[3]; int inicio=0, fim=0, tamanho=0; void enqueue(int v) { if(tamanho==dados.length) throw new IllegalStateException(); dados[fim]=v; fim=(fim+1)%dados.length; tamanho++; } }\nFila f=new Fila(); f.enqueue(8);\nSystem.out.println(f.fim);",
+      "stdout": "1"
+    },
+    {
+      "title": "Reutilizar posições",
+      "text": "Após remover, inicio também avança com (inicio + 1) % capacidade.",
+      "highlights": [
+        "%"
+      ],
+      "code": "class Fila { int[] dados={0,0,0}; int inicio=2, fim=2, tamanho=0; void enqueue(int v) { dados[fim]=v; fim=(fim+1)%dados.length; tamanho++; } int dequeue() { int v=dados[inicio]; inicio=(inicio+1)%dados.length; tamanho--; return v; } }\nFila f=new Fila(); f.enqueue(5); f.enqueue(9); System.out.println(f.dequeue()+\" \"+f.inicio+\" \"+f.fim);",
+      "stdout": "5 0 1"
     }
   ],
   "exercises": [
@@ -89,7 +82,7 @@
       "answer": "a",
       "feedback": {
         "correct": "Você previu a saída. poll() retira o primeiro elemento colocado por offer().",
-        "retry": "poll() retira o primeiro elemento colocado por offer()."
+        "retry": "FIFO remove pela frente: poll() devolve o primeiro valor oferecido."
       }
     },
     {
@@ -124,7 +117,7 @@
       "stdout": "4\n",
       "feedback": {
         "correct": "Sequência certa. Crie a fila, coloque 4 antes de 8 e retire o primeiro.",
-        "retry": "Crie a fila, coloque 4 antes de 8 e retire o primeiro."
+        "retry": "Crie a fila, ofereça os valores em ordem e então imprima o retorno de poll()."
       }
     },
     {
@@ -156,14 +149,14 @@
       "stdout": "6\n",
       "feedback": {
         "correct": "Lacuna preenchida. peek() consulta a frente e preserva o tamanho da fila.",
-        "retry": "peek() consulta a frente e preserva o tamanho da fila."
+        "retry": "peek() consulta a frente sem remover; confira o nome do método no token escolhido."
       }
     },
     {
       "id": "filas-bug",
       "type": "spot_error",
       "skillId": "filas",
-      "prompt": "Toque na linha que lança uma exceção em execução.",
+      "prompt": "Toque na linha que remove sem verificar uma fila vazia.",
       "lines": [
         {
           "id": "a",
@@ -186,89 +179,100 @@
       "exception": "NoSuchElementException",
       "feedback": {
         "correct": "Linha correta. Depois de poll(), a fila está vazia. remove() exige um elemento.",
-        "retry": "Depois de poll(), a fila está vazia. remove() exige um elemento."
+        "retry": "poll() remove o único item. A chamada seguinte a remove() lança NoSuchElementException."
       }
     },
     {
       "id": "filas-simulador",
       "type": "memory_sim",
       "skillId": "filas",
-      "prompt": "Enfileire 11 e 22, consulte e remova uma vez. Confirme 22 na frente.",
+      "prompt": "Com capacidade 3 e início/fim no índice 2: enfileire 11 e 22, consulte, remova 11 e enfileire 33. Confira a volta do fim ao índice 0 e a ordem FIFO.",
       "scene": {
         "structure": "queue",
         "orientation": "front_to_back",
         "initialValues": [],
         "referenceLabels": [
-          "frente",
-          "fim"
+          "inicio",
+          "fim",
+          "tamanho"
         ],
+        "capacity": 3,
+        "initialHead": 2,
         "actions": [
           {
-            "id": "e1",
+            "id": "e11",
             "op": "enqueue",
             "value": 11
           },
           {
-            "id": "e2",
+            "id": "e22",
             "op": "enqueue",
             "value": 22
           },
           {
-            "id": "p",
+            "id": "peek11",
             "op": "peek"
           },
           {
-            "id": "d",
+            "id": "deq11",
             "op": "dequeue"
+          },
+          {
+            "id": "e33",
+            "op": "enqueue",
+            "value": 33
           }
-        ],
-        "capacity": 3,
-        "initialHead": 2
+        ]
       },
       "answer": {
         "operations": [
-          "e1",
-          "e2",
-          "p",
-          "d"
+          "e11",
+          "e22",
+          "peek11",
+          "deq11",
+          "e33"
         ],
         "finalValues": [
-          22
+          22,
+          33
         ],
         "returns": [
           null,
           null,
           11,
-          11
-        ]
+          11,
+          null
+        ],
+        "finalHead": 0
       },
       "feedback": {
-        "correct": "Operações certas. A frente avança ao remover. O próximo fim volta ao índice 0 quando alcança a capacidade.",
-        "retry": "A frente avança ao remover. O próximo fim volta ao índice 0 quando alcança a capacidade."
+        "correct": "O índice de fim voltou a 0 após a primeira inserção; a remoção devolveu 11 e deixou 22 na frente.",
+        "retry": "Siga inicio, fim e tamanho. Atualize os índices com (índice + 1) % 3 e preserve FIFO."
       }
     }
   ],
   "pocketCard": {
     "id": "filas-cartao",
     "unlockAfterPhaseId": "filas",
-    "title": "Filas FIFO",
+    "title": "Fila circular FIFO",
     "bullets": [
-      "FIFO atende primeiro quem entrou primeiro. A fila recebe no fim e sai pelo início.",
-      "offer coloca no fim. poll remove e devolve o primeiro elemento.",
-      "peek observa a frente sem remover. Uma fila circular reutiliza posições livres ao avançar os índices.",
-      "Fila circular de capacidade 3: depois de escrever no índice 2, o próximo índice é 0."
+      "FIFO: quem entra primeiro sai primeiro. Inserção ocorre no fim; remoção, no início.",
+      "A fila circular guarda início, fim e tamanho num vetor de capacidade fixa.",
+      "Após remover, inicio também avança com (inicio + 1) % capacidade."
     ],
     "recursos_extras": [
       {
         "type": "article",
-        "title": "Interface Queue · documentação Java 21",
-        "url": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Queue.html"
+        "title": "DevNotes: Estruturas de Dados em Java, p. 8",
+        "url": "https://github.com/marian4cost/DevNotes/blob/aee6ecdca5dccc2281006e56eca7acf513737697/Estruturas_de_Dados_Java.pdf#page=8"
       },
       {
         "type": "video",
-        "title": "Exercício de filas · Loiane Groner",
+        "title": "Fila em Java · Loiane Groner",
         "url": "https://www.youtube.com/watch?v=_lq2X9VjOYs"
       }
-    ]
+    ],
+    "code": "class Fila { int[] dados=new int[3]; int inicio=0,fim=0,tamanho=0; void enqueue(int v){dados[fim]=v;fim=(fim+1)%dados.length;tamanho++;} Integer dequeue(){if(tamanho==0)return null;int v=dados[inicio];inicio=(inicio+1)%dados.length;tamanho--;return v;} }\nFila f=new Fila(); f.enqueue(3); System.out.println(f.fim);",
+    "stdout": "1"
   }
 }

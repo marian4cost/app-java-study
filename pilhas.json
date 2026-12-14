@@ -3,7 +3,7 @@
   "worldId": "ed1",
   "phaseId": "pilhas",
   "id": "pilhas-lifo",
-  "revision": 1,
+  "revision": 2,
   "position": 1,
   "title": "Pilhas e o topo",
   "objective": "Prever e controlar o topo de uma pilha com push, peek e pop.",
@@ -13,31 +13,52 @@
     "title": "Estruturas de Dados em Java",
     "url": "https://github.com/marian4cost/DevNotes/blob/aee6ecdca5dccc2281006e56eca7acf513737697/Estruturas_de_Dados_Java.pdf#page=7",
     "section": "7.3",
-    "pages": [7, 8]
+    "pages": [
+      7,
+      8
+    ],
+    "related": [
+      {
+        "title": "Loiane: curso de Estrutura de Dados com Java",
+        "url": "https://loiane.training/curso/estrutura-de-dados"
+      }
+    ]
   },
   "setup": {
-    "imports": ["import java.util.Deque;", "import java.util.ArrayDeque;"],
+    "imports": [
+      "import java.util.Deque;",
+      "import java.util.ArrayDeque;"
+    ],
     "body": "Deque<Integer> pilha = new ArrayDeque<>();"
   },
   "cards": [
     {
       "title": "O último sai primeiro",
       "text": "Na pilha, a última entrada sai primeiro. Essa regra se chama LIFO.",
-      "highlights": ["LIFO"],
+      "highlights": [
+        "LIFO"
+      ],
       "code": "pilha.push(4);\npilha.push(9);\nSystem.out.println(pilha.pop());",
       "stdout": "9\n"
     },
     {
       "title": "Consultar o topo",
       "text": "peek() consulta o topo. pop() devolve e remove o topo.",
-      "highlights": ["peek()", "pop()"],
+      "highlights": [
+        "peek()",
+        "pop()"
+      ],
       "code": "pilha.push(6);\nSystem.out.println(pilha.peek());\nSystem.out.println(pilha.pop());",
       "stdout": "6\n6\n"
     },
     {
       "title": "Pilha vazia",
-      "text": "Use isEmpty() antes de pop(). Na pilha vazia, peek() retorna null.",
-      "highlights": ["isEmpty()", "null"],
+      "text": "Antes de pop(), verifique isEmpty(). Em pilha vazia, peek() retorna null e pop() lança NoSuchElementException.",
+      "highlights": [
+        "isEmpty()",
+        "null",
+        "NoSuchElementException"
+      ],
       "code": "if (!pilha.isEmpty()) {\n    pilha.pop();\n}\nSystem.out.println(pilha.peek());",
       "stdout": "null\n"
     }
@@ -49,9 +70,25 @@
       "skillId": "lifo",
       "prompt": "Qual saída aparece no console?",
       "code": "pilha.push(3);\npilha.push(8);\nSystem.out.println(pilha.pop());\nSystem.out.println(pilha.peek());",
-      "options": [{"id": "a", "text": "3\n8"}, {"id": "b", "text": "8\n3"}, {"id": "c", "text": "8\n8"}],
+      "options": [
+        {
+          "id": "a",
+          "text": "3\n8"
+        },
+        {
+          "id": "b",
+          "text": "8\n3"
+        },
+        {
+          "id": "c",
+          "text": "8\n8"
+        }
+      ],
       "answer": "b",
-      "feedback": {"correct": "O 8 sai primeiro. O 3 passa a ser o topo.", "retry": "Comece pelo último valor empilhado e acompanhe o que sobra."}
+      "feedback": {
+        "correct": "O 8 sai primeiro. O 3 passa a ser o topo.",
+        "retry": "Comece pelo último valor empilhado e acompanhe o que sobra."
+      }
     },
     {
       "id": "pilhas-parsons",
@@ -59,14 +96,34 @@
       "skillId": "lifo",
       "prompt": "Empilhe 2, depois 7, desempilhe uma vez e imprima o topo restante.",
       "blocks": [
-        {"id": "print", "text": "System.out.println(pilha.peek());"},
-        {"id": "push7", "text": "pilha.push(7);"},
-        {"id": "pop", "text": "pilha.pop();"},
-        {"id": "push2", "text": "pilha.push(2);"}
+        {
+          "id": "print",
+          "text": "System.out.println(pilha.peek());"
+        },
+        {
+          "id": "push7",
+          "text": "pilha.push(7);"
+        },
+        {
+          "id": "pop",
+          "text": "pilha.pop();"
+        },
+        {
+          "id": "push2",
+          "text": "pilha.push(2);"
+        }
       ],
-      "answer": ["push2", "push7", "pop", "print"],
+      "answer": [
+        "push2",
+        "push7",
+        "pop",
+        "print"
+      ],
       "stdout": "2\n",
-      "feedback": {"correct": "O 7 saiu e o 2 ficou no topo.", "retry": "Monte a sequência na ordem em que cada ação precisa acontecer."}
+      "feedback": {
+        "correct": "O 7 saiu e o 2 ficou no topo.",
+        "retry": "Monte a sequência na ordem em que cada ação precisa acontecer."
+      }
     },
     {
       "id": "pilhas-lacunas",
@@ -74,26 +131,63 @@
       "skillId": "peek-pop",
       "prompt": "Consulte o topo e, só depois, remova o elemento.",
       "code": "pilha.push(5);\nSystem.out.println(pilha.{{consultar}}());\npilha.{{remover}}();",
-      "slots": ["consultar", "remover"],
-      "tokens": [{"id": "pop", "text": "pop"}, {"id": "size", "text": "size"}, {"id": "peek", "text": "peek"}],
-      "answer": {"consultar": "peek", "remover": "pop"},
+      "slots": [
+        "consultar",
+        "remover"
+      ],
+      "tokens": [
+        {
+          "id": "pop",
+          "text": "pop"
+        },
+        {
+          "id": "size",
+          "text": "size"
+        },
+        {
+          "id": "peek",
+          "text": "peek"
+        }
+      ],
+      "answer": {
+        "consultar": "peek",
+        "remover": "pop"
+      },
       "stdout": "5\n",
-      "feedback": {"correct": "peek() lê o 5. pop() remove o 5.", "retry": "Qual método deixa o elemento no lugar depois de ler?"}
+      "feedback": {
+        "correct": "peek() lê o 5. pop() remove o 5.",
+        "retry": "Qual método deixa o elemento no lugar depois de ler?"
+      }
     },
     {
       "id": "pilhas-bug",
       "type": "spot_error",
       "skillId": "pilha-vazia",
-      "prompt": "Toque na primeira linha que dispara uma exceção.",
+      "prompt": "Toque na linha que tenta remover um item de uma pilha vazia.",
       "lines": [
-        {"id": "push", "text": "pilha.push(4);"},
-        {"id": "first-pop", "text": "pilha.pop();"},
-        {"id": "peek", "text": "System.out.println(pilha.peek());"},
-        {"id": "second-pop", "text": "pilha.pop();"}
+        {
+          "id": "push",
+          "text": "pilha.push(4);"
+        },
+        {
+          "id": "first-pop",
+          "text": "pilha.pop();"
+        },
+        {
+          "id": "peek",
+          "text": "System.out.println(pilha.peek());"
+        },
+        {
+          "id": "second-pop",
+          "text": "pilha.pop();"
+        }
       ],
       "answer": "second-pop",
       "exception": "NoSuchElementException",
-      "feedback": {"correct": "A segunda chamada a pop() encontra a pilha vazia.", "retry": "Depois da primeira remoção, acompanhe o efeito de peek() e pop() na pilha vazia."}
+      "feedback": {
+        "correct": "A primeira remoção esvazia a pilha; peek() retorna null e a segunda pop() lança NoSuchElementException.",
+        "retry": "Conte os itens: após a primeira pop() não resta elemento para a segunda remoção."
+      }
     },
     {
       "id": "pilhas-simulador",
@@ -103,44 +197,79 @@
       "scene": {
         "structure": "stack",
         "orientation": "bottom_to_top",
-        "initialValues": [10],
-        "referenceLabels": ["topo"],
+        "initialValues": [
+          10
+        ],
+        "referenceLabels": [
+          "topo"
+        ],
         "actions": [
-          {"id": "push20", "op": "push", "value": 20},
-          {"id": "push30", "op": "push", "value": 30},
-          {"id": "peek", "op": "peek"},
-          {"id": "pop", "op": "pop"}
+          {
+            "id": "push20",
+            "op": "push",
+            "value": 20
+          },
+          {
+            "id": "push30",
+            "op": "push",
+            "value": 30
+          },
+          {
+            "id": "peek",
+            "op": "peek"
+          },
+          {
+            "id": "pop",
+            "op": "pop"
+          }
         ]
       },
       "answer": {
-        "operations": ["push20", "push30", "peek", "pop"],
-        "finalValues": [10, 20],
-        "returns": [null, null, 30, 30]
+        "operations": [
+          "push20",
+          "push30",
+          "peek",
+          "pop"
+        ],
+        "finalValues": [
+          10,
+          20
+        ],
+        "returns": [
+          null,
+          null,
+          30,
+          30
+        ]
       },
-      "feedback": {"correct": "Você consultou e removeu o 30. O 20 agora está no topo.", "retry": "Reinicie e confira a ordem das operações. Consultar o topo mantém a pilha intacta."}
+      "feedback": {
+        "correct": "Você consultou e removeu o 30. O 20 agora está no topo.",
+        "retry": "Reinicie e confira a ordem das operações. Consultar o topo mantém a pilha intacta."
+      }
     }
   ],
   "pocketCard": {
     "id": "pilhas-regra-lifo",
     "unlockAfterPhaseId": "pilhas",
-    "title": "Pilhas em 30 segundos",
+    "title": "Pilha LIFO",
     "bullets": [
-      "LIFO: quem entra por último sai primeiro.",
-      "push(x) coloca x no topo. peek() consulta o topo.",
-      "pop() retira e devolve o topo. Use isEmpty() antes de remover.",
-      "Exemplo: empilhe 10, depois 20. pop() devolve 20. O topo passa a ser 10."
+      "Na pilha, a última entrada sai primeiro. Essa regra se chama LIFO.",
+      "peek() consulta o topo. pop() devolve e remove o topo.",
+      "Antes de pop(), verifique isEmpty(). Em pilha vazia, peek() retorna null e pop() lança NoSuchElementException."
     ],
     "recursos_extras": [
       {
         "type": "article",
-        "title": "Deque como pilha · Java 21",
-        "url": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Deque.html"
+        "title": "DevNotes: Estruturas de Dados em Java, p. 7",
+        "url": "https://github.com/marian4cost/DevNotes/blob/aee6ecdca5dccc2281006e56eca7acf513737697/Estruturas_de_Dados_Java.pdf#page=7"
       },
       {
         "type": "video",
-        "title": "Consultar o topo de uma pilha · Loiane Groner",
+        "title": "Pilha em Java · Loiane Groner",
         "url": "https://www.youtube.com/watch?v=1G0T4jYgz9A"
       }
-    ]
+    ],
+    "code": "pilha.push(4); pilha.push(9);\nSystem.out.println(pilha.pop());",
+    "stdout": "9"
   }
 }

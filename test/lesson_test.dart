@@ -103,10 +103,21 @@ void main() {
   });
 
   test('fila circular reutiliza o primeiro índice e desloca a frente', () {
-    final scene = loadLesson('curriculum/5-2.json').exercises.last.scene;
+    const scene = <String, dynamic>{
+      'structure': 'queue',
+      'capacity': 3,
+      'initialHead': 2,
+      'initialValues': <int>[],
+      'actions': [
+        {'id': 'e1', 'op': 'enqueue', 'value': 11},
+        {'id': 'e2', 'op': 'enqueue', 'value': 22},
+        {'id': 'd', 'op': 'dequeue'},
+      ],
+    };
     final wrapped = MemoryRun.replay(scene, ['e1', 'e2']);
     expect(wrapped.head, 2);
     expect(wrapped.slots, [22, null, 11]);
+    expect(wrapped.nextSlot, 1);
     final removed = MemoryRun.replay(scene, ['e1', 'e2', 'd']);
     expect(removed.head, 0);
     expect(removed.slots, [22, null, null]);
@@ -125,7 +136,8 @@ void main() {
 
     SharedPreferences.setMockInitialValues({'onboarding.completed': true});
     final preferences = await SharedPreferences.getInstance();
-    final progress = CourseFixture([lesson]);
+    final queue = loadLesson('curriculum/5-2.json');
+    final progress = CourseFixture([lesson, queue]);
     await tester.pumpWidget(JavaApp(preferences: preferences, store: progress));
 
     Future<void> tap(String label) async {
@@ -141,6 +153,10 @@ void main() {
       await tap('Continuar');
     }
 
+    await tap(queue.title);
+    expect(find.textContaining('Antes, conclua'), findsOneWidget);
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
     await tap(lesson.title);
     await tap('Começar +25 XP');
     expect(find.text('O último sai primeiro'), findsOneWidget);
@@ -190,9 +206,14 @@ void main() {
     expect(progress.streak, 1);
     expect(await progress.complete(lesson), 0);
     await tap('Voltar à trilha');
-    await tester.tap(find.byTooltip('Cartão de Bolso da fase'));
+    await tap(queue.title);
+    expect(find.text('Começar +25 XP'), findsOneWidget);
+    await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();
-    expect(find.text('Pilhas em 30 segundos'), findsOneWidget);
+    await tap('Cartões');
+    final pocketTitle = lesson.pocketCard['title'] as String;
+    await tap(pocketTitle);
+    expect(find.text('Exemplo Java'), findsOneWidget);
   });
 
   testWidgets('esgota vidas, permite revisar e reinicia com cinco vidas', (
@@ -266,6 +287,9 @@ void main() {
         final run = MemoryRun.replay(simulation.scene, sequence);
         expect(run.values, answer['finalValues'], reason: phase);
         expect(run.returns, answer['returns'], reason: phase);
+        if (answer.containsKey('finalHead')) {
+          expect(run.head, answer['finalHead'], reason: phase);
+        }
         expect(simulation.isCorrect(sequence), isTrue, reason: phase);
         expect(
           simulation.isCorrect(sequence.reversed.toList()),

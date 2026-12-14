@@ -33,9 +33,11 @@ A navegação inferior tem quatro destinos, na ordem **Trilha**, **Cartões**, *
 | 2 · Controle de Fluxo | Condicionais, ternário e switch · while e do-while · for, break, continue e laços aninhados |
 | 3 · Modularização e POO | Métodos e sobrecarga · Classes, construtores e this · Encapsulamento, referências, null e polimorfismo |
 | 4 · Estruturas Lineares Estáticas | Vetores e limites · Matrizes · Busca linear, busca binária e ordenação por seleção |
-| 5 · Estruturas de Dados 1 | Pilhas · Filas e fila circular · Listas encadeadas · Recursividade e pilha de chamadas |
+| 5 · Estruturas de Dados 1 | Pilhas LIFO · Filas FIFO e fila circular · Listas encadeadas com head, prox e atual · Recursividade e retornos do fatorial |
 
-Cada fase tem uma micro-lição, cinco exercícios e um Cartão de Bolso. Previsão de saída, Parsons, lacunas e caça ao bug são usados em todos os mundos. As fases 1.2 a 2.3, 3.1, 3.2 e 4.2 simulam o estado de variáveis em etapas. A fase 3.3 usa uma visualização de referências a objetos e a `null`. As fases 4.1 e 4.3 usam vetores indexados para acompanhar acessos, comparações e trocas. O Mundo 5 usa simuladores de pilhas, filas, nós encadeados e quadros de chamada.
+Cada fase tem uma micro-lição, cinco exercícios e um Cartão de Bolso. Previsão de saída, Parsons, lacunas e caça ao bug são usados em todos os mundos. As fases 1.2 a 2.3, 3.1, 3.2 e 4.2 simulam o estado de variáveis em etapas. A fase 3.3 usa uma visualização de referências a objetos e a `null`. As fases 4.1 e 4.3 usam vetores indexados para acompanhar acessos, comparações e trocas.
+
+No Mundo 5, a primeira conclusão de Pilhas libera Filas. O simulador da fila distingue a ordem de atendimento dos slots físicos do vetor. O da lista mostra ligações `prox`, permite atualizar `head` e percorrer com `atual`. Na recursão, cada quadro de `fatorial(n)` aguarda o resultado da chamada seguinte até chegar ao caso base.
 
 As lições ficam em [curriculum](curriculum/). A [lição piloto de Pilhas](pilhas.json) mantém seu identificador para recuperar o progresso de instalações anteriores. O [schema](licao.schema.json) valida os pacotes. O campo `pocketCard.recursos_extras` aceita um artigo e um vídeo.
 

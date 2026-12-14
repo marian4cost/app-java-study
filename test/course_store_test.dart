@@ -72,48 +72,55 @@ void main() {
       await directory.delete(recursive: true);
     });
 
-    test('o seed ordena os Mundos 3 e 4 e libera ED1 só após 4.3', () async {
-      final paths = [
-        for (var world = 1; world <= 4; world++)
-          for (var phase = 1; phase <= 3; phase++)
-            'curriculum/$world-$phase.json',
-        'pilhas.json',
-      ];
-      final catalog = paths.map(loadLesson).toList();
-      final store = await CourseStore.open(
-        factory: factory,
-        path: path,
-        lessons: catalog,
-      );
-      addTearDown(store.close);
-      expect(
-        store.lessons.map((lesson) => lesson.id),
-        orderedEquals(catalog.map((lesson) => lesson.id)),
-      );
-      expect(
-        store.lessons
-            .skip(6)
-            .take(6)
-            .map((lesson) => lesson.exercises.last.type),
-        orderedEquals([
-          ExerciseType.variables,
-          ExerciseType.variables,
-          ExerciseType.references,
-          ExerciseType.array,
-          ExerciseType.variables,
-          ExerciseType.array,
-        ]),
-      );
-      for (var i = 0; i < catalog.length - 1; i++) {
-        final current = catalog[i];
-        final next = catalog[i + 1];
-        expect(store.isUnlocked(current.id), isTrue, reason: paths[i]);
-        expect(store.isUnlocked(next.id), isFalse, reason: paths[i + 1]);
-        expect(await store.complete(current), current.xp);
-        expect(store.isUnlocked(next.id), isTrue, reason: paths[i + 1]);
-      }
-      expect(store.completedPhases, 12);
-    });
+    test(
+      'o seed libera Pilhas após 4.3 e mantém as quatro fases ED1 em ordem',
+      () async {
+        final paths = [
+          for (var world = 1; world <= 4; world++)
+            for (var phase = 1; phase <= 3; phase++)
+              'curriculum/$world-$phase.json',
+          'pilhas.json',
+          'curriculum/5-2.json',
+          'curriculum/5-3.json',
+          'curriculum/5-4.json',
+        ];
+        final catalog = paths.map(loadLesson).toList();
+        final store = await CourseStore.open(
+          factory: factory,
+          path: path,
+          lessons: catalog,
+        );
+        addTearDown(store.close);
+        expect(
+          store.lessons.map((lesson) => lesson.id),
+          orderedEquals(catalog.map((lesson) => lesson.id)),
+        );
+        expect(
+          store.lessons
+              .skip(6)
+              .take(6)
+              .map((lesson) => lesson.exercises.last.type),
+          orderedEquals([
+            ExerciseType.variables,
+            ExerciseType.variables,
+            ExerciseType.references,
+            ExerciseType.array,
+            ExerciseType.variables,
+            ExerciseType.array,
+          ]),
+        );
+        for (var i = 0; i < catalog.length - 1; i++) {
+          final current = catalog[i];
+          final next = catalog[i + 1];
+          expect(store.isUnlocked(current.id), isTrue, reason: paths[i]);
+          expect(store.isUnlocked(next.id), isFalse, reason: paths[i + 1]);
+          expect(await store.complete(current), current.xp);
+          expect(store.isUnlocked(next.id), isTrue, reason: paths[i + 1]);
+        }
+        expect(await store.complete(catalog.last), catalog.last.xp);
+        expect(store.completedPhases, 16);
+      },
+    );
 
     test(
       'atualiza o catálogo preservando 50 XP e libera 1.3 e 2.1 em ordem',
