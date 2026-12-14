@@ -15,6 +15,9 @@ class CourseFixture implements CourseStore {
   final _completed = <String>{};
   final _draft = <String, String?>{};
   final _lives = <String, int>{};
+  final _reviewItems = <String, ReviewItem>{};
+  bool _reviewClaimed = false;
+  bool _playgroundEdited = false;
 
   @override
   int xp = 0;
@@ -27,6 +30,18 @@ class CourseFixture implements CourseStore {
 
   @override
   String playground = '';
+
+  @override
+  bool get hasPlaygroundDraft => _playgroundEdited || playground.isNotEmpty;
+
+  @override
+  List<ReviewItem> get dailyReview => _reviewItems.values.take(5).toList();
+
+  @override
+  bool get dailyReviewClaimed => _reviewClaimed;
+
+  @override
+  Future<void> refreshDailyReview() async {}
 
   @override
   int get completedPhases => _completed.length;
@@ -72,7 +87,37 @@ class CourseFixture implements CourseStore {
   Future<void> setDailyGoal(int value) async => dailyGoal = value;
 
   @override
-  Future<void> setPlayground(String code) async => playground = code;
+  Future<void> setPlayground(String code) async {
+    playground = code;
+    _playgroundEdited = true;
+  }
+
+  @override
+  Future<void> recordReviewAttempt(
+    LessonContent lesson,
+    Exercise exercise, {
+    required bool correct,
+  }) async {
+    final key = '${lesson.id}/${exercise.data['id']}';
+    if (correct) {
+      _reviewItems.remove(key);
+    } else {
+      _reviewItems[key] = ReviewItem(lesson: lesson, exercise: exercise);
+    }
+  }
+
+  @override
+  Future<int> completeDailyReview(List<ReviewItem> items) async {
+    if (_reviewClaimed) return 0;
+    _reviewClaimed = true;
+    xp += 15;
+    streak = 1;
+    final active = lessons
+        .where((lesson) => _draft[lesson.id] != null && !isComplete(lesson.id))
+        .firstOrNull;
+    if (active != null) _lives[active.id] = 5;
+    return 15;
+  }
 
   @override
   Future<void> resetProgress() async {

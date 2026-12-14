@@ -51,6 +51,9 @@ void main() {
     }
 
     expect(course.isUnlocked(phases[3].id), isTrue);
+    expect(find.text('Mundo 1 concluído!'), findsOneWidget);
+    await tester.tap(find.text('Continuar na trilha'));
+    await tester.pumpAndSettle();
     expect(find.text('Controle de Fluxo'), findsOneWidget);
     expect(find.text(phases[3].title), findsOneWidget);
   });

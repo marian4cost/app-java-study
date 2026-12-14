@@ -4,35 +4,89 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import 'course_store.dart';
+import 'java_runner.dart';
 import 'theme.dart';
 
+class PlaygroundSample {
+  const PlaygroundSample(this.code, {this.stdin = ''});
+  final String code;
+  final String stdin;
+}
+
 class Playground extends StatefulWidget {
-  const Playground({super.key, required this.store});
+  const Playground({
+    super.key,
+    required this.store,
+    this.sample,
+    this.runner = const Judge0JavaRunner(),
+  });
 
   final CourseStore store;
+  final PlaygroundSample? sample;
+  final JavaRunner runner;
 
   @override
   State<Playground> createState() => _PlaygroundState();
 }
 
 class _PlaygroundState extends State<Playground> {
-  static const _tokens = ['{', '}', '(', ')', ';', '[', ']', '"', "'"];
-  static const _example =
-      'class Main {\n'
-      '  public static void main(String[] args) {\n'
-      '    System.out.println("Olá, Java!");\n'
-      '  }\n'
+  static const _tokens = ['{', '}', '(', ')', ';', '[', ']', '"', "'", '='];
+  static const _template =
+      'public class Main {\n'
+      '    public static void main(String[] args) {\n'
+      '        System.out.println("Olá, Java!");\n'
+      '    }\n'
       '}\n';
+  static const _codeStyle = TextStyle(
+    fontFamily: 'monospace',
+    fontSize: 14,
+    height: 1.45,
+  );
+  static const _editorPadding = EdgeInsets.fromLTRB(8, 10, 8, 12);
 
-  late final _editor = TextEditingController(text: widget.store.playground);
+  late final _editor = TextEditingController(
+    text: widget.store.hasPlaygroundDraft ? widget.store.playground : _template,
+  );
+  final _stdin = TextEditingController();
   final _focus = FocusNode();
+  final _editorScroll = ScrollController();
   late String _saved;
+  JavaRunResult? _result;
+  String? _error;
+  bool _running = false;
+  bool _showInput = false;
+  int _exampleGeneration = 0;
+  PlaygroundSample? _previousDraft;
 
   @override
   void initState() {
     super.initState();
     _saved = _editor.text;
     _editor.addListener(_persist);
+  }
+
+  @override
+  void didUpdateWidget(covariant Playground oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    final sample = widget.sample;
+    if (sample != null && !identical(sample, oldWidget.sample)) {
+      _previousDraft ??= PlaygroundSample(_editor.text, stdin: _stdin.text);
+      _applySample(sample);
+    }
+  }
+
+  void _applySample(PlaygroundSample sample) {
+    _saved = sample.code;
+    _exampleGeneration++;
+    _editor.value = TextEditingValue(
+      text: sample.code,
+      selection: const TextSelection.collapsed(offset: 0),
+    );
+    _stdin.text = sample.stdin;
+    _showInput = sample.stdin.isNotEmpty;
+    _result = null;
+    _error = null;
+    if (_editorScroll.hasClients) _editorScroll.jumpTo(0);
   }
 
   void _persist() {
@@ -53,10 +107,34 @@ class _PlaygroundState extends State<Playground> {
     _focus.requestFocus();
   }
 
+  Future<void> _run() async {
+    final generation = _exampleGeneration;
+    FocusScope.of(context).unfocus();
+    setState(() {
+      _running = true;
+      _error = null;
+      _result = null;
+    });
+    try {
+      final result = await widget.runner.run(_editor.text, stdin: _stdin.text);
+      if (mounted && generation == _exampleGeneration) {
+        setState(() => _result = result);
+      }
+    } on JavaRunException catch (error) {
+      if (mounted && generation == _exampleGeneration) {
+        setState(() => _error = error.message);
+      }
+    } finally {
+      if (mounted) setState(() => _running = false);
+    }
+  }
+
   @override
   void dispose() {
     _editor.dispose();
+    _stdin.dispose();
     _focus.dispose();
+    _editorScroll.dispose();
     super.dispose();
   }
 
@@ -66,25 +144,34 @@ class _PlaygroundState extends State<Playground> {
     return SafeArea(
       top: false,
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(16, 4, 16, 6),
+        padding: const EdgeInsets.fromLTRB(14, 4, 14, 6),
         child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Row(
               children: [
-                const Expanded(
-                  child: Text(
-                    'Rascunho Java',
-                    style: TextStyle(color: mint, fontWeight: FontWeight.w800),
-                  ),
-                ),
                 ValueListenableBuilder(
                   valueListenable: _editor,
-                  builder: (context, value, _) => TextButton(
-                    onPressed: value.text.isEmpty
-                        ? () => _insert(_example)
-                        : null,
-                    child: const Text('Inserir exemplo'),
+                  builder: (context, value, _) => FilledButton.icon(
+                    onPressed: _running || value.text.trim().isEmpty
+                        ? null
+                        : _run,
+                    icon: const Icon(Icons.play_arrow_rounded, size: 18),
+                    label: Text(_running ? 'Executando…' : 'EXECUTAR'),
+                    style: FilledButton.styleFrom(
+                      minimumSize: const Size(48, 42),
+                    ),
                   ),
+                ),
+                const Spacer(),
+                IconButton(
+                  tooltip: 'Entrada padrão',
+                  isSelected: _showInput,
+                  onPressed: _running
+                      ? null
+                      : () => setState(() => _showInput = !_showInput),
+                  icon: const Icon(Icons.input_rounded, size: 21),
+                  color: _showInput ? mint : muted,
                 ),
                 IconButton(
                   tooltip: 'Copiar código',
@@ -100,74 +187,295 @@ class _PlaygroundState extends State<Playground> {
                 ),
               ],
             ),
-            Expanded(
-              child: TextField(
-                key: const ValueKey('playground.editor'),
-                focusNode: _focus,
-                controller: _editor,
-                autocorrect: false,
-                enableSuggestions: false,
-                smartDashesType: SmartDashesType.disabled,
-                smartQuotesType: SmartQuotesType.disabled,
-                keyboardType: TextInputType.multiline,
-                textAlignVertical: TextAlignVertical.top,
-                maxLines: null,
-                expands: true,
-                style: const TextStyle(
-                  fontFamily: 'monospace',
-                  fontSize: 14,
-                  height: 1.45,
-                ),
-                decoration: const InputDecoration(
-                  hintText: 'Escreva seu código Java…',
-                  filled: true,
-                  fillColor: codeBackground,
-                  border: OutlineInputBorder(),
+            if (!keyboardOpen && _previousDraft != null)
+              Align(
+                alignment: Alignment.centerLeft,
+                child: TextButton.icon(
+                  onPressed: _running
+                      ? null
+                      : () => setState(() {
+                          final previous = _previousDraft!;
+                          _previousDraft = null;
+                          _applySample(previous);
+                          if (widget.store.playground != previous.code) {
+                            unawaited(
+                              widget.store.setPlayground(previous.code),
+                            );
+                          }
+                        }),
+                  icon: const Icon(Icons.undo, size: 17),
+                  label: const Text('Restaurar rascunho anterior'),
                 ),
               ),
-            ),
-            const SizedBox(height: 6),
-            SingleChildScrollView(
-              scrollDirection: Axis.horizontal,
-              child: Row(
-                children: [
-                  for (final token in _tokens)
-                    Padding(
-                      padding: const EdgeInsets.only(right: 4),
-                      child: OutlinedButton(
-                        style: OutlinedButton.styleFrom(
-                          foregroundColor: mint,
-                          minimumSize: const Size(44, 44),
-                          padding: EdgeInsets.zero,
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(8),
-                          ),
-                        ),
-                        onPressed: () => _insert(token),
-                        child: Text(
-                          token,
-                          style: const TextStyle(
-                            fontFamily: 'monospace',
-                            fontSize: 16,
-                          ),
-                        ),
-                      ),
-                    ),
-                ],
-              ),
-            ),
-            if (!keyboardOpen)
-              const Padding(
-                padding: EdgeInsets.only(top: 3),
-                child: Text(
-                  'Editor offline · a execução Java ainda não está disponível',
-                  style: TextStyle(color: muted, fontSize: 12),
-                  textAlign: TextAlign.center,
+            if (_showInput)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 6),
+                child: TextField(
+                  key: const ValueKey('playground.stdin'),
+                  controller: _stdin,
+                  readOnly: _running,
+                  maxLines: 2,
+                  style: _codeStyle,
+                  decoration: const InputDecoration(
+                    labelText: 'Entrada (stdin)',
+                    isDense: true,
+                    border: OutlineInputBorder(),
+                  ),
                 ),
               ),
+            Expanded(child: _buildEditor()),
+            const SizedBox(height: 4),
+            _buildTokens(),
+            if (!keyboardOpen) _buildConsole(),
           ],
         ),
       ),
     );
   }
+
+  Widget _buildEditor() {
+    return Container(
+      clipBehavior: Clip.antiAlias,
+      decoration: BoxDecoration(
+        color: codeBackground,
+        border: Border.all(color: border),
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          const gutter = 38.0;
+          final scaler = MediaQuery.textScalerOf(context);
+          return Row(
+            children: [
+              SizedBox(
+                width: gutter,
+                height: double.infinity,
+                child: ExcludeSemantics(
+                  child: ClipRect(
+                    child: CustomPaint(
+                      painter: _LineNumbers(
+                        editor: _editor,
+                        scroll: _editorScroll,
+                        textWidth:
+                            (constraints.maxWidth -
+                                    gutter -
+                                    _editorPadding.horizontal)
+                                .clamp(1, double.infinity)
+                                .toDouble(),
+                        style: _codeStyle.copyWith(
+                          color: Theme.of(context).colorScheme.onSurface,
+                        ),
+                        textScaler: scaler,
+                        inset: _editorPadding.top,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+              const VerticalDivider(width: 1, color: border),
+              Expanded(
+                child: TextField(
+                  key: const ValueKey('playground.editor'),
+                  focusNode: _focus,
+                  controller: _editor,
+                  scrollController: _editorScroll,
+                  readOnly: _running,
+                  textDirection: TextDirection.ltr,
+                  autocorrect: false,
+                  enableSuggestions: false,
+                  smartDashesType: SmartDashesType.disabled,
+                  smartQuotesType: SmartQuotesType.disabled,
+                  keyboardType: TextInputType.multiline,
+                  textAlignVertical: TextAlignVertical.top,
+                  maxLines: null,
+                  expands: true,
+                  style: _codeStyle,
+                  decoration: const InputDecoration(
+                    hintText: 'Escreva seu código Java…',
+                    contentPadding: _editorPadding,
+                    border: InputBorder.none,
+                  ),
+                ),
+              ),
+            ],
+          );
+        },
+      ),
+    );
+  }
+
+  Widget _buildTokens() => SingleChildScrollView(
+    scrollDirection: Axis.horizontal,
+    child: Row(
+      children: [
+        for (final token in _tokens)
+          Padding(
+            padding: const EdgeInsets.only(right: 4),
+            child: OutlinedButton(
+              style: OutlinedButton.styleFrom(
+                foregroundColor: mint,
+                minimumSize: const Size(44, 44),
+                padding: EdgeInsets.zero,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(8),
+                ),
+              ),
+              onPressed: _running ? null : () => _insert(token),
+              child: Text(token, style: _codeStyle.copyWith(fontSize: 16)),
+            ),
+          ),
+      ],
+    ),
+  );
+
+  Widget _buildConsole() {
+    final result = _result;
+    return Container(
+      margin: const EdgeInsets.only(top: 4),
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+      decoration: BoxDecoration(
+        color: Colors.black,
+        border: Border.all(color: border),
+        borderRadius: BorderRadius.circular(10),
+      ),
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxHeight: 155),
+        child: SingleChildScrollView(
+          child: Semantics(
+            liveRegion: true,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    const Expanded(
+                      child: Text(
+                        'Console',
+                        style: TextStyle(fontWeight: FontWeight.w800),
+                      ),
+                    ),
+                    if (result?.executionSeconds case final seconds?)
+                      Text(
+                        '${(seconds * 1000).toStringAsFixed(0)} ms',
+                        semanticsLabel:
+                            'Tempo de execução em milissegundos: ${(seconds * 1000).round()}',
+                        style: const TextStyle(color: muted),
+                      ),
+                  ],
+                ),
+                if (_running)
+                  const Padding(
+                    padding: EdgeInsets.only(top: 6),
+                    child: LinearProgressIndicator(),
+                  )
+                else if (_error case final error?)
+                  Text(error, style: const TextStyle(color: errorColor))
+                else if (result != null) ...[
+                  Text(
+                    result.summary,
+                    style: TextStyle(
+                      color: result.status == 3 ? mint : errorColor,
+                    ),
+                  ),
+                  if (result.stdout.isNotEmpty)
+                    _output('stdout', result.stdout),
+                  if (result.stderr.isNotEmpty)
+                    _output('stderr', result.stderr),
+                  if (result.compilerOutput.isNotEmpty)
+                    _output('Compilação', result.compilerOutput),
+                  if (result.status == 3 &&
+                      result.stdout.isEmpty &&
+                      result.stderr.isEmpty)
+                    const Text(
+                      'O programa terminou sem saída.',
+                      style: TextStyle(color: muted),
+                    ),
+                ] else
+                  const Text(
+                    'EXECUTAR envia seu código ao compilador remoto.',
+                    style: TextStyle(color: muted, fontSize: 12),
+                  ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _output(String title, String text) => Padding(
+    padding: const EdgeInsets.only(top: 6),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(title, style: const TextStyle(color: muted, fontSize: 11)),
+        SelectableText(text, style: _codeStyle.copyWith(fontSize: 12)),
+      ],
+    ),
+  );
+}
+
+class _LineNumbers extends CustomPainter {
+  _LineNumbers({
+    required this.editor,
+    required this.scroll,
+    required this.textWidth,
+    required this.style,
+    required this.textScaler,
+    required this.inset,
+  }) : super(repaint: Listenable.merge([editor, scroll]));
+
+  final TextEditingController editor;
+  final ScrollController scroll;
+  final double textWidth;
+  final TextStyle style;
+  final TextScaler textScaler;
+  final double inset;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final text = editor.text;
+    final code = TextPainter(
+      text: TextSpan(text: text, style: style),
+      textDirection: TextDirection.ltr,
+      textScaler: textScaler,
+    )..layout(maxWidth: textWidth);
+    final label = TextPainter(
+      textDirection: TextDirection.ltr,
+      textScaler: textScaler,
+    );
+    final offset = scroll.hasClients ? scroll.offset : 0.0;
+    var start = 0;
+    var line = 1;
+    while (start <= text.length) {
+      final y =
+          code.getOffsetForCaret(TextPosition(offset: start), Rect.zero).dy +
+          inset -
+          offset;
+      if (y > size.height) break;
+      if (y >= -code.preferredLineHeight) {
+        label.text = TextSpan(
+          text: '$line',
+          style: style.copyWith(color: muted),
+        );
+        label.layout(maxWidth: size.width);
+        label.paint(canvas, Offset(size.width - label.width - 7, y));
+      }
+      final newline = text.indexOf('\n', start);
+      if (newline == -1) break;
+      start = newline + 1;
+      line++;
+    }
+    label.dispose();
+    code.dispose();
+  }
+
+  @override
+  bool shouldRepaint(_LineNumbers oldDelegate) =>
+      oldDelegate.editor != editor ||
+      oldDelegate.scroll != scroll ||
+      oldDelegate.textWidth != textWidth ||
+      oldDelegate.style != style ||
+      oldDelegate.textScaler != textScaler ||
+      oldDelegate.inset != inset;
 }

@@ -58,7 +58,8 @@ class _LessonScreenState extends State<LessonScreen> {
     _missed.addAll((draft['missed'] as List).cast<int>());
     _response = draft['response'];
     _correct = draft['correct'] as bool?;
-    _lives = draft['lives'] as int? ?? _startingLives;
+    _lives =
+        widget.store.lives(_lesson) ?? draft['lives'] as int? ?? _startingLives;
     if (_lives == 0) {
       WidgetsBinding.instance.addPostFrameCallback((_) => _showLifeDialog());
     }
@@ -119,6 +120,11 @@ class _LessonScreenState extends State<LessonScreen> {
 
   Future<void> _verify() async {
     final correct = _exercise.isCorrect(_response);
+    final exercise = _exercise;
+    final registerReview = _practicing && !_reviewOnly && !_reviewing;
+    unawaited(
+      correct ? HapticFeedback.lightImpact() : HapticFeedback.heavyImpact(),
+    );
     setState(() => _busy = true);
     final failedIndex = _index;
     if (!mounted) return;
@@ -135,6 +141,13 @@ class _LessonScreenState extends State<LessonScreen> {
       _busy = false;
     });
     await _saveDraft();
+    if (registerReview) {
+      await widget.store.recordReviewAttempt(
+        _lesson,
+        exercise,
+        correct: correct,
+      );
+    }
     if (!correct && _lives == 0 && mounted) await _showLifeDialog();
   }
 
@@ -670,12 +683,17 @@ class _LessonScreenState extends State<LessonScreen> {
           ).textTheme.headlineMedium?.copyWith(fontWeight: FontWeight.w900),
         ),
         const SizedBox(height: 10),
-        Text(
-          _earned! > 0
-              ? '+$_earned XP · Cartão de Bolso liberado'
-              : 'Revisão concluída',
-          textAlign: TextAlign.center,
-          style: const TextStyle(color: mint, fontWeight: FontWeight.w800),
+        TweenAnimationBuilder<int>(
+          tween: IntTween(begin: 0, end: _earned!),
+          duration: const Duration(milliseconds: 850),
+          curve: Curves.easeOutCubic,
+          builder: (context, xp, _) => Text(
+            _earned! > 0
+                ? '+$xp XP · Cartão de Bolso liberado'
+                : 'Revisão concluída',
+            textAlign: TextAlign.center,
+            style: const TextStyle(color: mint, fontWeight: FontWeight.w800),
+          ),
         ),
         const SizedBox(height: 28),
         FilledButton(

@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:math' as math;
 
 import 'package:sqflite/sqflite.dart';
 
@@ -11,7 +12,7 @@ class CourseStore {
   late final List<LessonContent> _lessons;
   List<LessonContent> get lessons => _lessons;
 
-  static const _schemaVersion = 2;
+  static const _schemaVersion = 3;
   static const _stateId = 1;
 
   static Future<CourseStore> open({
@@ -37,6 +38,9 @@ class CourseStore {
               'ALTER TABLE user_progress ADD COLUMN draft_payload TEXT',
             );
           }
+          if (oldVersion < 3) {
+            await _upgradeToThree(db);
+          }
         },
       ),
     );
@@ -58,6 +62,7 @@ class CourseStore {
       await store._migrateLegacy(legacyProgress, legacyGoal, legacyDraft);
       await store.refreshState();
       await store._refreshProgress();
+      await store._refreshReviewItems();
       return store;
     } catch (_) {
       await database.close();
@@ -113,6 +118,7 @@ class CourseStore {
         xp_awarded INTEGER NOT NULL DEFAULT 0,
         draft TEXT,
         draft_payload TEXT,
+        draft_saved_at INTEGER,
         lives INTEGER NOT NULL DEFAULT 5 CHECK (lives BETWEEN 0 AND 5)
       )
     ''');
@@ -124,10 +130,49 @@ class CourseStore {
         streak INTEGER NOT NULL DEFAULT 0,
         daily_goal INTEGER NOT NULL DEFAULT 10,
         playground TEXT NOT NULL DEFAULT '',
-        legacy_migrated INTEGER NOT NULL DEFAULT 0
+        legacy_migrated INTEGER NOT NULL DEFAULT 0,
+        daily_review_claim_day INTEGER,
+        playground_edited INTEGER NOT NULL DEFAULT 0
       )
     ''');
+    await _createReviewTable(db);
     await db.insert('user_state', {'id': _stateId});
+  }
+
+  static Future<void> _upgradeToThree(DatabaseExecutor db) async {
+    await db.execute(
+      'ALTER TABLE user_progress ADD COLUMN draft_saved_at INTEGER',
+    );
+    await db.execute(
+      'ALTER TABLE user_state ADD COLUMN daily_review_claim_day INTEGER',
+    );
+    await db.execute(
+      'ALTER TABLE user_state ADD COLUMN playground_edited INTEGER NOT NULL DEFAULT 0',
+    );
+    await _createReviewTable(db);
+    await db.execute('''
+      UPDATE user_progress
+      SET draft_saved_at = CAST(strftime('%s', 'now') AS INTEGER) * 1000
+      WHERE draft IS NOT NULL AND draft_saved_at IS NULL
+    ''');
+  }
+
+  static Future<void> _createReviewTable(DatabaseExecutor db) async {
+    await db.execute('''
+      CREATE TABLE review_items (
+        lesson_id TEXT NOT NULL REFERENCES lessons(id) ON DELETE CASCADE,
+        exercise_id TEXT NOT NULL,
+        revision INTEGER NOT NULL,
+        due_day INTEGER NOT NULL,
+        interval_step INTEGER NOT NULL DEFAULT 0,
+        wrong_count INTEGER NOT NULL DEFAULT 1,
+        last_attempt_day INTEGER NOT NULL,
+        PRIMARY KEY (lesson_id, exercise_id)
+      )
+    ''');
+    await db.execute(
+      'CREATE INDEX review_items_due_idx ON review_items(due_day, wrong_count DESC)',
+    );
   }
 
   Future<void> _seedCatalog(List<LessonContent> lessons) async {
@@ -282,7 +327,11 @@ class CourseStore {
             : jsonEncode({'response': draft, 'lives': 5});
         await txn.update(
           'user_progress',
-          {'draft': normalizedDraft, 'lives': 5},
+          {
+            'draft': normalizedDraft,
+            'draft_saved_at': DateTime.now().millisecondsSinceEpoch,
+            'lives': 5,
+          },
           where: 'lesson_id = ?',
           whereArgs: ['pilhas-lifo'],
         );
@@ -314,6 +363,8 @@ class CourseStore {
   final Map<String, String?> _drafts = {};
   final Map<String, LessonContent> _draftLessons = {};
   final Map<String, int> _lives = {};
+  List<ReviewItem> _dailyReview = const [];
+  int? _dailyReviewClaimDay;
 
   Future<void> _refreshProgress() async {
     final rows = await _database.query('user_progress');
@@ -333,6 +384,57 @@ class CourseStore {
     }
   }
 
+  Future<void> _refreshReviewItems() async {
+    final keys = <String>{};
+    final selected = <ReviewItem>[];
+    final byId = {for (final lesson in lessons) lesson.id: lesson};
+    final allRows = await _database.query('review_items');
+    for (final row in allRows) {
+      keys.add(
+        _reviewKey(row['lesson_id'] as String, row['exercise_id'] as String),
+      );
+    }
+    final rows = await _database.query(
+      'review_items',
+      where: 'due_day <= ?',
+      whereArgs: [_today],
+      orderBy: 'due_day, wrong_count DESC, last_attempt_day',
+    );
+
+    for (final row in rows) {
+      if (selected.length == 5) break;
+      final lesson = byId[row['lesson_id']];
+      if (lesson == null) continue;
+      final exerciseId = row['exercise_id'] as String;
+      final exercise = lesson.exercises
+          .where((item) => item.data['id'] == exerciseId)
+          .firstOrNull;
+      if (exercise == null) continue;
+      selected.add(ReviewItem(lesson: lesson, exercise: exercise));
+    }
+
+    final fallback = [
+      for (final lesson in lessons.where((item) => isComplete(item.id)))
+        for (final exercise in lesson.exercises)
+          if (!keys.contains(
+            _reviewKey(lesson.id, exercise.data['id'] as String),
+          ))
+            ReviewItem(lesson: lesson, exercise: exercise),
+    ];
+    fallback.shuffle(math.Random(_today));
+    for (final item in fallback) {
+      if (selected.length == 5) break;
+      selected.add(item);
+    }
+    _dailyReview = List.unmodifiable(selected);
+    _dailyReviewClaimDay = _state['daily_review_claim_day'] as int?;
+  }
+
+  static String _reviewKey(String lessonId, String exerciseId) =>
+      '$lessonId/$exerciseId';
+
+  Future<void> refreshDailyReview() => _refreshReviewItems();
+
   Future<void> refreshState() async {
     final rows = await _database.query(
       'user_state',
@@ -346,6 +448,8 @@ class CourseStore {
   int get xp => _state['xp'] as int;
   int get dailyGoal => _state['daily_goal'] as int;
   String get playground => _state['playground'] as String;
+  bool get hasPlaygroundDraft =>
+      _state['playground_edited'] == 1 || playground.isNotEmpty;
 
   int get streak {
     final lastDay = _state['day'] as int?;
@@ -384,6 +488,10 @@ class CourseStore {
 
   String? draft(LessonContent lesson) => _drafts[lesson.id];
 
+  List<ReviewItem> get dailyReview => _dailyReview;
+
+  bool get dailyReviewClaimed => _dailyReviewClaimDay == _today;
+
   LessonContent lessonForAttempt(LessonContent lesson) =>
       _draftLessons[lesson.id] ?? lesson;
 
@@ -402,6 +510,9 @@ class CourseStore {
       {
         'draft': draft,
         'lives': lives,
+        'draft_saved_at': draft == null
+            ? null
+            : DateTime.now().millisecondsSinceEpoch,
         if (draft == null) 'draft_payload': null,
       },
       where: 'lesson_id = ?',
@@ -410,6 +521,127 @@ class CourseStore {
     _drafts[lesson.id] = draft;
     if (draft == null) _draftLessons.remove(lesson.id);
     _lives[lesson.id] = lives;
+  }
+
+  Future<void> recordReviewAttempt(
+    LessonContent lesson,
+    Exercise exercise, {
+    required bool correct,
+  }) async {
+    final exerciseId = exercise.data['id'] as String;
+    final rows = await _database.query(
+      'review_items',
+      where: 'lesson_id = ? AND exercise_id = ?',
+      whereArgs: [lesson.id, exerciseId],
+      limit: 1,
+    );
+    final today = _today;
+    if (!correct) {
+      final priorWrongCount = rows.isEmpty
+          ? 0
+          : rows.single['wrong_count'] as int;
+      await _database.insert('review_items', {
+        'lesson_id': lesson.id,
+        'exercise_id': exerciseId,
+        'revision': lesson.revision,
+        'due_day': today + 1,
+        'interval_step': 0,
+        'wrong_count': priorWrongCount + 1,
+        'last_attempt_day': today,
+      }, conflictAlgorithm: ConflictAlgorithm.replace);
+    } else if (rows.isNotEmpty) {
+      final step = ((rows.single['interval_step'] as int) + 1).clamp(1, 3);
+      const delays = [0, 3, 7, 14];
+      await _database.update(
+        'review_items',
+        {
+          'revision': lesson.revision,
+          'due_day': today + delays[step],
+          'interval_step': step,
+          'wrong_count': 0,
+          'last_attempt_day': today,
+        },
+        where: 'lesson_id = ? AND exercise_id = ?',
+        whereArgs: [lesson.id, exerciseId],
+      );
+    }
+    await _refreshReviewItems();
+  }
+
+  Future<int> completeDailyReview(List<ReviewItem> items) async {
+    if (items.isEmpty) return 0;
+    var recoveredLessonId = '';
+    var earned = 0;
+    late Map<String, Object?> state;
+    await _database.transaction((txn) async {
+      final current = (await txn.query(
+        'user_state',
+        where: 'id = ?',
+        whereArgs: [_stateId],
+        limit: 1,
+      )).single;
+      final today = _today;
+      if (current['daily_review_claim_day'] == today) {
+        earned = 0;
+      } else {
+        earned = 15;
+        final previousDay = current['day'] as int?;
+        final streak = previousDay == today
+            ? current['streak'] as int
+            : previousDay == today - 1
+            ? (current['streak'] as int) + 1
+            : 1;
+        await txn.update(
+          'user_state',
+          {
+            'xp': (current['xp'] as int) + earned,
+            'day': today,
+            'streak': streak,
+            'daily_review_claim_day': today,
+          },
+          where: 'id = ?',
+          whereArgs: [_stateId],
+        );
+        final activeDraft = await txn.query(
+          'user_progress',
+          columns: ['lesson_id'],
+          where: 'completed = 0 AND draft IS NOT NULL',
+          orderBy: 'draft_saved_at DESC, rowid DESC',
+          limit: 1,
+        );
+        final target = activeDraft.isNotEmpty
+            ? activeDraft.single['lesson_id'] as String
+            : (await txn.query(
+                    'user_progress',
+                    columns: ['lesson_id'],
+                    where: 'completed = 0 AND lives < 5',
+                    orderBy: 'rowid',
+                    limit: 1,
+                  )).firstOrNull?['lesson_id']
+                  as String?;
+        if (target != null) {
+          recoveredLessonId = target;
+          await txn.update(
+            'user_progress',
+            {'lives': 5},
+            where: 'lesson_id = ?',
+            whereArgs: [target],
+          );
+        }
+      }
+      state = Map<String, Object?>.of(
+        (await txn.query(
+          'user_state',
+          where: 'id = ?',
+          whereArgs: [_stateId],
+          limit: 1,
+        )).single,
+      );
+    });
+    _cachedState = state;
+    _dailyReviewClaimDay = state['daily_review_claim_day'] as int?;
+    if (recoveredLessonId.isNotEmpty) _lives[recoveredLessonId] = 5;
+    return earned;
   }
 
   Future<int> complete(LessonContent lesson) async {
@@ -430,7 +662,12 @@ class CourseStore {
         earned = 0;
         await txn.update(
           'user_progress',
-          {'draft': null, 'draft_payload': null, 'lives': 5},
+          {
+            'draft': null,
+            'draft_payload': null,
+            'draft_saved_at': null,
+            'lives': 5,
+          },
           where: 'lesson_id = ?',
           whereArgs: [lesson.id],
         );
@@ -443,6 +680,7 @@ class CourseStore {
             'xp_awarded': earned,
             'draft': null,
             'draft_payload': null,
+            'draft_saved_at': null,
             'lives': 5,
           },
           where: 'lesson_id = ?',
@@ -482,6 +720,7 @@ class CourseStore {
     _drafts[lesson.id] = null;
     _draftLessons.remove(lesson.id);
     _lives[lesson.id] = 5;
+    await _refreshReviewItems();
     return earned;
   }
 
@@ -499,7 +738,7 @@ class CourseStore {
   Future<void> setPlayground(String code) async {
     await _database.update(
       'user_state',
-      {'playground': code},
+      {'playground': code, 'playground_edited': 1},
       where: 'id = ?',
       whereArgs: [_stateId],
     );
@@ -508,23 +747,39 @@ class CourseStore {
 
   Future<void> resetProgress() async {
     await _database.transaction((txn) async {
+      await txn.delete('review_items');
       await txn.update('user_progress', {
         'completed': 0,
         'xp_awarded': 0,
         'draft': null,
         'draft_payload': null,
+        'draft_saved_at': null,
         'lives': 5,
       });
       await txn.update(
         'user_state',
-        {'xp': 0, 'day': null, 'streak': 0, 'legacy_migrated': 1},
+        {
+          'xp': 0,
+          'day': null,
+          'streak': 0,
+          'legacy_migrated': 1,
+          'daily_review_claim_day': null,
+        },
         where: 'id = ?',
         whereArgs: [_stateId],
       );
     });
     await refreshState();
     await _refreshProgress();
+    await _refreshReviewItems();
   }
 
   Future<void> close() => _database.close();
+}
+
+class ReviewItem {
+  const ReviewItem({required this.lesson, required this.exercise});
+
+  final LessonContent lesson;
+  final Exercise exercise;
 }

@@ -18,7 +18,9 @@ void main() {
     await tester.pumpWidget(JavaApp(preferences: preferences, store: course));
 
     Future<void> tap(String label) async {
-      await tester.tap(find.text(label).first);
+      final target = find.text(label).first;
+      await tester.ensureVisible(target);
+      await tester.tap(target);
       await tester.pumpAndSettle();
     }
 

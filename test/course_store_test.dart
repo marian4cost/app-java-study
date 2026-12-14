@@ -162,6 +162,16 @@ void main() {
         await versionOne.execute(
           'ALTER TABLE user_progress DROP COLUMN draft_payload',
         );
+        await versionOne.execute(
+          'ALTER TABLE user_progress DROP COLUMN draft_saved_at',
+        );
+        await versionOne.execute(
+          'ALTER TABLE user_state DROP COLUMN daily_review_claim_day',
+        );
+        await versionOne.execute(
+          'ALTER TABLE user_state DROP COLUMN playground_edited',
+        );
+        await versionOne.execute('DROP TABLE review_items');
         await versionOne.setVersion(1);
         await versionOne.close();
 
@@ -384,6 +394,144 @@ void main() {
       await store.setPlayground('class Main {}');
       expect(store.dailyGoal, 25);
       expect(store.playground, 'class Main {}');
+      expect(store.hasPlaygroundDraft, isTrue);
     });
+
+    test(
+      'schedules missed items, awards once daily, and restores latest draft lives',
+      () async {
+        final store = await CourseStore.open(
+          factory: factory,
+          path: path,
+          lessons: lessons,
+        );
+        final lesson = lessons.first;
+        final exercise = lesson.exercises.first;
+        await store.recordReviewAttempt(lesson, exercise, correct: false);
+        expect(store.dailyReview, isEmpty);
+        await store.saveDraft(lessons[0], '{"position":1}', lives: 1);
+        await store.saveDraft(lessons[1], '{"position":2}', lives: 2);
+        await store.close();
+
+        final database = await factory.openDatabase(path);
+        final now = DateTime.now();
+        final today =
+            DateTime.utc(now.year, now.month, now.day).millisecondsSinceEpoch ~/
+            Duration.millisecondsPerDay;
+        await database.update(
+          'review_items',
+          {'due_day': today},
+          where: 'lesson_id = ? AND exercise_id = ?',
+          whereArgs: [lesson.id, exercise.data['id']],
+        );
+        await database.update(
+          'user_progress',
+          {'draft_saved_at': 1},
+          where: 'lesson_id = ?',
+          whereArgs: [lessons[0].id],
+        );
+        await database.update(
+          'user_progress',
+          {'draft_saved_at': 2},
+          where: 'lesson_id = ?',
+          whereArgs: [lessons[1].id],
+        );
+        await database.close();
+
+        final reopened = await CourseStore.open(
+          factory: factory,
+          path: path,
+          lessons: lessons,
+        );
+        addTearDown(reopened.close);
+        expect(reopened.dailyReview, hasLength(1));
+        expect(
+          reopened.dailyReview.first.exercise.data['id'],
+          exercise.data['id'],
+        );
+
+        final earned = await reopened.completeDailyReview(reopened.dailyReview);
+        expect(earned, 15);
+        expect(reopened.xp, 15);
+        expect(reopened.dailyReviewClaimed, isTrue);
+        expect(reopened.lives(lessons[0]), 1);
+        expect(reopened.lives(lessons[1]), 5);
+        expect(await reopened.completeDailyReview(reopened.dailyReview), 0);
+        expect(reopened.xp, 15);
+        await reopened.resetProgress();
+        expect(reopened.dailyReviewClaimed, isFalse);
+        expect(reopened.dailyReview, isEmpty);
+        expect(reopened.xp, 0);
+      },
+    );
+
+    test(
+      'upgrades v2 without deleting drafts, progress, or saved lesson content',
+      () async {
+        final older = lessons.first;
+        final priorRevision = LessonContent.parse(
+          jsonEncode({
+            ...older.data,
+            'revision': older.revision - 1,
+            'title': 'Pilhas · revisão anterior',
+            'pocketCard': {
+              ...older.pocketCard,
+              'title': 'Cartão salvo antes da migração',
+            },
+          }),
+        );
+        final oldStore = await CourseStore.open(
+          factory: factory,
+          path: path,
+          lessons: [priorRevision],
+        );
+        await oldStore.complete(priorRevision);
+        await oldStore.saveDraft(priorRevision, '{"position":3}', lives: 2);
+        await oldStore.setPlayground('');
+        await oldStore.close();
+
+        final changedStore = await CourseStore.open(
+          factory: factory,
+          path: path,
+          lessons: [older],
+        );
+        await changedStore.close();
+        final versionTwo = await factory.openDatabase(path);
+        await versionTwo.execute(
+          'ALTER TABLE user_progress DROP COLUMN draft_saved_at',
+        );
+        await versionTwo.execute(
+          'ALTER TABLE user_state DROP COLUMN daily_review_claim_day',
+        );
+        await versionTwo.execute(
+          'ALTER TABLE user_state DROP COLUMN playground_edited',
+        );
+        await versionTwo.execute('DROP TABLE review_items');
+        await versionTwo.setVersion(2);
+        await versionTwo.close();
+
+        final upgraded = await CourseStore.open(
+          factory: factory,
+          path: path,
+          lessons: [older],
+        );
+        addTearDown(upgraded.close);
+        expect(upgraded.xp, older.xp);
+        expect(upgraded.isComplete(older.id), isTrue);
+        expect(upgraded.draft(older), '{"position":3}');
+        expect(upgraded.lives(older), 2);
+        expect(
+          upgraded.lessonForAttempt(older).revision,
+          priorRevision.revision,
+        );
+        expect(
+          upgraded.lessonForAttempt(older).pocketCard['title'],
+          'Cartão salvo antes da migração',
+        );
+        expect(upgraded.hasPlaygroundDraft, isFalse);
+        await upgraded.setPlayground('');
+        expect(upgraded.hasPlaygroundDraft, isTrue);
+      },
+    );
   });
 }

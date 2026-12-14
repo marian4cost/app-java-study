@@ -46,6 +46,16 @@ void main() {
       await tester.pumpAndSettle();
       expect(copiedText, contains('class Main'));
       expect(copiedText, contains('System.out.println'));
+
+      final testButton = find.text('Testar no Playground');
+      await tester.ensureVisible(testButton);
+      await tester.tap(testButton);
+      await tester.pumpAndSettle();
+      final editor = tester.widget<TextField>(
+        find.byKey(const ValueKey('playground.editor')),
+      );
+      expect(editor.controller!.text, copiedText);
+      expect(course.hasPlaygroundDraft, isFalse);
     },
   );
 

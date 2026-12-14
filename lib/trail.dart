@@ -1,9 +1,12 @@
-import 'package:flutter/material.dart';
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import 'course_store.dart';
+import 'daily_review.dart';
 import 'exercise_view.dart';
 import 'lesson_content.dart';
 import 'lesson_screen.dart';
@@ -33,6 +36,47 @@ class _TrailState extends State<Trail> {
   late String _world = _nextLesson?.worldId ?? _store.lessons.last.worldId;
   int _tab = 0;
   bool _unlockedCardsOnly = false;
+  PlaygroundSample? _playgroundSample;
+  bool _openingReview = false;
+  late final AppLifecycleListener _lifecycle;
+
+  @override
+  void initState() {
+    super.initState();
+    _lifecycle = AppLifecycleListener(
+      onResume: () {
+        unawaited(_refreshDailyReview());
+      },
+    );
+  }
+
+  @override
+  void dispose() {
+    _lifecycle.dispose();
+    super.dispose();
+  }
+
+  Future<void> _refreshDailyReview() async {
+    await _store.refreshDailyReview();
+    if (mounted) setState(() {});
+  }
+
+  Future<void> _openDailyReview() async {
+    if (_openingReview) return;
+    _openingReview = true;
+    try {
+      await _refreshDailyReview();
+      if (!mounted || _store.dailyReviewClaimed || _store.dailyReview.isEmpty) {
+        return;
+      }
+      await Navigator.of(context).push<void>(
+        MaterialPageRoute(builder: (_) => DailyReviewScreen(store: _store)),
+      );
+      if (mounted) setState(() {});
+    } finally {
+      _openingReview = false;
+    }
+  }
 
   LessonContent? get _nextLesson => _store.lessons
       .where((lesson) => !_store.isComplete(lesson.id))
@@ -96,12 +140,50 @@ class _TrailState extends State<Trail> {
       ),
     );
     if (!mounted) return;
+    final justCompleted = !completed && _store.isComplete(lesson.id);
+    final next = _nextLesson;
+    final finishedWorld =
+        justCompleted &&
+        _phases(lesson.worldId).every((phase) => _store.isComplete(phase.id));
     setState(() {
-      final next = _nextLesson;
-      if (!completed && _store.isComplete(lesson.id) && next != null) {
+      if (justCompleted && next != null) {
         _world = next.worldId;
       }
     });
+    if (finishedWorld) await _celebrateWorld(lesson.worldId);
+  }
+
+  Future<void> _celebrateWorld(String world) async {
+    unawaited(HapticFeedback.mediumImpact());
+    final duration = MediaQuery.disableAnimationsOf(context)
+        ? Duration.zero
+        : const Duration(milliseconds: 480);
+    await showDialog<void>(
+      context: context,
+      builder: (dialog) => AlertDialog(
+        icon: TweenAnimationBuilder<double>(
+          tween: Tween(begin: .55, end: 1),
+          duration: duration,
+          curve: Curves.easeOutBack,
+          builder: (_, scale, child) =>
+              Transform.scale(scale: scale, child: child),
+          child: const Icon(Icons.emoji_events_rounded, size: 56, color: amber),
+        ),
+        title: Text('Mundo ${_worldNumber(world)} concluído!'),
+        content: Text(
+          _nextLesson == null
+              ? 'Você concluiu a trilha de Java e Estruturas de Dados 1.'
+              : 'Você concluiu ${_worldTitles[world]}. O próximo mundo está disponível.',
+          textAlign: TextAlign.center,
+        ),
+        actions: [
+          FilledButton(
+            onPressed: () => Navigator.pop(dialog),
+            child: const Text('Continuar na trilha'),
+          ),
+        ],
+      ),
+    );
   }
 
   Future<void> _showCard(LessonContent lesson) async {
@@ -112,7 +194,7 @@ class _TrailState extends State<Trail> {
         card['stdout'] as String? ?? theory['stdout'] as String? ?? '';
     final source = lesson.source;
     final pages = (source['pages'] as List).join('–');
-    await showModalBottomSheet<void>(
+    final useExample = await showModalBottomSheet<bool>(
       context: context,
       showDragHandle: true,
       backgroundColor: surface,
@@ -204,6 +286,12 @@ class _TrailState extends State<Trail> {
                         ),
                       ),
                     ],
+                    const SizedBox(height: 10),
+                    FilledButton.icon(
+                      onPressed: () => Navigator.pop(sheet, true),
+                      icon: const Icon(Icons.terminal_rounded),
+                      label: const Text('Testar no Playground'),
+                    ),
                     for (final item
                         in (card['recursos_extras'] as List? ?? [])
                             .cast<Json>())
@@ -231,6 +319,47 @@ class _TrailState extends State<Trail> {
                   ],
                 )
               : const Text('Conclua a fase para desbloquear o resumo offline.'),
+        ),
+      ),
+    );
+    if (useExample == true && mounted) {
+      setState(() {
+        _playgroundSample = PlaygroundSample(
+          lesson.program(code),
+          stdin: lesson.setup['stdin'] as String? ?? '',
+        );
+        _tab = 2;
+      });
+    }
+  }
+
+  Widget _dailyReviewTile() {
+    final count = _store.dailyReview.length;
+    final claimed = _store.dailyReviewClaimed;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(18, 0, 18, 12),
+      child: Card(
+        margin: EdgeInsets.zero,
+        color: surface,
+        child: ListTile(
+          leading: Icon(
+            claimed ? Icons.check_circle_outline : Icons.replay_circle_filled,
+            color: mint,
+          ),
+          title: Text(
+            claimed ? 'Revisão diária concluída' : 'Revisão Diária +15 XP',
+          ),
+          subtitle: Text(
+            claimed
+                ? 'Volte amanhã para uma nova revisão.'
+                : count == 0
+                ? 'Pratique uma lição para liberar a revisão.'
+                : '$count ${count == 1 ? 'questão' : 'questões'} para reforçar e recuperar vidas.',
+          ),
+          trailing: claimed || count == 0
+              ? null
+              : const Icon(Icons.chevron_right),
+          onTap: _openDailyReview,
         ),
       ),
     );
@@ -282,7 +411,7 @@ class _TrailState extends State<Trail> {
         children: [
           _buildMap(),
           _buildIndex(),
-          Playground(store: _store),
+          Playground(store: _store, sample: _playgroundSample),
           _buildProfile(),
         ],
       ),
@@ -385,52 +514,61 @@ class _TrailState extends State<Trail> {
               child: SingleChildScrollView(
                 key: PageStorageKey('trail.$_world'),
                 padding: const EdgeInsets.only(top: 9, bottom: 12),
-                child: LayoutBuilder(
-                  builder: (context, constraints) {
-                    final width = constraints.maxWidth;
-                    final scale =
-                        MediaQuery.textScalerOf(context).scale(14) / 14;
-                    final nodeSpacing = 146.0 + (scale - 1).clamp(0, 2) * 46;
-                    const offsets = [0.0, .21, -.21, 0.0];
-                    final points = [
-                      for (var i = 0; i < phases.length; i++)
-                        Offset(
-                          width * (.5 + offsets[i % offsets.length]),
-                          i * nodeSpacing + 38,
-                        ),
-                    ];
-                    final nodeWidth = (width * .46).clamp(104, 210).toDouble();
-                    return SizedBox(
-                      width: width,
-                      height: nodeSpacing * phases.length,
-                      child: CustomPaint(
-                        painter: _TrailLinks(points),
-                        child: Stack(
-                          children: [
-                            for (final (i, lesson) in phases.indexed)
-                              Positioned(
-                                width: nodeWidth,
-                                left: points[i].dx - nodeWidth / 2,
-                                top: points[i].dy - 38,
-                                child: _TrailNode(
-                                  title: lesson.title,
-                                  icon: const [
-                                    Icons.terminal_rounded,
-                                    Icons.route_outlined,
-                                    Icons.view_in_ar_outlined,
-                                    Icons.grid_view_rounded,
-                                    Icons.layers_outlined,
-                                  ][world - 1],
-                                  locked: !_store.isUnlocked(lesson.id),
-                                  complete: _store.isComplete(lesson.id),
-                                  onPressed: () => _showTopic(lesson, i + 1),
-                                ),
-                              ),
-                          ],
-                        ),
-                      ),
-                    );
-                  },
+                child: Column(
+                  children: [
+                    _dailyReviewTile(),
+                    LayoutBuilder(
+                      builder: (context, constraints) {
+                        final width = constraints.maxWidth;
+                        final scale =
+                            MediaQuery.textScalerOf(context).scale(14) / 14;
+                        final nodeSpacing =
+                            146.0 + (scale - 1).clamp(0, 2) * 46;
+                        const offsets = [0.0, .21, -.21, 0.0];
+                        final points = [
+                          for (var i = 0; i < phases.length; i++)
+                            Offset(
+                              width * (.5 + offsets[i % offsets.length]),
+                              i * nodeSpacing + 38,
+                            ),
+                        ];
+                        final nodeWidth = (width * .46)
+                            .clamp(104, 210)
+                            .toDouble();
+                        return SizedBox(
+                          width: width,
+                          height: nodeSpacing * phases.length,
+                          child: CustomPaint(
+                            painter: _TrailLinks(points),
+                            child: Stack(
+                              children: [
+                                for (final (i, lesson) in phases.indexed)
+                                  Positioned(
+                                    width: nodeWidth,
+                                    left: points[i].dx - nodeWidth / 2,
+                                    top: points[i].dy - 38,
+                                    child: _TrailNode(
+                                      title: lesson.title,
+                                      icon: const [
+                                        Icons.terminal_rounded,
+                                        Icons.route_outlined,
+                                        Icons.view_in_ar_outlined,
+                                        Icons.grid_view_rounded,
+                                        Icons.layers_outlined,
+                                      ][world - 1],
+                                      locked: !_store.isUnlocked(lesson.id),
+                                      complete: _store.isComplete(lesson.id),
+                                      onPressed: () =>
+                                          _showTopic(lesson, i + 1),
+                                    ),
+                                  ),
+                              ],
+                            ),
+                          ),
+                        );
+                      },
+                    ),
+                  ],
                 ),
               ),
             ),
