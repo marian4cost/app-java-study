@@ -44,6 +44,9 @@ class CourseFixture implements CourseStore {
   String? draft(LessonContent lesson) => _draft[lesson.id];
 
   @override
+  LessonContent lessonForAttempt(LessonContent lesson) => lesson;
+
+  @override
   int? lives(LessonContent lesson) => _lives[lesson.id];
 
   @override
@@ -70,6 +73,15 @@ class CourseFixture implements CourseStore {
 
   @override
   Future<void> setPlayground(String code) async => playground = code;
+
+  @override
+  Future<void> resetProgress() async {
+    xp = 0;
+    streak = 0;
+    _completed.clear();
+    _draft.clear();
+    _lives.clear();
+  }
 
   @override
   Future<void> refreshState() async {}

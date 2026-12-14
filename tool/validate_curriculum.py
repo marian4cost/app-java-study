@@ -14,6 +14,7 @@ from jsonschema import Draft202012Validator, FormatChecker
 
 ROOT = Path(__file__).resolve().parents[1]
 WORLD_PHASES = {"fundamentos": 3, "controle": 3, "poo": 3, "estaticas": 3, "ed1": 4}
+VARIABLE_PHASES = {"1-2", "1-3", "2-1", "2-2", "2-3"}
 SIMULATOR_APIS = {
     "stack": ("bottom_to_top", "push", {"push": "push", "peek": "peek", "pop": "pop"}),
     "queue": ("front_to_back", "offer", {"enqueue": "offer", "peek": "peek", "dequeue": "poll"}),
@@ -83,6 +84,11 @@ def exercise_scenario(exercise):
     label, kind, answer = exercise["id"], exercise["type"], exercise["answer"]
     if kind == "memory_sim":
         return memory_scenario(exercise)
+    if kind == "variable_sim":
+        steps = exercise["steps"]
+        assert len(steps) == len(answer), label
+        assert all(value in step["choices"] for step, value in zip(steps, answer)), label
+        return Scenario(label, exercise["code"], "\n".join(answer) + "\n")
     if kind == "trace":
         options = unique_index(exercise["options"])
         assert len({entry["text"] for entry in options.values()}) == 3
@@ -125,11 +131,16 @@ def validate_catalog(paths, require_complete):
         kinds = Counter(item["type"] for item in exercises.values())
         assert set(kinds) >= {"trace", "parsons", "fill_blank", "spot_error"}, path
         assert kinds["memory_sim"] == (1 if lesson["worldId"] == "ed1" else 0), path
+        assert kinds["variable_sim"] == (1 if path.stem in VARIABLE_PHASES else 0), path
+        if path.stem in VARIABLE_PHASES:
+            assert len(lesson["cards"]) == 3 and "code" in card, path
         scenarios = [
             Scenario(f"card-{i}", item["code"], item["stdout"])
             for i, item in enumerate(lesson["cards"], 1)
         ]
         scenarios.extend(exercise_scenario(item) for item in exercises.values())
+        if "code" in card:
+            scenarios.append(Scenario("cartao-de-bolso", card["code"], card["stdout"]))
         lessons.append((lesson, scenarios))
     assert len({item["id"] for item, _ in lessons}) == len(lessons)
     assert len({item["phaseId"] for item, _ in lessons}) == len(lessons)

@@ -109,7 +109,81 @@ class _ExerciseViewState extends State<ExerciseView> {
         ],
       ),
       ExerciseType.memory => _buildMemory(),
+      ExerciseType.variables => _buildVariables(),
     };
+  }
+
+  Widget _buildVariables() {
+    final steps = exercise.entries('steps');
+    final next = sequence.length;
+    final current = next < steps.length ? steps[next] : null;
+    final values = <String, String?>{
+      for (final step in steps) step['variable'] as String: null,
+      for (var i = 0; i < next; i++)
+        steps[i]['variable'] as String: sequence[i],
+    };
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        const _SectionLabel('Memória prevista'),
+        Semantics(
+          liveRegion: true,
+          child: Wrap(
+            spacing: 6,
+            runSpacing: 6,
+            children: [
+              for (final entry in values.entries)
+                _memoryBlock(entry.value ?? '—', label: entry.key),
+            ],
+          ),
+        ),
+        const SizedBox(height: 14),
+        if (current != null) ...[
+          _SectionLabel('Etapa ${next + 1} de ${steps.length}'),
+          Text(
+            current['instruction'] as String,
+            style: const TextStyle(fontSize: 15, height: 1.25),
+          ),
+          const SizedBox(height: 8),
+          Text('Qual é o valor de ${current['variable']}?'),
+          const SizedBox(height: 6),
+          Wrap(
+            spacing: 6,
+            runSpacing: 6,
+            children: [
+              for (final value in (current['choices'] as List).cast<String>())
+                OutlinedButton(
+                  onPressed: enabled
+                      ? () => widget.onChanged([...sequence, value])
+                      : null,
+                  child: Text(
+                    value,
+                    style: const TextStyle(fontFamily: 'monospace'),
+                  ),
+                ),
+            ],
+          ),
+        ] else
+          const Text('Previsão pronta. Toque em Verificar para conferir.'),
+        if (next > 0)
+          Align(
+            alignment: Alignment.centerLeft,
+            child: TextButton.icon(
+              icon: const Icon(Icons.undo),
+              label: const Text('Desfazer etapa'),
+              onPressed: enabled
+                  ? () => widget.onChanged(sequence.sublist(0, next - 1))
+                  : null,
+            ),
+          ),
+        ExpansionTile(
+          tilePadding: EdgeInsets.zero,
+          title: const Text('Ver código Java'),
+          children: [CodePanel(code: exercise.code)],
+        ),
+      ],
+    );
   }
 
   Widget _buildParsons() {

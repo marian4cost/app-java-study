@@ -69,7 +69,8 @@ enum ExerciseType {
   parsons('parsons', 'Quebra-cabeça de código'),
   fillBlank('fill_blank', 'Preencher lacunas'),
   spotError('spot_error', 'Caça ao bug'),
-  memory('memory_sim', 'Simulador de memória');
+  memory('memory_sim', 'Simulador de memória'),
+  variables('variable_sim', 'Simulador de variáveis');
 
   const ExerciseType(this.id, this.label);
   final String id;
@@ -97,6 +98,13 @@ class Exercise {
     ExerciseType.fillBlank =>
       response is Map && slots.every(response.containsKey),
     ExerciseType.memory => response is List && response.isNotEmpty,
+    ExerciseType.variables =>
+      response is List &&
+          response.length == entries('steps').length &&
+          entries('steps').indexed.every(
+            (entry) =>
+                (entry.$2['choices'] as List).contains(response[entry.$1]),
+          ),
   };
 
   bool isCorrect(Object? response) {
@@ -104,7 +112,8 @@ class Exercise {
     final answer = data['answer'];
     return switch (type) {
       ExerciseType.trace || ExerciseType.spotError => answer == response,
-      ExerciseType.parsons => listEquals(answer as List, response as List),
+      ExerciseType.parsons ||
+      ExerciseType.variables => listEquals(answer as List, response as List),
       ExerciseType.fillBlank => mapEquals(answer as Map, response as Map),
       ExerciseType.memory => _checkMemory(response as List),
     };

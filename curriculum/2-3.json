@@ -3,7 +3,7 @@
   "worldId": "controle",
   "phaseId": "lacos-for",
   "id": "lacos-for",
-  "revision": 1,
+  "revision": 2,
   "position": 1,
   "title": "Contar com for",
   "objective": "Percorrer intervalos com for e reconhecer break e continue.",
@@ -25,7 +25,7 @@
   "cards": [
     {
       "title": "For",
-      "text": "for reúne início, condição e atualização em um cabeçalho.",
+      "text": "for reúne inicialização, condição e atualização no cabeçalho.",
       "highlights": [
         "for"
       ],
@@ -39,19 +39,20 @@
       ]
     },
     {
-      "title": "Continue",
-      "text": "continue pula o restante da iteração atual e passa à próxima.",
+      "title": "Break e continue",
+      "text": "continue pula a volta atual; break encerra o laço mais interno.",
       "highlights": [
-        "continue"
+        "continue",
+        "break"
       ],
       "code": "for (int i = 1; i <= 4; i++) { if (i == 2) continue; System.out.print(i); }",
       "stdout": "134"
     },
     {
       "title": "Laços aninhados",
-      "text": "break encerra o laço mais interno. Um laço interno pode repetir para cada passo do laço externo.",
+      "text": "O laço interno roda para cada volta externa; aqui break encerra cada linha após duas colunas.",
       "highlights": [
-        "break"
+        "aninhados"
       ],
       "code": "for (int linha = 0; linha < 2; linha++) {\n    for (int coluna = 0; coluna < 3; coluna++) {\n        if (coluna == 2) break;\n        System.out.print(\"*\");\n    }\n    System.out.println();\n}",
       "stdout": "**\n**"
@@ -81,7 +82,7 @@
       "answer": "a",
       "feedback": {
         "correct": "Você previu a saída. O contador começa em 0 e o teste i < 3 exclui o 3.",
-        "retry": "O contador começa em 0 e o teste i < 3 exclui o 3."
+        "retry": "Cada linha passa por colunas 1, 2 e 3; continue só pula a coluna 2."
       }
     },
     {
@@ -111,7 +112,7 @@
       "stdout": "1\n2\n",
       "feedback": {
         "correct": "Sequência certa. Abra o for antes de usar i. A linha final fecha o bloco.",
-        "retry": "Abra o for antes de usar i. A linha final fecha o bloco."
+        "retry": "No segundo for, i=0, 1 e 2 somam; break impede processar i=3."
       }
     },
     {
@@ -177,29 +178,38 @@
       }
     },
     {
-      "id": "lacos-for-revisao",
-      "type": "trace",
+      "id": "lacos-for-variaveis",
       "skillId": "lacos-for",
-      "prompt": "Qual é a saída desta outra situação?",
-      "code": "for (int i = 1; i <= 4; i++) { if (i == 2) continue; System.out.print(i); }",
-      "options": [
+      "prompt": "Observe o valor da variável após cada instrução destacada.",
+      "type": "variable_sim",
+      "code": "int soma = 0;\nfor (int linha = 1; linha <= 2; linha++) {\n  for (int coluna = 1; coluna <= 3; coluna++) {\n    if (coluna == 2) continue;\n    soma++;\n  }\n}\nSystem.out.println(soma);\nfor (int i = 0; i < 5; i++) {\n  if (i == 3) break;\n  soma += i;\n}\nSystem.out.println(soma);",
+      "steps": [
         {
-          "id": "b",
-          "text": "0"
+          "variable": "soma",
+          "instruction": "Duas linhas × (colunas 1 e 3): continue pula coluna 2.",
+          "choices": [
+            "4",
+            "6",
+            "2"
+          ]
         },
         {
-          "id": "c",
-          "text": "sem saída"
-        },
-        {
-          "id": "a",
-          "text": "134"
+          "variable": "soma",
+          "instruction": "O segundo for soma 0+1+2 e break encerra quando i chega a 3.",
+          "choices": [
+            "7",
+            "10",
+            "4"
+          ]
         }
       ],
-      "answer": "a",
+      "answer": [
+        "4",
+        "7"
+      ],
       "feedback": {
-        "correct": "Você previu a saída. Quando i vale 2, continue pula a impressão. Nos demais valores, o laço imprime normalmente.",
-        "retry": "Quando i vale 2, continue pula a impressão. Nos demais valores, o laço imprime normalmente."
+        "correct": "Boa leitura do estado: cada checkpoint mostra o valor após a instrução indicada.",
+        "retry": "No segundo for, i=0, 1 e 2 somam; break impede processar i=3."
       }
     }
   ],
@@ -208,21 +218,23 @@
     "unlockAfterPhaseId": "lacos-for",
     "title": "for e controle de fluxo",
     "bullets": [
-      "for reúne início, condição e atualização em um cabeçalho.",
-      "continue pula o restante da iteração atual e passa à próxima.",
-      "break encerra o laço mais interno. Um laço interno pode repetir para cada passo do laço externo."
+      "for reúne inicialização, condição e atualização no cabeçalho.",
+      "continue pula a volta atual; break encerra o laço mais interno.",
+      "O laço interno roda para cada volta externa; aqui break encerra cada linha após duas colunas."
     ],
     "recursos_extras": [
       {
         "type": "article",
-        "title": "Java: instruções for",
-        "url": "https://www.w3schools.com/java/java_for_loop.asp"
+        "title": "Dev.java: for, break e continue",
+        "url": "https://dev.java/learn/language-basics/controlling-flow/"
       },
       {
         "type": "video",
         "title": "Laços de repetição com for · Curso em Vídeo",
         "url": "https://www.youtube.com/watch?v=XLqPZh6n8IA"
       }
-    ]
+    ],
+    "code": "for (int linha = 1; linha <= 2; linha++) { for (int coluna = 1; coluna <= 3; coluna++) { if (coluna == 2) continue; System.out.print(\"*\"); } System.out.println(); }",
+    "stdout": "**\n**"
   }
 }

@@ -6,6 +6,8 @@ import 'package:java_gamificado/course_store.dart';
 import 'package:java_gamificado/lesson_content.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
+import 'course_fixture.dart';
+
 List<LessonContent> sampleLessons() {
   final source =
       jsonDecode(File('pilhas.json').readAsStringSync())
@@ -69,6 +71,118 @@ void main() {
     tearDown(() async {
       await directory.delete(recursive: true);
     });
+
+    test(
+      'atualiza o catálogo preservando 50 XP e libera 1.3 e 2.1 em ordem',
+      () async {
+        final anatomy = loadLesson('curriculum/1-1.json');
+        final variables = loadLesson('curriculum/1-2.json');
+        final operators = loadLesson('curriculum/1-3.json');
+        final conditionals = loadLesson('curriculum/2-1.json');
+        final pilot = loadLesson('pilhas.json');
+        final catalog = [anatomy, variables, operators, conditionals, pilot];
+        final previousVariables = LessonContent.parse(
+          jsonEncode({
+            ...variables.data,
+            'revision': variables.revision - 1,
+            'title': 'Variáveis · revisão anterior',
+          }),
+        );
+        final yesterday = DateTime.now().subtract(const Duration(days: 1));
+        final day =
+            DateTime.utc(
+              yesterday.year,
+              yesterday.month,
+              yesterday.day,
+            ).millisecondsSinceEpoch ~/
+            Duration.millisecondsPerDay;
+        final legacy = jsonEncode({'xp': 25, 'day': day, 'streak': 1});
+        final old = await CourseStore.open(
+          factory: factory,
+          path: path,
+          lessons: [anatomy, previousVariables, operators, conditionals, pilot],
+          legacyProgress: legacy,
+        );
+        await old.complete(anatomy);
+        await old.setDailyGoal(25);
+        const attempt = '{"position":3,"lives":2}';
+        await old.saveDraft(previousVariables, attempt, lives: 2);
+        await old.close();
+        final versionOne = await factory.openDatabase(path);
+        await versionOne.execute(
+          'ALTER TABLE user_progress DROP COLUMN draft_payload',
+        );
+        await versionOne.setVersion(1);
+        await versionOne.close();
+
+        final updated = await CourseStore.open(
+          factory: factory,
+          path: path,
+          lessons: catalog,
+          legacyProgress: legacy,
+        );
+        addTearDown(updated.close);
+        expect(updated.xp, 50);
+        expect(updated.isComplete(pilot.id), isTrue);
+        expect(updated.dailyGoal, 25);
+        expect(updated.lessons[1].title, variables.title);
+        expect(
+          updated.lessonForAttempt(variables).revision,
+          previousVariables.revision,
+        );
+        expect(updated.draft(variables), attempt);
+        expect(updated.lives(variables), 2);
+        expect(updated.isUnlocked(variables.id), isTrue);
+        expect(updated.isUnlocked(operators.id), isFalse);
+        expect(updated.isUnlocked(conditionals.id), isFalse);
+
+        await updated.complete(updated.lessonForAttempt(variables));
+        expect(
+          updated.lessonForAttempt(variables).revision,
+          variables.revision,
+        );
+        expect(updated.isUnlocked(operators.id), isTrue);
+        expect(updated.isUnlocked(conditionals.id), isFalse);
+        await updated.complete(operators);
+        expect(updated.isUnlocked(conditionals.id), isTrue);
+        expect(updated.completedPhases, 4);
+        expect(updated.xp, 100);
+      },
+    );
+
+    test(
+      'reset explícito preserva meta e Playground e impede reimportar XP',
+      () async {
+        const legacy = '{"xp":25,"day":100,"streak":1}';
+        final store = await CourseStore.open(
+          factory: factory,
+          path: path,
+          lessons: lessons,
+          legacyProgress: legacy,
+        );
+        await store.setDailyGoal(15);
+        await store.setPlayground('class Main {}');
+        await store.saveDraft(lessons.first, '{"lives":2}', lives: 2);
+        await store.resetProgress();
+        await store.close();
+        final reopened = await CourseStore.open(
+          factory: factory,
+          path: path,
+          lessons: lessons,
+          legacyProgress: legacy,
+        );
+        addTearDown(reopened.close);
+        expect(reopened.xp, 0);
+        expect(reopened.streak, 0);
+        expect(reopened.completedPhases, 0);
+        expect(reopened.dailyGoal, 15);
+        expect(reopened.playground, 'class Main {}');
+        expect(reopened.draft(lessons.first), isNull);
+        expect(reopened.lives(lessons.first), 5);
+        expect(reopened.isUnlocked(lessons.first.id), isTrue);
+        expect(reopened.isUnlocked(lessons[1].id), isFalse);
+      },
+    );
 
     test(
       'seeds worlds and preserves catalog order for sequential unlocks',

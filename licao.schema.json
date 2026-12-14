@@ -401,9 +401,24 @@
               "$ref": "#/$defs/videoResource"
             }
           ]
+        },
+        "code": {
+          "type": "string",
+          "minLength": 1
+        },
+        "stdout": {
+          "type": "string"
         }
       },
-      "additionalProperties": false
+      "additionalProperties": false,
+      "dependentRequired": {
+        "code": [
+          "stdout"
+        ],
+        "stdout": [
+          "code"
+        ]
+      }
     },
     "trace": {
       "type": "object",
@@ -701,6 +716,9 @@
         },
         {
           "$ref": "#/$defs/memory_sim"
+        },
+        {
+          "$ref": "#/$defs/variable_sim"
         }
       ]
     },
@@ -749,6 +767,88 @@
           "pattern": "^https://"
         }
       }
+    },
+    "variableStep": {
+      "type": "object",
+      "required": [
+        "variable",
+        "instruction",
+        "choices"
+      ],
+      "properties": {
+        "variable": {
+          "type": "string",
+          "pattern": "^[A-Za-z_][A-Za-z_0-9]*$"
+        },
+        "instruction": {
+          "type": "string",
+          "minLength": 1
+        },
+        "choices": {
+          "type": "array",
+          "minItems": 3,
+          "maxItems": 3,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "variable_sim": {
+      "type": "object",
+      "required": [
+        "id",
+        "type",
+        "skillId",
+        "prompt",
+        "code",
+        "steps",
+        "answer",
+        "feedback"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "type": {
+          "const": "variable_sim"
+        },
+        "skillId": {
+          "$ref": "#/$defs/id"
+        },
+        "prompt": {
+          "type": "string",
+          "minLength": 1
+        },
+        "code": {
+          "type": "string",
+          "minLength": 1
+        },
+        "steps": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 5,
+          "items": {
+            "$ref": "#/$defs/variableStep"
+          }
+        },
+        "answer": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 5,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "feedback": {
+          "$ref": "#/$defs/feedback"
+        }
+      },
+      "additionalProperties": false
     }
   }
 }

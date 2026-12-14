@@ -19,9 +19,9 @@ O validador do catálogo usa Python 3 com `jsonschema` e os comandos `java` e `j
 1. **Onboarding** · Objetivo → tempo por dia → preferência de estudo → nível atual. Cada etapa registra a escolha e a segunda define a meta inicial.
 2. **Trilha** · Cinco mundos e fases em zigue-zague. O banner mostra o mundo selecionado e o avanço. Tocar em uma fase abre o objetivo, o pré-requisito ou a ação de começar, retomar ou revisar. Concluir uma fase libera a próxima da sequência.
 3. **Micro-lição** · Cards breves, código, saída esperada e exercícios por toque. O botão **Praticar** pula a teoria. As respostas podem ser retomadas após fechar a lição. Os cards com rastreamento mostram um estado por vez.
-4. **Cartões** · Índice agrupado por mundo. A conclusão da fase libera o resumo offline e seus dois links complementares.
+4. **Cartões** · Índice agrupado por mundo, com filtro de fases desbloqueadas. A conclusão libera o resumo offline, o exemplo Java copiável e seus links complementares.
 5. **Playground** · Editor local, modelo Java opcional, atalhos de sintaxe e cópia de código. A execução de Java no aparelho fica para uma etapa futura.
-6. **Perfil** · Avatar, XP total, ofensiva diária, fases concluídas e seletor de meta.
+6. **Perfil** · Avatar, XP total, ofensiva diária, fases concluídas e meta de 10, 15 ou 25 minutos. Builds de depuração oferecem um reset de teste com confirmação.
 
 A navegação inferior tem quatro destinos, na ordem **Trilha**, **Cartões**, **Playground** e **Perfil**. A identidade usa `#131F24` no fundo, `#1D2B32` nos cards, menta `#00E5A8` para ação e âmbar `#FF9600` para destaque. Código aparece em `#0D1117` e saída em `#000000`.
 
@@ -35,7 +35,7 @@ A navegação inferior tem quatro destinos, na ordem **Trilha**, **Cartões**, *
 | 4 · Estruturas Lineares Estáticas | Vetores e limites · Matrizes · Busca linear, busca binária e ordenação por seleção |
 | 5 · Estruturas de Dados 1 | Pilhas · Filas e fila circular · Listas encadeadas · Recursividade e pilha de chamadas |
 
-Cada fase tem uma micro-lição, cinco exercícios e um Cartão de Bolso. Previsão de saída, Parsons, lacunas e caça ao bug são usados em todos os mundos. As fases do Mundo 5 acrescentam o simulador para pilhas, filas, nós encadeados ou quadros de chamada. Antes de ED1, o quinto exercício oferece uma segunda oportunidade de prática com um dos formatos estáticos.
+Cada fase tem uma micro-lição, cinco exercícios e um Cartão de Bolso. Previsão de saída, Parsons, lacunas e caça ao bug são usados em todos os mundos. Da fase 1.2 à 2.3, o quinto exercício simula o estado de variáveis em etapas. O Mundo 5 usa simuladores de pilhas, filas, nós encadeados e quadros de chamada. As demais fases oferecem prática adicional em um formato estático.
 
 As lições novas ficam em [curriculum](curriculum/). A [lição piloto de Pilhas](pilhas.json) mantém seu identificador para recuperar o progresso de instalações anteriores. O [schema](licao.schema.json) valida os pacotes. O campo `pocketCard.recursos_extras` aceita um artigo e um vídeo.
 
@@ -54,4 +54,4 @@ A curadoria parte dos PDFs DevNotes. Cada lição registra a fonte e as páginas
 - **Catálogo** · `worlds`, `phases` e `lessons` são semeadas em transação a partir dos JSONs do aplicativo, na ordem das fases. Cada lição tem identificador estável e payload versionado.
 - **Tentativa** · `user_progress` guarda conclusão, XP concedido, rascunho de tentativa e saldo de vidas de 0 a 5. Uma nova tentativa começa com cinco vidas. Cada marcação incorreta perde uma vida e entra ou permanece na fila de reforço. A tentativa conclui ao corrigir todos os exercícios. Com saldo zero, a teoria pode ser consultada e **Reiniciar lição** abre uma tentativa com cinco vidas.
 - **Perfil** · `user_state` guarda XP total, último dia de estudo, ofensiva, meta e rascunho do Playground. O XP é concedido uma vez por lição e a ofensiva conta dias civis com conclusão ou revisão.
-- **Compatibilidade** · A migração preserva XP, ofensiva, conclusão de Pilhas, meta inicial e rascunho legado do piloto. As quatro escolhas de onboarding continuam armazenadas nas preferências locais.
+- **Compatibilidade** · A migração preserva XP, ofensiva, conclusões e meta. Uma tentativa em andamento usa a revisão em que começou, inclusive após a atualização do catálogo. O reset de teste limpa XP, ofensiva, conclusões e tentativas e mantém a meta, o onboarding e o código do Playground.

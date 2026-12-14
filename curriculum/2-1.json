@@ -3,7 +3,7 @@
   "worldId": "controle",
   "phaseId": "condicionais",
   "id": "condicionais",
-  "revision": 1,
+  "revision": 2,
   "position": 1,
   "title": "Decidir com Java",
   "objective": "Selecionar o ramo correto usando if, else-if e switch.",
@@ -24,8 +24,8 @@
   },
   "cards": [
     {
-      "title": "If",
-      "text": "if executa seu bloco quando a condição é verdadeira. else cobre o outro caso.",
+      "title": "if e else",
+      "text": "if testa uma condição; else executa quando ela é falsa.",
       "highlights": [
         "if",
         "else"
@@ -34,8 +34,8 @@
       "stdout": "Aprovado"
     },
     {
-      "title": "Else if",
-      "text": "else if testa outra condição. A primeira condição verdadeira encerra a cadeia.",
+      "title": "Cadeia de condições",
+      "text": "else if testa outra faixa. A primeira condição verdadeira escolhe o ramo.",
       "highlights": [
         "else if"
       ],
@@ -43,9 +43,10 @@
       "stdout": "prata"
     },
     {
-      "title": "Switch",
-      "text": "switch escolhe entre casos fixos. break encerra o caso selecionado.",
+      "title": "Ternário e switch",
+      "text": "?: escolhe entre dois valores. switch escolhe um caso e break evita continuar ao próximo.",
       "highlights": [
+        "?:",
         "switch",
         "break"
       ],
@@ -77,7 +78,7 @@
       "answer": "a",
       "feedback": {
         "correct": "Você previu a saída. Teste n % 2 == 0. O ternário escolhe a opção antes do : quando a condição é verdadeira.",
-        "retry": "Teste n % 2 == 0. O ternário escolhe a opção antes do : quando a condição é verdadeira."
+        "retry": "Como nota é 8, teste se 8 >= 7 antes de escolher o ramo."
       }
     },
     {
@@ -107,7 +108,7 @@
       "stdout": "sim\n",
       "feedback": {
         "correct": "Sequência certa. Declare saldo primeiro. Depois associe o else ao if.",
-        "retry": "Declare saldo primeiro. Depois associe o else ao if."
+        "retry": "No ternário, condição true escolhe a expressão à esquerda dos dois-pontos."
       }
     },
     {
@@ -139,7 +140,7 @@
       "stdout": "passou\n",
       "feedback": {
         "correct": "Lacuna preenchida. A condição deve permitir que 5 passe. Observe que > é estrito.",
-        "retry": "A condição deve permitir que 5 passe. Observe que > é estrito."
+        "retry": "dia vale 2: siga case 2 e pare no break, sem cair no default."
       }
     },
     {
@@ -173,29 +174,48 @@
       }
     },
     {
-      "id": "condicionais-revisao",
-      "type": "trace",
+      "id": "condicionais-variaveis",
       "skillId": "condicionais",
-      "prompt": "Qual é a saída desta outra situação?",
-      "code": "int pontos = 12;\nif (pontos >= 20) System.out.println(\"ouro\"); else if (pontos >= 10) System.out.println(\"prata\"); else System.out.println(\"bronze\");",
-      "options": [
+      "prompt": "Observe o valor da variável após cada instrução destacada.",
+      "type": "variable_sim",
+      "code": "int nota = 8;\nif (nota >= 7) System.out.println(\"aprovado\"); else System.out.println(\"refazer\");\nint pontos = 12;\nSystem.out.println(pontos >= 10 ? \"meta\" : \"mais\");\nint dia = 2;\nswitch (dia) { case 1: System.out.println(\"seg\"); break; case 2: System.out.println(\"ter\"); break; default: System.out.println(\"outro\"); }",
+      "steps": [
         {
-          "id": "b",
-          "text": "0"
+          "variable": "nota",
+          "instruction": "nota vale 8; a condição nota >= 7 é verdadeira.",
+          "choices": [
+            "aprovado",
+            "refazer",
+            "8"
+          ]
         },
         {
-          "id": "a",
-          "text": "prata"
+          "variable": "pontos",
+          "instruction": "12 >= 10 é true; o ternário escolhe o texto antes de :.",
+          "choices": [
+            "meta",
+            "mais",
+            "12"
+          ]
         },
         {
-          "id": "c",
-          "text": "sem saída"
+          "variable": "dia",
+          "instruction": "dia é 2; switch entra no case 2 e break encerra o caso.",
+          "choices": [
+            "ter",
+            "seg",
+            "outro"
+          ]
         }
       ],
-      "answer": "a",
+      "answer": [
+        "aprovado",
+        "meta",
+        "ter"
+      ],
       "feedback": {
-        "correct": "Você previu a saída. A primeira condição verdadeira decide a mensagem. 12 alcança 10, mas fica abaixo de 20.",
-        "retry": "A primeira condição verdadeira decide a mensagem. 12 alcança 10, mas fica abaixo de 20."
+        "correct": "Boa leitura do estado: cada checkpoint mostra o valor após a instrução indicada.",
+        "retry": "dia vale 2: siga case 2 e pare no break, sem cair no default."
       }
     }
   ],
@@ -204,21 +224,23 @@
     "unlockAfterPhaseId": "condicionais",
     "title": "Decisões em Java",
     "bullets": [
-      "if executa seu bloco quando a condição é verdadeira. else cobre o outro caso.",
-      "else if testa outra condição. A primeira condição verdadeira encerra a cadeia.",
-      "switch escolhe entre casos fixos. break encerra o caso selecionado."
+      "if testa uma condição; else executa quando ela é falsa.",
+      "else if testa outra faixa. A primeira condição verdadeira escolhe o ramo.",
+      "?: escolhe entre dois valores. switch escolhe um caso e break evita continuar ao próximo."
     ],
     "recursos_extras": [
       {
         "type": "article",
-        "title": "Java: instruções if e switch",
-        "url": "https://dev.java/learn/language-basics/"
+        "title": "Dev.java: instruções de controle de fluxo",
+        "url": "https://dev.java/learn/language-basics/controlling-flow/"
       },
       {
         "type": "video",
         "title": "Estruturas condicionais · Curso em Vídeo",
         "url": "https://www.youtube.com/watch?v=oNSrBld06qs"
       }
-    ]
+    ],
+    "code": "int nivel = 2;\nswitch (nivel) { case 1: System.out.println(\"iniciante\"); break; case 2: System.out.println(\"pratica\"); break; default: System.out.println(\"avancado\"); }",
+    "stdout": "pratica"
   }
 }

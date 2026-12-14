@@ -3,7 +3,7 @@
   "worldId": "fundamentos",
   "phaseId": "variaveis-tipos",
   "id": "variaveis-tipos",
-  "revision": 1,
+  "revision": 2,
   "position": 1,
   "title": "Variáveis guardam valores",
   "objective": "Declarar tipos primitivos e String e prever atribuições e conversões simples.",
@@ -24,8 +24,8 @@
   },
   "cards": [
     {
-      "title": "Int",
-      "text": "Um tipo define os valores que uma variável pode guardar. int guarda números inteiros.",
+      "title": "Primitivos numéricos",
+      "text": "int guarda inteiros; double guarda valores com casas decimais.",
       "highlights": [
         "int"
       ],
@@ -33,18 +33,17 @@
       "stdout": "20"
     },
     {
-      "title": "Double",
-      "text": "double aceita casas decimais. boolean representa verdadeiro ou falso.",
+      "title": "Lógicos",
+      "text": "boolean guarda true ou false. Use-o para representar uma condição.",
       "highlights": [
-        "double",
         "boolean"
       ],
       "code": "double preco = 4.5;\nboolean ativo = true;\nSystem.out.println(preco + \" \" + ativo);",
       "stdout": "4.5 true"
     },
     {
-      "title": "Char",
-      "text": "char guarda um símbolo entre aspas simples. String guarda texto entre aspas duplas.",
+      "title": "Texto e caractere",
+      "text": "char guarda um símbolo entre aspas simples; String guarda texto entre aspas duplas.",
       "highlights": [
         "char",
         "String"
@@ -77,7 +76,7 @@
       "answer": "a",
       "feedback": {
         "correct": "Você previu a saída. Some 3 ao valor que pontos já guarda.",
-        "retry": "Some 3 ao valor que pontos já guarda."
+        "retry": "Confira a soma após +=: idade recebe o valor antigo mais 2."
       }
     },
     {
@@ -107,7 +106,7 @@
       "stdout": "Bia\n",
       "feedback": {
         "correct": "Sequência certa. Declare nome e guarde Bia nele antes de imprimir.",
-        "retry": "Declare nome e guarde Bia nele antes de imprimir."
+        "retry": "Leia o resultado de 4.5 * 2 como double."
       }
     },
     {
@@ -139,7 +138,7 @@
       "stdout": "18\n",
       "feedback": {
         "correct": "Lacuna preenchida. Escolha um inteiro que represente o valor 20.",
-        "retry": "Escolha um inteiro que represente o valor 20."
+        "retry": "Atualize idade antes de avaliar idade > 18."
       }
     },
     {
@@ -165,33 +164,72 @@
       "exception": "ArithmeticException",
       "feedback": {
         "correct": "Linha correta. Siga a inicialização de numero. Qual expressão usa esse valor como divisor?",
-        "retry": "Siga a inicialização de numero. Qual expressão usa esse valor como divisor?"
+        "retry": "char usa aspas simples e imprime só o caractere."
       }
     },
     {
-      "id": "variaveis-tipos-revisao",
-      "type": "trace",
+      "id": "variaveis-tipos-variaveis",
       "skillId": "variaveis-tipos",
-      "prompt": "Qual é a saída desta outra situação?",
-      "code": "double preco = 4.5;\nboolean ativo = true;\nSystem.out.println(preco + \" \" + ativo);",
-      "options": [
+      "prompt": "Observe o valor da variável após cada instrução destacada.",
+      "type": "variable_sim",
+      "code": "int idade = 20;\nidade += 2;\nSystem.out.println(idade);\ndouble preco = 4.5 * 2;\nSystem.out.println(preco);\nboolean ativo = idade > 18;\nSystem.out.println(ativo);\nchar inicial = 'L';\nSystem.out.println(inicial);\nString nome = \"Lia\";\nSystem.out.println(nome);",
+      "steps": [
         {
-          "id": "a",
-          "text": "4.5 true"
+          "variable": "idade",
+          "instruction": "idade += 2 soma 2 ao valor inicial 20.",
+          "choices": [
+            "22",
+            "20",
+            "18"
+          ]
         },
         {
-          "id": "c",
-          "text": "sem saída"
+          "variable": "preco",
+          "instruction": "Multiplique 4.5 por 2; double mantém a parte decimal.",
+          "choices": [
+            "9.0",
+            "9",
+            "4.5"
+          ]
         },
         {
-          "id": "b",
-          "text": "0"
+          "variable": "ativo",
+          "instruction": "idade > 18 compara o valor atualizado 22 com 18.",
+          "choices": [
+            "true",
+            "false",
+            "22"
+          ]
+        },
+        {
+          "variable": "inicial",
+          "instruction": "char inicial recebe o caractere entre aspas simples.",
+          "choices": [
+            "L",
+            "\"L\"",
+            "1"
+          ]
+        },
+        {
+          "variable": "nome",
+          "instruction": "String recebe o texto Lia entre aspas duplas.",
+          "choices": [
+            "Lia",
+            "L",
+            "null"
+          ]
         }
       ],
-      "answer": "a",
+      "answer": [
+        "22",
+        "9.0",
+        "true",
+        "L",
+        "Lia"
+      ],
       "feedback": {
-        "correct": "Você previu a saída. O booleano true se torna texto quando concatenado com um espaço.",
-        "retry": "O booleano true se torna texto quando concatenado com um espaço."
+        "correct": "Boa leitura do estado: cada checkpoint mostra o valor após a instrução indicada.",
+        "retry": "String preserva o texto Lia, sem as aspas."
       }
     }
   ],
@@ -200,21 +238,23 @@
     "unlockAfterPhaseId": "variaveis-tipos",
     "title": "Tipos essenciais",
     "bullets": [
-      "Um tipo define os valores que uma variável pode guardar. int guarda números inteiros.",
-      "double aceita casas decimais. boolean representa verdadeiro ou falso.",
-      "char guarda um símbolo entre aspas simples. String guarda texto entre aspas duplas."
+      "int guarda inteiros; double guarda valores com casas decimais.",
+      "boolean guarda true ou false. Use-o para representar uma condição.",
+      "char guarda um símbolo entre aspas simples; String guarda texto entre aspas duplas."
     ],
     "recursos_extras": [
       {
         "type": "article",
-        "title": "Java: tipos de dados",
-        "url": "https://dev.java/learn/language-basics/"
+        "title": "Dev.java: tipos primitivos e String",
+        "url": "https://dev.java/learn/language/constructs/basics/primitive-types/"
       },
       {
         "type": "video",
         "title": "Tipos primitivos e dados · Curso em Vídeo",
         "url": "https://www.youtube.com/watch?v=JEAQeT7YGs4"
       }
-    ]
+    ],
+    "code": "int idade = 20;\ndouble preco = 4.5;\nboolean ativo = true;\nchar inicial = 'L';\nString nome = \"Lia\";\nSystem.out.println(nome + \" \" + idade);",
+    "stdout": "Lia 20"
   }
 }

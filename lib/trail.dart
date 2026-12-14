@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import 'course_store.dart';
+import 'exercise_view.dart';
 import 'lesson_content.dart';
 import 'lesson_screen.dart';
 import 'playground.dart';
@@ -29,6 +32,7 @@ class _TrailState extends State<Trail> {
   final _worldOrder = _worldTitles.keys.toList();
   late String _world = _nextLesson?.worldId ?? _store.lessons.last.worldId;
   int _tab = 0;
+  bool _unlockedCardsOnly = false;
 
   LessonContent? get _nextLesson => _store.lessons
       .where((lesson) => !_store.isComplete(lesson.id))
@@ -85,7 +89,10 @@ class _TrailState extends State<Trail> {
     if (start != true || !mounted) return;
     await Navigator.of(context).push<void>(
       MaterialPageRoute(
-        builder: (_) => LessonScreen(content: lesson, store: _store),
+        builder: (_) => LessonScreen(
+          content: _store.lessonForAttempt(lesson),
+          store: _store,
+        ),
       ),
     );
     if (!mounted) return;
@@ -99,6 +106,10 @@ class _TrailState extends State<Trail> {
 
   Future<void> _showCard(LessonContent lesson) async {
     final card = lesson.pocketCard;
+    final theory = lesson.cards.first;
+    final code = card['code'] as String? ?? theory['code'] as String;
+    final stdout =
+        card['stdout'] as String? ?? theory['stdout'] as String? ?? '';
     await showModalBottomSheet<void>(
       context: context,
       showDragHandle: true,
@@ -121,6 +132,75 @@ class _TrailState extends State<Trail> {
                       'DevNotes · seção ${lesson.source['section']} · pp. ${(lesson.source['pages'] as List).join('–')}',
                       style: const TextStyle(color: muted),
                     ),
+                    const SizedBox(height: 14),
+                    Row(
+                      children: [
+                        const Expanded(
+                          child: Text(
+                            'Exemplo Java',
+                            style: TextStyle(
+                              color: muted,
+                              fontWeight: FontWeight.w800,
+                            ),
+                          ),
+                        ),
+                        IconButton(
+                          tooltip: 'Copiar programa Java',
+                          icon: const Icon(Icons.copy_outlined, size: 20),
+                          onPressed: () async {
+                            await Clipboard.setData(
+                              ClipboardData(text: lesson.program(code)),
+                            );
+                            if (sheet.mounted) {
+                              ScaffoldMessenger.of(sheet).showSnackBar(
+                                const SnackBar(
+                                  content: Text('Programa Java copiado.'),
+                                ),
+                              );
+                            }
+                          },
+                        ),
+                      ],
+                    ),
+                    CodePanel(code: code),
+                    if (lesson.setup['stdin'] is String) ...[
+                      const SizedBox(height: 10),
+                      const Text(
+                        'Entrada do programa',
+                        style: TextStyle(
+                          color: muted,
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                      const SizedBox(height: 5),
+                      CodePanel(code: lesson.setup['stdin'] as String),
+                    ],
+                    if (stdout.isNotEmpty) ...[
+                      const SizedBox(height: 10),
+                      const Text(
+                        'Saída esperada',
+                        style: TextStyle(
+                          color: muted,
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                      const SizedBox(height: 5),
+                      Container(
+                        width: double.infinity,
+                        padding: const EdgeInsets.all(12),
+                        decoration: BoxDecoration(
+                          color: Colors.black,
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                        child: SelectableText(
+                          stdout.trimRight(),
+                          style: const TextStyle(
+                            color: mint,
+                            fontFamily: 'monospace',
+                          ),
+                        ),
+                      ),
+                    ],
                     for (final item
                         in (card['recursos_extras'] as List? ?? [])
                             .cast<Json>())
@@ -357,39 +437,92 @@ class _TrailState extends State<Trail> {
     );
   }
 
-  Widget _buildIndex() => ListView(
-    padding: const EdgeInsets.fromLTRB(16, 4, 16, 22),
-    children: [
-      for (final world in _worldOrder)
-        if (_phases(world).isNotEmpty) ...[
-          Padding(
-            padding: const EdgeInsets.fromLTRB(8, 14, 8, 5),
-            child: Text(
-              _worldTitles[world]!,
-              style: const TextStyle(color: mint, fontWeight: FontWeight.w800),
-            ),
+  Widget _buildIndex() {
+    final availableWorlds = _worldOrder.where((world) {
+      final phases = _phases(world);
+      return phases.isNotEmpty &&
+          (!_unlockedCardsOnly ||
+              phases.any((lesson) => _store.isComplete(lesson.id)));
+    }).toList();
+    return Column(
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+          child: SegmentedButton<bool>(
+            segments: const [
+              ButtonSegment(value: false, label: Text('Todos')),
+              ButtonSegment(value: true, label: Text('Desbloqueados')),
+            ],
+            selected: {_unlockedCardsOnly},
+            onSelectionChanged: (selected) =>
+                setState(() => _unlockedCardsOnly = selected.single),
           ),
-          for (final lesson in _phases(world))
-            Card(
-              color: surface,
-              child: ListTile(
-                leading: Icon(
-                  _store.isComplete(lesson.id)
-                      ? Icons.menu_book_outlined
-                      : Icons.lock_outline,
+        ),
+        Expanded(
+          child: availableWorlds.isEmpty
+              ? Center(
+                  child: Padding(
+                    padding: const EdgeInsets.all(28),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const Icon(
+                          Icons.menu_book_outlined,
+                          color: mint,
+                          size: 38,
+                        ),
+                        const SizedBox(height: 12),
+                        Text(
+                          _unlockedCardsOnly
+                              ? 'Nenhum Cartão de Bolso desbloqueado ainda.'
+                              : 'Nenhum módulo disponível.',
+                          textAlign: TextAlign.center,
+                          style: const TextStyle(color: muted),
+                        ),
+                      ],
+                    ),
+                  ),
+                )
+              : ListView(
+                  padding: const EdgeInsets.fromLTRB(16, 4, 16, 22),
+                  children: [
+                    for (final world in availableWorlds) ...[
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(8, 14, 8, 5),
+                        child: Text(
+                          _worldTitles[world]!,
+                          style: const TextStyle(
+                            color: mint,
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
+                      ),
+                      for (final lesson in _phases(world))
+                        if (!_unlockedCardsOnly || _store.isComplete(lesson.id))
+                          Card(
+                            color: surface,
+                            child: ListTile(
+                              leading: Icon(
+                                _store.isComplete(lesson.id)
+                                    ? Icons.menu_book_outlined
+                                    : Icons.lock_outline,
+                              ),
+                              title: Text(lesson.pocketCard['title'] as String),
+                              subtitle: Text(
+                                _store.isComplete(lesson.id)
+                                    ? lesson.title
+                                    : 'Desbloqueie ao concluir a fase',
+                              ),
+                              onTap: () => _showCard(lesson),
+                            ),
+                          ),
+                    ],
+                  ],
                 ),
-                title: Text(lesson.title),
-                subtitle: Text(
-                  _store.isComplete(lesson.id)
-                      ? 'Disponível offline'
-                      : 'Desbloqueie ao concluir a fase',
-                ),
-                onTap: () => _showCard(lesson),
-              ),
-            ),
-        ],
-    ],
-  );
+        ),
+      ],
+    );
+  }
 
   Widget _buildProfile() => ListView(
     padding: const EdgeInsets.all(20),
@@ -441,8 +574,58 @@ class _TrailState extends State<Trail> {
           if (mounted) setState(() {});
         },
       ),
+      if (kDebugMode) ...[
+        const SizedBox(height: 28),
+        OutlinedButton.icon(
+          icon: const Icon(Icons.restart_alt_rounded),
+          label: const Text('Resetar progresso de teste'),
+          onPressed: _confirmProgressReset,
+        ),
+      ],
     ],
   );
+
+  Future<void> _confirmProgressReset() async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialog) => AlertDialog(
+        icon: const Icon(Icons.warning_amber_rounded, color: amber),
+        title: const Text('Resetar progresso de teste?'),
+        content: const Text(
+          'Esta ação apagará XP, ofensiva, fases concluídas e tentativas salvas neste dispositivo. '
+          'Meta diária, onboarding e código do Playground serão preservados.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialog, false),
+            child: const Text('Cancelar'),
+          ),
+          FilledButton(
+            style: FilledButton.styleFrom(backgroundColor: amber),
+            onPressed: () => Navigator.pop(dialog, true),
+            child: const Text('Resetar progresso'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !mounted) return;
+    try {
+      await _store.resetProgress();
+      if (!mounted) return;
+      setState(() {
+        _world = _worldOrder.first;
+        _tab = 0;
+      });
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Progresso de teste resetado.')),
+      );
+    } catch (_) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Não foi possível resetar o progresso.')),
+      );
+    }
+  }
 
   Widget _profileRow(IconData icon, String name, String value) => Card(
     color: surface,

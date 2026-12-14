@@ -11,7 +11,7 @@ class CourseStore {
   late final List<LessonContent> _lessons;
   List<LessonContent> get lessons => _lessons;
 
-  static const _schemaVersion = 1;
+  static const _schemaVersion = 2;
   static const _stateId = 1;
 
   static Future<CourseStore> open({
@@ -31,6 +31,13 @@ class CourseStore {
         version: _schemaVersion,
         onConfigure: (db) => db.execute('PRAGMA foreign_keys = ON'),
         onCreate: (db, version) => _createSchema(db),
+        onUpgrade: (db, oldVersion, _) async {
+          if (oldVersion < 2) {
+            await db.execute(
+              'ALTER TABLE user_progress ADD COLUMN draft_payload TEXT',
+            );
+          }
+        },
       ),
     );
     final store = CourseStore._(database);
@@ -105,6 +112,7 @@ class CourseStore {
         completed INTEGER NOT NULL DEFAULT 0 CHECK (completed IN (0, 1)),
         xp_awarded INTEGER NOT NULL DEFAULT 0,
         draft TEXT,
+        draft_payload TEXT,
         lives INTEGER NOT NULL DEFAULT 5 CHECK (lives BETWEEN 0 AND 5)
       )
     ''');
@@ -189,6 +197,13 @@ class CourseStore {
             'payload': payload,
           });
         } else if (currentLesson.single['payload'] != payload) {
+          await txn.update(
+            'user_progress',
+            {'draft_payload': currentLesson.single['payload']},
+            where:
+                'lesson_id = ? AND draft IS NOT NULL AND draft_payload IS NULL',
+            whereArgs: [lesson.id],
+          );
           await txn.update(
             'lessons',
             {'title': lesson.title, 'payload': payload},
@@ -297,17 +312,23 @@ class CourseStore {
   };
   final Map<String, bool> _completion = {};
   final Map<String, String?> _drafts = {};
+  final Map<String, LessonContent> _draftLessons = {};
   final Map<String, int> _lives = {};
 
   Future<void> _refreshProgress() async {
     final rows = await _database.query('user_progress');
     _completion.clear();
     _drafts.clear();
+    _draftLessons.clear();
     _lives.clear();
     for (final row in rows) {
       final id = row['lesson_id'] as String;
       _completion[id] = row['completed'] == 1;
       _drafts[id] = row['draft'] as String?;
+      final draftPayload = row['draft_payload'] as String?;
+      if (draftPayload != null && _drafts[id] != null) {
+        _draftLessons[id] = LessonContent.parse(draftPayload);
+      }
       _lives[id] = row['lives'] as int;
     }
   }
@@ -363,6 +384,9 @@ class CourseStore {
 
   String? draft(LessonContent lesson) => _drafts[lesson.id];
 
+  LessonContent lessonForAttempt(LessonContent lesson) =>
+      _draftLessons[lesson.id] ?? lesson;
+
   int? lives(LessonContent lesson) => _lives[lesson.id];
 
   Future<void> saveDraft(
@@ -375,11 +399,16 @@ class CourseStore {
     }
     await _database.update(
       'user_progress',
-      {'draft': draft, 'lives': lives},
+      {
+        'draft': draft,
+        'lives': lives,
+        if (draft == null) 'draft_payload': null,
+      },
       where: 'lesson_id = ?',
       whereArgs: [lesson.id],
     );
     _drafts[lesson.id] = draft;
+    if (draft == null) _draftLessons.remove(lesson.id);
     _lives[lesson.id] = lives;
   }
 
@@ -401,7 +430,7 @@ class CourseStore {
         earned = 0;
         await txn.update(
           'user_progress',
-          {'draft': null, 'lives': 5},
+          {'draft': null, 'draft_payload': null, 'lives': 5},
           where: 'lesson_id = ?',
           whereArgs: [lesson.id],
         );
@@ -409,7 +438,13 @@ class CourseStore {
         earned = lesson.xp;
         await txn.update(
           'user_progress',
-          {'completed': 1, 'xp_awarded': earned, 'draft': null, 'lives': 5},
+          {
+            'completed': 1,
+            'xp_awarded': earned,
+            'draft': null,
+            'draft_payload': null,
+            'lives': 5,
+          },
           where: 'lesson_id = ?',
           whereArgs: [lesson.id],
         );
@@ -445,6 +480,7 @@ class CourseStore {
     _cachedState = state;
     _completion[lesson.id] = true;
     _drafts[lesson.id] = null;
+    _draftLessons.remove(lesson.id);
     _lives[lesson.id] = 5;
     return earned;
   }
@@ -468,6 +504,26 @@ class CourseStore {
       whereArgs: [_stateId],
     );
     await refreshState();
+  }
+
+  Future<void> resetProgress() async {
+    await _database.transaction((txn) async {
+      await txn.update('user_progress', {
+        'completed': 0,
+        'xp_awarded': 0,
+        'draft': null,
+        'draft_payload': null,
+        'lives': 5,
+      });
+      await txn.update(
+        'user_state',
+        {'xp': 0, 'day': null, 'streak': 0, 'legacy_migrated': 1},
+        where: 'id = ?',
+        whereArgs: [_stateId],
+      );
+    });
+    await refreshState();
+    await _refreshProgress();
   }
 
   Future<void> close() => _database.close();

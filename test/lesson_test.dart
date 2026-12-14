@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:java_gamificado/exercise_view.dart';
 import 'package:java_gamificado/lesson_content.dart';
 import 'package:java_gamificado/main.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -10,6 +11,96 @@ import 'course_fixture.dart';
 
 void main() {
   final lesson = loadLesson('pilhas.json');
+
+  testWidgets('concluir 1.3 abre o Mundo 2 na trilha', (tester) async {
+    SharedPreferences.setMockInitialValues({'onboarding.completed': true});
+    final preferences = await SharedPreferences.getInstance();
+    final phases = [
+      for (final phase in ['1-1', '1-2', '1-3', '2-1'])
+        loadLesson('curriculum/$phase.json'),
+    ];
+    final course = CourseFixture(phases);
+    await course.complete(phases[0]);
+    await course.complete(phases[1]);
+    final operators = phases[2];
+    await course.saveDraft(
+      operators,
+      jsonEncode({
+        'card': 2,
+        'position': operators.exercises.length - 1,
+        'practicing': true,
+        'missed': <int>[],
+        'response': operators.exercises.last.data['answer'],
+        'correct': true,
+        'lives': 5,
+      }),
+      lives: 5,
+    );
+    await tester.pumpWidget(JavaApp(preferences: preferences, store: course));
+
+    for (final label in [
+      operators.title,
+      'Retomar lição',
+      'Continuar',
+      'Voltar à trilha',
+    ]) {
+      final target = find.text(label);
+      await tester.ensureVisible(target);
+      await tester.tap(target);
+      await tester.pumpAndSettle();
+    }
+
+    expect(course.isUnlocked(phases[3].id), isTrue);
+    expect(find.text('Controle de Fluxo'), findsOneWidget);
+    expect(find.text(phases[3].title), findsOneWidget);
+  });
+
+  testWidgets('simulador restaura a previsão anterior ao desfazer', (
+    tester,
+  ) async {
+    final exercise = loadLesson(
+      'curriculum/1-2.json',
+    ).exercises.singleWhere((item) => item.type == ExerciseType.variables);
+    final expected = (exercise.data['answer'] as List).cast<String>();
+    Object? response;
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: StatefulBuilder(
+            builder: (context, setState) => SingleChildScrollView(
+              child: ExerciseView(
+                exercise: exercise,
+                response: response,
+                enabled: true,
+                onChanged: (value) => setState(() => response = value),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+
+    Future<void> choose(String value) async {
+      final button = find.widgetWithText(OutlinedButton, value);
+      await tester.ensureVisible(button);
+      await tester.tap(button);
+      await tester.pumpAndSettle();
+    }
+
+    expect(exercise.canVerify(response), isFalse);
+    await choose(expected.first);
+    expect(find.text('Etapa 2 de ${expected.length}'), findsOneWidget);
+    await tester.tap(find.text('Desfazer etapa'));
+    await tester.pumpAndSettle();
+    expect(response, isEmpty);
+    expect(find.text('Etapa 1 de ${expected.length}'), findsOneWidget);
+    for (final value in expected) {
+      await choose(value);
+    }
+    expect(exercise.canVerify(response), isTrue);
+    expect(exercise.isCorrect(response), isTrue);
+    expect(find.textContaining('Previsão pronta'), findsOneWidget);
+  });
 
   test('fila circular reutiliza o primeiro índice e desloca a frente', () {
     final scene = loadLesson('curriculum/5-2.json').exercises.last.scene;

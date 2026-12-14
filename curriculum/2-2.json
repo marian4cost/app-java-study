@@ -3,7 +3,7 @@
   "worldId": "controle",
   "phaseId": "lacos-while",
   "id": "lacos-while",
-  "revision": 1,
+  "revision": 2,
   "position": 1,
   "title": "Repetir com while",
   "objective": "Rastrear a variável de controle em while e do-while.",
@@ -25,7 +25,7 @@
   "cards": [
     {
       "title": "While",
-      "text": "while repete o bloco enquanto sua condição for verdadeira.",
+      "text": "while testa a condição antes do bloco; pode executar zero vezes.",
       "highlights": [
         "while"
       ],
@@ -39,8 +39,8 @@
       ]
     },
     {
-      "title": "Contador",
-      "text": "Atualizar o contador faz o laço avançar até a condição ficar falsa.",
+      "title": "Atualizar o contador",
+      "text": "Altere a variável de controle a cada repetição para que a condição termine.",
       "highlights": [
         "contador"
       ],
@@ -49,7 +49,7 @@
     },
     {
       "title": "Do-while",
-      "text": "do-while executa o bloco uma vez antes de testar a condição.",
+      "text": "do-while testa no final: o corpo executa ao menos uma vez.",
       "highlights": [
         "do-while"
       ],
@@ -81,7 +81,7 @@
       "answer": "a",
       "feedback": {
         "correct": "Você previu a saída. O teste n < 4 acontece antes da impressão. Liste os valores enquanto ele for verdadeiro.",
-        "retry": "O teste n < 4 acontece antes da impressão. Liste os valores enquanto ele for verdadeiro."
+        "retry": "while testa antes de entrar: n começa em 1, então a primeira impressão ocorre."
       }
     },
     {
@@ -111,7 +111,7 @@
       "stdout": "3\n",
       "feedback": {
         "correct": "Sequência certa. Inicialize n antes do laço. Faça a impressão pedida depois do laço.",
-        "retry": "Inicialize n antes do laço. Faça a impressão pedida depois do laço."
+        "retry": "Depois da primeira volta, n++ faz n valer 2; o teste ainda é verdadeiro."
       }
     },
     {
@@ -143,7 +143,7 @@
       "stdout": "3\n",
       "feedback": {
         "correct": "Lacuna preenchida. O contador começa em 0 e cresce de um em um. Onde a condição deve ficar falsa?",
-        "retry": "O contador começa em 0 e cresce de um em um. Onde a condição deve ficar falsa?"
+        "retry": "do-while imprime n antes do teste final, então 3 aparece mesmo que depois pare."
       }
     },
     {
@@ -181,29 +181,48 @@
       }
     },
     {
-      "id": "lacos-while-revisao",
-      "type": "trace",
+      "id": "lacos-while-variaveis",
       "skillId": "lacos-while",
-      "prompt": "Qual é a saída desta outra situação?",
-      "code": "int n = 3;\nwhile (n > 0) { System.out.print(n); n--; }",
-      "options": [
+      "prompt": "Observe o valor da variável após cada instrução destacada.",
+      "type": "variable_sim",
+      "code": "int n = 1;\nwhile (n <= 2) {\n  System.out.println(n);\n  n++;\n}\ndo {\n  System.out.println(n);\n  n++;\n} while (n <= 3);",
+      "steps": [
         {
-          "id": "b",
-          "text": "0"
+          "variable": "n",
+          "instruction": "Primeira volta do while: n começa em 1 e 1 <= 2.",
+          "choices": [
+            "1",
+            "0",
+            "2"
+          ]
         },
         {
-          "id": "c",
-          "text": "sem saída"
+          "variable": "n",
+          "instruction": "Segunda volta: após incrementar, n vale 2 e ainda passa no teste.",
+          "choices": [
+            "2",
+            "1",
+            "3"
+          ]
         },
         {
-          "id": "a",
-          "text": "321"
+          "variable": "n",
+          "instruction": "Após o while, n vale 3; do-while imprime antes de testar.",
+          "choices": [
+            "3",
+            "2",
+            "4"
+          ]
         }
       ],
-      "answer": "a",
+      "answer": [
+        "1",
+        "2",
+        "3"
+      ],
       "feedback": {
-        "correct": "Você previu a saída. O contador diminui. O teste n > 0 impede que 0 apareça.",
-        "retry": "O contador diminui. O teste n > 0 impede que 0 apareça."
+        "correct": "Boa leitura do estado: cada checkpoint mostra o valor após a instrução indicada.",
+        "retry": "do-while imprime n antes do teste final, então 3 aparece mesmo que depois pare."
       }
     }
   ],
@@ -212,21 +231,23 @@
     "unlockAfterPhaseId": "lacos-while",
     "title": "Laços while",
     "bullets": [
-      "while repete o bloco enquanto sua condição for verdadeira.",
-      "Atualizar o contador faz o laço avançar até a condição ficar falsa.",
-      "do-while executa o bloco uma vez antes de testar a condição."
+      "while testa a condição antes do bloco; pode executar zero vezes.",
+      "Altere a variável de controle a cada repetição para que a condição termine.",
+      "do-while testa no final: o corpo executa ao menos uma vez."
     ],
     "recursos_extras": [
       {
         "type": "article",
-        "title": "Java: instruções while",
-        "url": "https://www.w3schools.com/java/java_while_loop.asp"
+        "title": "Dev.java: while e do-while",
+        "url": "https://dev.java/learn/language-basics/controlling-flow/"
       },
       {
         "type": "video",
         "title": "Estruturas de repetição · Curso em Vídeo",
         "url": "https://www.youtube.com/watch?v=ojLALwmvQIU"
       }
-    ]
+    ],
+    "code": "int tentativas = 0;\ndo { tentativas++; } while (tentativas < 1);\nSystem.out.println(tentativas);",
+    "stdout": "1"
   }
 }
