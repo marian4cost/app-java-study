@@ -433,7 +433,10 @@ class CourseStore {
   static String _reviewKey(String lessonId, String exerciseId) =>
       '$lessonId/$exerciseId';
 
-  Future<void> refreshDailyReview() => _refreshReviewItems();
+  Future<void> refreshDailyReview() async {
+    await refreshState();
+    await _refreshReviewItems();
+  }
 
   Future<void> refreshState() async {
     final rows = await _database.query(
@@ -488,7 +491,8 @@ class CourseStore {
 
   String? draft(LessonContent lesson) => _drafts[lesson.id];
 
-  List<ReviewItem> get dailyReview => _dailyReview;
+  List<ReviewItem> get dailyReview =>
+      dailyReviewClaimed ? const [] : _dailyReview;
 
   bool get dailyReviewClaimed => _dailyReviewClaimDay == _today;
 

@@ -35,7 +35,9 @@ class CourseFixture implements CourseStore {
   bool get hasPlaygroundDraft => _playgroundEdited || playground.isNotEmpty;
 
   @override
-  List<ReviewItem> get dailyReview => _reviewItems.values.take(5).toList();
+  List<ReviewItem> get dailyReview => _reviewClaimed
+      ? const []
+      : _reviewItems.values.take(5).toList();
 
   @override
   bool get dailyReviewClaimed => _reviewClaimed;
