@@ -6,13 +6,11 @@ App Flutter de estudo individual, de Lógica de Programação até Estruturas de
 
 ```sh
 flutter pub get
-flutter analyze
-flutter test
-python3 tool/validate_curriculum.py
+scripts/run_qa.sh
 flutter run
 ```
 
-O validador do catálogo usa Python 3 com `jsonschema` e os comandos `java` e `javac` do JDK 21. No Linux, os testes da camada SQLite usam a biblioteca SQLite do sistema. O aplicativo usa o SQLite nativo de Android/iOS via `sqflite`.
+O validador do catálogo usa Python 3 com `jsonschema` e os comandos `java` e `javac` do JDK 21. No Linux, os testes usam a biblioteca SQLite do sistema. Instale o pacote de desenvolvimento do SQLite se faltar o arquivo `libsqlite3.so`. O script também aceita `FLUTTER_BIN`, `PYTHON_BIN` e `JAVA_HOME`. O aplicativo usa o SQLite nativo de Android/iOS via `sqflite`.
 
 ## Fluxo e telas
 
@@ -60,9 +58,17 @@ A curadoria parte dos PDFs DevNotes e dos capítulos da Caelum FJ-11 e do Dev.ja
 
 ## Playground e revisão diária
 
-O editor e os rascunhos funcionam offline. **Executar** envia o código e a entrada padrão via HTTPS ao compilador, com limite de 10 segundos para a solicitação completa. O serviço padrão é o [Judge0 CE](https://ce.judge0.com/), com Java 17 (ID 91). A validação local do currículo usa JDK 21. Para usar outra instância Judge0 com execução Java, configure `JAVA_PLAYGROUND_ENDPOINT` e `JAVA_PLAYGROUND_LANGUAGE_ID` via `--dart-define`.
+O editor e os rascunhos funcionam offline. **Executar** envia o código e a entrada padrão via HTTPS ao compilador, com limite de 10 segundos para a solicitação completa. O serviço padrão é o [Judge0 CE](https://ce.judge0.com/), com Java 17 (ID 91). A validação local do currículo usa JDK 21. Para usar outra instância Judge0, configure `JAVA_PLAYGROUND_ENDPOINT`, `JAVA_PLAYGROUND_LANGUAGE_ID` e `JAVA_PLAYGROUND_VERSION` via `--dart-define`. Escolha o identificador e a versão reportados pelo executor.
 
 Na Trilha, a revisão diária reúne até cinco exercícios e prioriza os erros que já chegaram à data de revisão. Depois de um erro, a questão volta após um dia. Acertos na revisão ampliam o intervalo para 3, 7 e até 14 dias. Na falta de questões vencidas, o app usa exercícios de fases já concluídas. A revisão concluída concede 15 XP uma vez por dia e repõe as vidas da tentativa em andamento.
+
+## Migrar o progresso no Android
+
+1. Na instalação atual, abra **Perfil → Backup e Migração de Progresso → Exportar Progresso**. Salve `java_em_pratica_backup_v1.json` fora da pasta privada do app. Confirme que o arquivo está acessível antes de substituir a instalação.
+2. Instale a nova versão. Se a assinatura for diferente, o Android exigirá remover a instalação anterior. Faça essa troca depois de testar a restauração com uma instalação separada.
+3. Conclua o onboarding na instalação nova e abra **Perfil → Importar Progresso**. Confira XP, ofensiva salva e fases concluídas na prévia antes de confirmar.
+
+A importação substitui o progresso local em uma única transação. Ela conserva as datas gravadas no SQLite, a meta, as tentativas e o histórico de revisão. As preferências do onboarding ficam fora do backup. O JSON pode conter código digitado no Playground. O SHA-256 verifica a integridade do arquivo. Guarde o backup em um local privado.
 
 ## APK Android
 
