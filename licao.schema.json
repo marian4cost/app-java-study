@@ -131,11 +131,51 @@
             "type": "integer",
             "minimum": 1
           },
-          "minItems": 1,
           "uniqueItems": true
+        },
+        "related": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": [
+              "title",
+              "url"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "title": {
+                "type": "string",
+                "minLength": 1
+              },
+              "url": {
+                "type": "string",
+                "format": "uri",
+                "pattern": "^https://"
+              }
+            }
+          }
         }
       },
-      "additionalProperties": false
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "url": {
+                "pattern": "\\.pdf([?#].*)?$"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "pages": {
+                "minItems": 1
+              }
+            }
+          }
+        }
+      ]
     },
     "setup": {
       "type": "object",
@@ -719,6 +759,12 @@
         },
         {
           "$ref": "#/$defs/variable_sim"
+        },
+        {
+          "$ref": "#/$defs/reference_sim"
+        },
+        {
+          "$ref": "#/$defs/array_sim"
         }
       ]
     },
@@ -846,6 +892,224 @@
         },
         "feedback": {
           "$ref": "#/$defs/feedback"
+        }
+      },
+      "additionalProperties": false
+    },
+    "referenceObject": {
+      "type": "object",
+      "required": [
+        "id",
+        "label"
+      ],
+      "properties": {
+        "id": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/id"
+            },
+            {
+              "not": {
+                "const": "null"
+              }
+            }
+          ]
+        },
+        "label": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "additionalProperties": false
+    },
+    "referenceStep": {
+      "type": "object",
+      "required": [
+        "variable",
+        "instruction"
+      ],
+      "properties": {
+        "variable": {
+          "type": "string",
+          "pattern": "^[A-Za-z_][A-Za-z_0-9]*$"
+        },
+        "instruction": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "additionalProperties": false
+    },
+    "reference_sim": {
+      "type": "object",
+      "required": [
+        "id",
+        "type",
+        "skillId",
+        "prompt",
+        "code",
+        "objects",
+        "steps",
+        "answer",
+        "feedback"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "type": {
+          "const": "reference_sim"
+        },
+        "skillId": {
+          "$ref": "#/$defs/id"
+        },
+        "prompt": {
+          "type": "string",
+          "minLength": 1
+        },
+        "code": {
+          "type": "string",
+          "minLength": 1
+        },
+        "objects": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/referenceObject"
+          },
+          "minItems": 1,
+          "maxItems": 6,
+          "uniqueItems": true
+        },
+        "steps": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/referenceStep"
+          },
+          "minItems": 2,
+          "maxItems": 5
+        },
+        "answer": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/id"
+          },
+          "minItems": 2,
+          "maxItems": 5
+        },
+        "feedback": {
+          "$ref": "#/$defs/feedback"
+        }
+      },
+      "additionalProperties": false
+    },
+    "arrayStep": {
+      "type": "object",
+      "required": [
+        "action",
+        "instruction"
+      ],
+      "properties": {
+        "action": {
+          "enum": [
+            "inspect",
+            "compare",
+            "swap"
+          ]
+        },
+        "instruction": {
+          "type": "string",
+          "minLength": 1
+        },
+        "range": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 7
+          },
+          "minItems": 2,
+          "maxItems": 2
+        }
+      },
+      "additionalProperties": false
+    },
+    "array_sim": {
+      "type": "object",
+      "required": [
+        "id",
+        "type",
+        "skillId",
+        "prompt",
+        "code",
+        "initial",
+        "steps",
+        "answer",
+        "finalValues",
+        "feedback"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "type": {
+          "const": "array_sim"
+        },
+        "skillId": {
+          "$ref": "#/$defs/id"
+        },
+        "prompt": {
+          "type": "string",
+          "minLength": 1
+        },
+        "code": {
+          "type": "string",
+          "minLength": 1
+        },
+        "initial": {
+          "type": "array",
+          "items": {
+            "type": "integer"
+          },
+          "minItems": 2,
+          "maxItems": 8
+        },
+        "steps": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/arrayStep"
+          },
+          "minItems": 2,
+          "maxItems": 6
+        },
+        "answer": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 7
+            },
+            "minItems": 1,
+            "maxItems": 2,
+            "uniqueItems": true
+          },
+          "minItems": 2,
+          "maxItems": 6
+        },
+        "finalValues": {
+          "type": "array",
+          "items": {
+            "type": "integer"
+          },
+          "minItems": 2,
+          "maxItems": 8
+        },
+        "feedback": {
+          "$ref": "#/$defs/feedback"
+        },
+        "target": {
+          "type": "integer"
         }
       },
       "additionalProperties": false

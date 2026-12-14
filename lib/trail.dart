@@ -110,6 +110,8 @@ class _TrailState extends State<Trail> {
     final code = card['code'] as String? ?? theory['code'] as String;
     final stdout =
         card['stdout'] as String? ?? theory['stdout'] as String? ?? '';
+    final source = lesson.source;
+    final pages = (source['pages'] as List).join('–');
     await showModalBottomSheet<void>(
       context: context,
       showDragHandle: true,
@@ -129,7 +131,8 @@ class _TrailState extends State<Trail> {
                         child: Text('• $line'),
                       ),
                     Text(
-                      'DevNotes · seção ${lesson.source['section']} · pp. ${(lesson.source['pages'] as List).join('–')}',
+                      '${source['title']} · seção ${source['section']}'
+                      '${pages.isEmpty ? '' : ' · pp. $pages'}',
                       style: const TextStyle(color: muted),
                     ),
                     const SizedBox(height: 14),

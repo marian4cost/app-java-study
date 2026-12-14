@@ -3,7 +3,7 @@
   "worldId": "estaticas",
   "phaseId": "busca-ordenacao",
   "id": "busca-ordenacao",
-  "revision": 1,
+  "revision": 2,
   "position": 1,
   "title": "Buscar e ordenar",
   "objective": "Comparar busca linear e binária e acompanhar Selection Sort.",
@@ -25,44 +25,34 @@
   "cards": [
     {
       "title": "Busca linear",
-      "text": "Busca linear verifica os valores em sequência e funciona sem ordenar o array.",
+      "text": "A busca linear testa cada elemento até encontrar o alvo ou acabar o vetor.",
       "highlights": [
         "busca linear"
       ],
-      "code": "int[] a = {8, 3, 5};\nint i = 0; while (i < a.length && a[i] != 3) i++;\nSystem.out.println(i);",
-      "stdout": "1",
-      "frames": [
-        "Array: [3, 1, 2]",
-        "menor índice da faixa: 1",
-        "troca 3 ↔ 1",
-        "Array: [1, 3, 2]"
-      ]
-    },
-    {
-      "title": "Busca binária",
-      "text": "Busca binária descarta metade da faixa a cada comparação e exige array ordenado.",
-      "highlights": [
-        "busca binária"
-      ],
-      "code": "int[] a = {2, 5, 8, 11, 14};\nint ini = 0, fim = a.length - 1, achou = -1;\nwhile (ini <= fim) {\n    int meio = ini + (fim - ini) / 2;\n    if (a[meio] == 11) { achou = meio; break; }\n    if (a[meio] < 11) ini = meio + 1;\n    else fim = meio - 1;\n}\nSystem.out.println(achou);",
-      "stdout": "3",
-      "frames": [
-        "Intervalo 0–4 · a[2] vale 8, menor que 11",
-        "Intervalo 3–4 · a[3] vale 11, alvo encontrado"
-      ]
+      "code": "int[] v = {4, 7, 2};\nint alvo = 7;\nfor (int x : v) if (x == alvo) System.out.println(x);",
+      "stdout": "7"
     },
     {
       "title": "Selection sort",
-      "text": "Selection Sort escolhe o menor elemento restante e o troca para a posição atual.",
+      "text": "Selecione o menor valor da parte restante e troque-o para a posição atual.",
       "highlights": [
-        "Selection Sort"
+        "Selection sort"
       ],
-      "code": "int[] a = {3, 1, 2};\nfor (int i = 0; i < a.length - 1; i++) {\n    int menor = i;\n    for (int j = i + 1; j < a.length; j++) {\n        if (a[j] < a[menor]) menor = j;\n    }\n    int tmp = a[i]; a[i] = a[menor]; a[menor] = tmp;\n}\nSystem.out.println(java.util.Arrays.toString(a));",
-      "stdout": "[1, 2, 3]",
+      "code": "int[] v = {4, 2, 3};\nfor (int i = 0; i < v.length - 1; i++) { int min = i; for (int j = i + 1; j < v.length; j++) if (v[j] < v[min]) min = j; int t = v[i]; v[i] = v[min]; v[min] = t; }\nSystem.out.println(java.util.Arrays.toString(v));",
+      "stdout": "[2, 3, 4]"
+    },
+    {
+      "title": "Busca binária",
+      "text": "Em vetor ordenado, compare o meio e descarte a metade que não contém o alvo.",
+      "highlights": [
+        "busca binária"
+      ],
+      "code": "int[] v = {2, 3, 4};\nint meio = (0 + 2) / 2;\nSystem.out.println(v[meio]);",
+      "stdout": "3",
       "frames": [
-        "[3, 1, 2] · menor do trecho ocupa índice 1",
-        "[1, 3, 2] · troque os índices 0 e 1",
-        "[1, 2, 3] · troque os índices 1 e 2"
+        "intervalo [0,2]",
+        "meio = 1",
+        "v[1] = 3 encontrado"
       ]
     }
   ],
@@ -71,8 +61,8 @@
       "id": "busca-ordenacao-trace",
       "type": "trace",
       "skillId": "busca-ordenacao",
-      "prompt": "Qual saída aparece no console?",
-      "code": "int[] a = {4, 9, 6};\nint i = 0; while (a[i] != 6) i++;\nSystem.out.println(i);",
+      "prompt": "Qual valor é impresso pela busca linear?",
+      "code": "int[] v = {3, 8, 5};\nint alvo = 5;\nfor (int i = 0; i < v.length; i++) if (v[i] == alvo) System.out.println(i);",
       "options": [
         {
           "id": "a",
@@ -84,133 +74,208 @@
         },
         {
           "id": "c",
-          "text": "3"
+          "text": "5"
         }
       ],
       "answer": "a",
       "feedback": {
-        "correct": "Você previu a saída. Comece no índice 0 e avance até encontrar 6.",
-        "retry": "Comece no índice 0 e avance até encontrar 6."
+        "correct": "Você rastreou corretamente o valor impresso.",
+        "retry": "A busca linear encontra 5 no índice 2 e imprime o índice."
       }
     },
     {
       "id": "busca-ordenacao-parsons",
       "type": "parsons",
       "skillId": "busca-ordenacao",
-      "prompt": "Declare o vetor, escolha o índice do menor, troque com o primeiro e imprima o primeiro valor.",
+      "prompt": "Ordene por seleção: encontre o menor e coloque no índice zero.",
       "blocks": [
         {
-          "id": "d",
-          "text": "System.out.println(a[0]);"
+          "id": "b0",
+          "text": "int[] v = {4, 2, 3};"
         },
         {
-          "id": "c",
-          "text": "int m = a[0] < a[1] ? 0 : 1;"
+          "id": "b1",
+          "text": "int min = 0;"
         },
         {
-          "id": "a",
-          "text": "int t = a[0]; a[0] = a[m]; a[m] = t;"
+          "id": "b2",
+          "text": "if (v[1] < v[min]) min = 1;"
         },
         {
-          "id": "b",
-          "text": "int[] a = {5, 2};"
+          "id": "b3",
+          "text": "int temp = v[0]; v[0] = v[min]; v[min] = temp;"
+        },
+        {
+          "id": "b4",
+          "text": "System.out.println(java.util.Arrays.toString(v));"
         }
       ],
       "answer": [
-        "b",
-        "c",
-        "a",
-        "d"
+        "b0",
+        "b1",
+        "b2",
+        "b3",
+        "b4"
       ],
-      "stdout": "2\n",
+      "stdout": "[2, 4, 3]\n",
       "feedback": {
-        "correct": "Sequência certa. Declare o vetor, localize o menor, troque com a primeira posição e só então leia o resultado.",
-        "retry": "Declare o vetor, localize o menor, troque com a primeira posição e só então leia o resultado."
+        "correct": "A ordem forma um trecho Java executável.",
+        "retry": "Compare os candidatos antes da troca; temp preserva o valor antigo de v[0]."
       }
     },
     {
       "id": "busca-ordenacao-lacunas",
       "type": "fill_blank",
       "skillId": "busca-ordenacao",
-      "prompt": "Escolha os tokens que completam o código.",
-      "code": "int[] a = {1, 4, 7};\nSystem.out.println(a[1] == {{alvo}});",
+      "prompt": "Complete a condição que mantém o menor índice.",
+      "code": "int[] v = {5, 2, 7};\nint min = 0;\nif (v[1] {{op}} v[min]) min = 1;\nSystem.out.println(min);",
       "slots": [
-        "alvo"
+        "op"
       ],
       "tokens": [
         {
+          "id": "token_1",
+          "text": "<"
+        },
+        {
           "id": "token_2",
-          "text": "7"
+          "text": ">"
         },
         {
           "id": "token_3",
-          "text": "1"
-        },
-        {
-          "id": "token_1",
-          "text": "4"
+          "text": "=="
         }
       ],
       "answer": {
-        "alvo": "token_1"
+        "op": "token_1"
       },
-      "stdout": "true\n",
+      "stdout": "1\n",
       "feedback": {
-        "correct": "Lacuna preenchida. Compare o elemento do índice 1 com o alvo desejado.",
-        "retry": "Compare o elemento do índice 1 com o alvo desejado."
+        "correct": "As lacunas completam o código com os valores esperados.",
+        "retry": "Selection sort procura o valor menor que o mínimo atual."
       }
     },
     {
       "id": "busca-ordenacao-bug",
       "type": "spot_error",
       "skillId": "busca-ordenacao",
-      "prompt": "Toque na linha que lança uma exceção em execução.",
+      "prompt": "Toque na linha que lança exceção em execução.",
       "lines": [
         {
-          "id": "a",
-          "text": "int[] ordenados = {2, 4, 6};"
+          "id": "l0",
+          "text": "int[] v = {2, 5, 7};"
         },
         {
-          "id": "b",
-          "text": "int meio = 3;"
+          "id": "l1",
+          "text": "int meio = v.length / 2;"
         },
         {
-          "id": "c",
-          "text": "System.out.println(ordenados[meio]);"
+          "id": "l2",
+          "text": "System.out.println(v[meio + 2]);"
         }
       ],
-      "answer": "c",
+      "answer": "l2",
       "exception": "ArrayIndexOutOfBoundsException",
       "feedback": {
-        "correct": "Linha correta. Três elementos significam índices de 0 a 2. Confira a linha que usa meio.",
-        "retry": "Três elementos significam índices de 0 a 2. Confira a linha que usa meio."
+        "correct": "Essa linha provoca a exceção indicada em execução.",
+        "retry": "meio vale 1; meio + 2 vale 3, fora dos índices 0 a 2."
       }
     },
     {
       "id": "busca-ordenacao-revisao",
-      "type": "trace",
+      "type": "array_sim",
       "skillId": "busca-ordenacao",
-      "prompt": "Qual é a saída desta outra situação?",
-      "code": "int[] a = {2, 5, 8, 11, 14};\nSystem.out.println(a[(0 + 4) / 2]);",
-      "options": [
+      "prompt": "Ordene o vetor por seleção e depois encontre o alvo com busca binária.",
+      "code": "int[] v = {3, 2, 4};\nfor (int i = 0; i < v.length - 1; i++) {\n    int menor = i;\n    for (int j = i + 1; j < v.length; j++) {\n        System.out.println(menor + \",\" + j);\n        if (v[j] < v[menor]) menor = j;\n    }\n    if (i != menor) {\n        int temporario = v[i];\n        v[i] = v[menor];\n        v[menor] = temporario;\n        System.out.println(i + \",\" + menor);\n    }\n}\n\nint alvo = 4;\nint inicio = 0, fim = v.length - 1;\nwhile (inicio <= fim) {\n    int meio = inicio + (fim - inicio) / 2;\n    System.out.println(meio);\n    if (v[meio] == alvo) break;\n    if (v[meio] < alvo) inicio = meio + 1;\n    else fim = meio - 1;\n}\nSystem.out.println(java.util.Arrays.toString(v));",
+      "initial": [
+        3,
+        2,
+        4
+      ],
+      "steps": [
         {
-          "id": "a",
-          "text": "8"
+          "action": "compare",
+          "instruction": "Comece comparando a primeira célula da faixa com a seguinte.",
+          "range": [
+            0,
+            2
+          ]
         },
         {
-          "id": "c",
-          "text": "sem saída"
+          "action": "compare",
+          "instruction": "Compare o menor candidato atual com a última célula da faixa.",
+          "range": [
+            0,
+            2
+          ]
         },
         {
-          "id": "b",
-          "text": "0"
+          "action": "swap",
+          "instruction": "Troque o menor candidato para o início da faixa.",
+          "range": [
+            0,
+            2
+          ]
+        },
+        {
+          "action": "compare",
+          "instruction": "Compare os dois valores restantes na segunda faixa.",
+          "range": [
+            1,
+            2
+          ]
+        },
+        {
+          "action": "inspect",
+          "instruction": "Inspecione o meio do intervalo atual da busca binária.",
+          "range": [
+            0,
+            2
+          ]
+        },
+        {
+          "action": "inspect",
+          "instruction": "Descarte o meio e os valores menores. Inspecione o meio da faixa restante.",
+          "range": [
+            2,
+            2
+          ]
         }
       ],
-      "answer": "a",
+      "answer": [
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          1
+        ],
+        [
+          2
+        ]
+      ],
+      "finalValues": [
+        2,
+        3,
+        4
+      ],
       "feedback": {
-        "correct": "Você previu a saída. Em um intervalo ordenado, compare com o meio para decidir qual metade ainda pode conter o alvo.",
-        "retry": "Em um intervalo ordenado, compare com o meio para decidir qual metade ainda pode conter o alvo."
-      }
+        "correct": "Índices e valores finais conferem com as operações.",
+        "retry": "Na seleção, mantenha o menor candidato da faixa e faça a troca. Na busca, descarte a metade incompatível com o alvo."
+      },
+      "target": 4
     }
   ],
   "pocketCard": {
@@ -218,21 +283,23 @@
     "unlockAfterPhaseId": "busca-ordenacao",
     "title": "Busca e seleção",
     "bullets": [
-      "Busca linear verifica os valores em sequência e funciona sem ordenar o array.",
-      "Busca binária descarta metade da faixa a cada comparação e exige array ordenado.",
-      "Selection Sort escolhe o menor elemento restante e o troca para a posição atual."
+      "A busca linear testa cada elemento até encontrar o alvo ou acabar o vetor.",
+      "Selecione o menor valor da parte restante e troque-o para a posição atual.",
+      "Em vetor ordenado, compare o meio e descarte a metade que não contém o alvo."
     ],
     "recursos_extras": [
       {
         "type": "article",
-        "title": "Ordenação por seleção · GeeksforGeeks",
-        "url": "https://www.geeksforgeeks.org/dsa/selection-sort-algorithm-2/"
+        "title": "Dev.java: criar e percorrer arrays",
+        "url": "https://dev.java/learn/language/constructs/basics/arrays/"
       },
       {
         "type": "video",
-        "title": "Selection Sort · GeeksforGeeks (em inglês)",
+        "title": "Selection sort · GeeksforGeeks",
         "url": "https://www.youtube.com/watch?v=xWBP4lzkoyM"
       }
-    ]
+    ],
+    "code": "int[] v = {4, 2, 3};\njava.util.Arrays.sort(v);\nSystem.out.println(java.util.Arrays.toString(v));",
+    "stdout": "[2, 3, 4]"
   }
 }

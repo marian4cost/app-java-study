@@ -3,7 +3,7 @@
   "worldId": "estaticas",
   "phaseId": "matrizes",
   "id": "matrizes",
-  "revision": 1,
+  "revision": 2,
   "position": 1,
   "title": "Ler uma matriz",
   "objective": "Acessar linhas e colunas de um array bidimensional.",
@@ -23,31 +23,32 @@
   },
   "cards": [
     {
-      "title": "[][]",
-      "text": "Uma matriz é um array de arrays. Cada par de índices escolhe linha e coluna.",
+      "title": "Linha e coluna",
+      "text": "matriz[linha][coluna] localiza uma célula usando dois índices.",
       "highlights": [
-        "[][]"
+        "linha",
+        "coluna"
       ],
       "code": "int[][] m = {{1, 2}, {3, 4}};\nSystem.out.println(m[1][0]);",
       "stdout": "3"
     },
     {
-      "title": "Length",
-      "text": "A quantidade de linhas vem de length. Cada linha também tem seu próprio length.",
+      "title": "Percurso",
+      "text": "Laços aninhados visitam cada linha e cada coluna da matriz.",
       "highlights": [
-        "length"
+        "laços aninhados"
       ],
-      "code": "int[][] m = {{2, 4, 6}, {8, 10, 12}};\nSystem.out.println(m.length + \" \" + m[0].length);",
-      "stdout": "2 3"
+      "code": "int[][] m = {{1, 2}, {3, 4}};\nfor (int l = 0; l < m.length; l++) for (int c = 0; c < m[l].length; c++) System.out.print(m[l][c]);",
+      "stdout": "1234"
     },
     {
-      "title": "For",
-      "text": "Um laço percorre as linhas. Outro percorre as colunas de cada linha.",
+      "title": "Somar células",
+      "text": "Acesse cada célula e acumule seu valor em uma variável soma.",
       "highlights": [
-        "for"
+        "soma"
       ],
-      "code": "int[][] m = {{1, 2}, {3, 4}};\nfor (int[] linha : m) for (int n : linha) System.out.print(n);",
-      "stdout": "1234"
+      "code": "int[][] m = {{1, 2}, {3, 4}};\nint soma = m[0][0] + m[0][1] + m[1][0] + m[1][1];\nSystem.out.println(soma);",
+      "stdout": "10"
     }
   ],
   "exercises": [
@@ -55,71 +56,62 @@
       "id": "matrizes-trace",
       "type": "trace",
       "skillId": "matrizes",
-      "prompt": "Qual saída aparece no console?",
-      "code": "int[][] m = {{1, 2}, {3, 4}};\nSystem.out.println(m[0][1]);",
+      "prompt": "Qual valor está na linha 1, coluna 0?",
+      "code": "int[][] m = {{2, 5}, {7, 9}};\nSystem.out.println(m[1][0]);",
       "options": [
         {
-          "id": "b",
-          "text": "3"
+          "id": "a",
+          "text": "7"
         },
         {
-          "id": "a",
-          "text": "2"
+          "id": "b",
+          "text": "5"
         },
         {
           "id": "c",
-          "text": "4"
+          "text": "9"
         }
       ],
       "answer": "a",
       "feedback": {
-        "correct": "Você previu a saída. Leia primeiro a linha 0, depois a coluna 1.",
-        "retry": "Leia primeiro a linha 0, depois a coluna 1."
+        "correct": "Você rastreou corretamente o valor impresso.",
+        "retry": "A primeira posição do segundo vetor de linha é 7."
       }
     },
     {
       "id": "matrizes-parsons",
       "type": "parsons",
       "skillId": "matrizes",
-      "prompt": "Declare a matriz. Percorra primeiro suas linhas, depois suas colunas.",
+      "prompt": "Leia a célula [1][1] depois de criar a matriz.",
       "blocks": [
         {
-          "id": "d",
-          "text": "for (int j = 0; j < m[i].length; j++)"
+          "id": "b0",
+          "text": "System.out.println(m[1][1]);"
         },
         {
-          "id": "a",
-          "text": "System.out.println(m[i][j]);"
-        },
-        {
-          "id": "c",
-          "text": "for (int i = 0; i < m.length; i++)"
-        },
-        {
-          "id": "b",
+          "id": "b1",
           "text": "int[][] m = {{1, 2}, {3, 4}};"
         }
       ],
       "answer": [
-        "b",
-        "c",
-        "d",
-        "a"
+        "b1",
+        "b0"
       ],
-      "stdout": "1\n2\n3\n4\n",
+      "stdout": "4\n",
       "feedback": {
-        "correct": "Sequência certa. Declare a matriz antes de percorrer as linhas e só depois as colunas.",
-        "retry": "Declare a matriz antes de percorrer as linhas e só depois as colunas."
+        "correct": "A ordem forma um trecho Java executável.",
+        "retry": "Declare a matriz antes de consultar a célula da linha 1 e coluna 1."
       }
     },
     {
       "id": "matrizes-lacunas",
       "type": "fill_blank",
       "skillId": "matrizes",
-      "prompt": "Escolha os tokens que completam o código.",
-      "code": "int[][] t = {{5, 7}, {9, 11}};\nSystem.out.println(t[{{linha}}][1]);",
+      "prompt": "Complete o acesso à segunda linha, primeira coluna.",
+      "code": "int[][] m = {{3, 6}, {8, 9}};\nSystem.out.println(m[{{linha}}][{{coluna}}]);",
       "slots": [
-        "linha"
+        "linha",
+        "coluna"
       ],
       "tokens": [
         {
@@ -128,95 +120,131 @@
         },
         {
           "id": "token_2",
-          "text": "2"
+          "text": "0"
         },
         {
           "id": "token_3",
-          "text": "-1"
+          "text": "2"
+        },
+        {
+          "id": "token_4",
+          "text": "3"
         }
       ],
       "answer": {
-        "linha": "token_1"
+        "linha": "token_1",
+        "coluna": "token_2"
       },
-      "stdout": "11\n",
+      "stdout": "8\n",
       "feedback": {
-        "correct": "Lacuna preenchida. A segunda coluna já foi selecionada. Em qual linha ela vale 11?",
-        "retry": "A segunda coluna já foi selecionada. Em qual linha ela vale 11?"
+        "correct": "As lacunas completam o código com os valores esperados.",
+        "retry": "Os índices começam em zero: segunda linha é 1 e primeira coluna é 0."
       }
     },
     {
       "id": "matrizes-bug",
       "type": "spot_error",
       "skillId": "matrizes",
-      "prompt": "Toque na linha que lança uma exceção em execução.",
+      "prompt": "Toque na linha que lança exceção em execução.",
       "lines": [
         {
-          "id": "a",
-          "text": "int[][] tabela = {{1, 2}, {3, 4}};"
+          "id": "l0",
+          "text": "int[][] m = {{1, 2}, {3, 4}};"
         },
         {
-          "id": "b",
+          "id": "l1",
           "text": "int linha = 1;"
         },
         {
-          "id": "c",
-          "text": "System.out.println(tabela[linha][2]);"
+          "id": "l2",
+          "text": "System.out.println(m[linha][2]);"
         }
       ],
-      "answer": "c",
+      "answer": "l2",
       "exception": "ArrayIndexOutOfBoundsException",
       "feedback": {
-        "correct": "Linha correta. A linha existe, mas nessa matriz cada linha só tem colunas 0 e 1.",
-        "retry": "A linha existe, mas nessa matriz cada linha só tem colunas 0 e 1."
+        "correct": "Essa linha provoca a exceção indicada em execução.",
+        "retry": "A linha tem duas colunas: seus índices vão de 0 a 1, não até 2."
       }
     },
     {
       "id": "matrizes-revisao",
-      "type": "trace",
+      "type": "variable_sim",
       "skillId": "matrizes",
-      "prompt": "Qual é a saída desta outra situação?",
-      "code": "int[][] m = {{2, 4, 6}, {8, 10, 12}};\nSystem.out.println(m.length + \" \" + m[0].length);",
-      "options": [
+      "prompt": "Atualize a soma percorrendo as células em ordem.",
+      "code": "int[][] m = {{1, 2}, {3, 4}};\nint soma = m[0][0];\nSystem.out.println(soma);\nsoma += m[0][1];\nSystem.out.println(soma);\nsoma += m[1][0];\nSystem.out.println(soma);\nsoma += m[1][1];\nSystem.out.println(soma);",
+      "steps": [
         {
-          "id": "a",
-          "text": "2 3"
+          "variable": "soma",
+          "instruction": "Comece na célula [0][0].",
+          "choices": [
+            "1",
+            "2",
+            "0"
+          ]
         },
         {
-          "id": "c",
-          "text": "sem saída"
+          "variable": "soma",
+          "instruction": "Some a célula [0][1], que vale 2.",
+          "choices": [
+            "3",
+            "2",
+            "4"
+          ]
         },
         {
-          "id": "b",
-          "text": "0"
+          "variable": "soma",
+          "instruction": "Some a célula [1][0], que vale 3.",
+          "choices": [
+            "6",
+            "5",
+            "7"
+          ]
+        },
+        {
+          "variable": "soma",
+          "instruction": "Some a célula final [1][1], que vale 4.",
+          "choices": [
+            "10",
+            "9",
+            "8"
+          ]
         }
       ],
-      "answer": "a",
+      "answer": [
+        "1",
+        "3",
+        "6",
+        "10"
+      ],
       "feedback": {
-        "correct": "Você previu a saída. m.length conta as linhas; m[0].length conta as colunas da primeira linha.",
-        "retry": "m.length conta as linhas; m[0].length conta as colunas da primeira linha."
+        "correct": "Os checkpoints mostram o valor atualizado em cada etapa.",
+        "retry": "Acesse [linha][coluna]; some 1, 2, 3 e 4 sem pular célula."
       }
     }
   ],
   "pocketCard": {
     "id": "matrizes-cartao",
     "unlockAfterPhaseId": "matrizes",
-    "title": "Matrizes",
+    "title": "Matrizes em Java",
     "bullets": [
-      "Uma matriz é um array de arrays. Cada par de índices escolhe linha e coluna.",
-      "A quantidade de linhas vem de length. Cada linha também tem seu próprio length.",
-      "Um laço percorre as linhas. Outro percorre as colunas de cada linha."
+      "matriz[linha][coluna] localiza uma célula usando dois índices.",
+      "Laços aninhados visitam cada linha e cada coluna da matriz.",
+      "Acesse cada célula e acumule seu valor em uma variável soma."
     ],
     "recursos_extras": [
       {
         "type": "article",
-        "title": "Java: arrays multidimensionais",
-        "url": "https://www.w3schools.com/java/java_arrays_multi.asp"
+        "title": "Dev.java: arrays multidimensionais",
+        "url": "https://dev.java/learn/language/constructs/basics/arrays/"
       },
       {
         "type": "video",
         "title": "Matrizes em Java · Loiane Groner",
         "url": "https://www.youtube.com/watch?v=P66G0rxdL-k"
       }
-    ]
+    ],
+    "code": "int[][] m = {{1, 2}, {3, 4}};\nSystem.out.println(m[1][0]);",
+    "stdout": "3"
   }
 }

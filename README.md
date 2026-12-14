@@ -35,13 +35,13 @@ A navegação inferior tem quatro destinos, na ordem **Trilha**, **Cartões**, *
 | 4 · Estruturas Lineares Estáticas | Vetores e limites · Matrizes · Busca linear, busca binária e ordenação por seleção |
 | 5 · Estruturas de Dados 1 | Pilhas · Filas e fila circular · Listas encadeadas · Recursividade e pilha de chamadas |
 
-Cada fase tem uma micro-lição, cinco exercícios e um Cartão de Bolso. Previsão de saída, Parsons, lacunas e caça ao bug são usados em todos os mundos. Da fase 1.2 à 2.3, o quinto exercício simula o estado de variáveis em etapas. O Mundo 5 usa simuladores de pilhas, filas, nós encadeados e quadros de chamada. As demais fases oferecem prática adicional em um formato estático.
+Cada fase tem uma micro-lição, cinco exercícios e um Cartão de Bolso. Previsão de saída, Parsons, lacunas e caça ao bug são usados em todos os mundos. As fases 1.2 a 2.3, 3.1, 3.2 e 4.2 simulam o estado de variáveis em etapas. A fase 3.3 usa uma visualização de referências a objetos e a `null`. As fases 4.1 e 4.3 usam vetores indexados para acompanhar acessos, comparações e trocas. O Mundo 5 usa simuladores de pilhas, filas, nós encadeados e quadros de chamada.
 
-As lições novas ficam em [curriculum](curriculum/). A [lição piloto de Pilhas](pilhas.json) mantém seu identificador para recuperar o progresso de instalações anteriores. O [schema](licao.schema.json) valida os pacotes. O campo `pocketCard.recursos_extras` aceita um artigo e um vídeo.
+As lições ficam em [curriculum](curriculum/). A [lição piloto de Pilhas](pilhas.json) mantém seu identificador para recuperar o progresso de instalações anteriores. O [schema](licao.schema.json) valida os pacotes. O campo `pocketCard.recursos_extras` aceita um artigo e um vídeo.
 
 ### Fontes
 
-A curadoria parte dos PDFs DevNotes. Cada lição registra a fonte e as páginas. Os exemplos, questões e sequências visuais são material original adaptado ao formato de micro-lição. Matrizes, ordenação por seleção e a visualização da recursão recebem complementos didáticos onde os PDFs citados oferecem contexto parcial.
+A curadoria parte dos PDFs DevNotes e dos capítulos da Caelum FJ-11 e do Dev.java usados em POO. Cada lição registra a fonte, a seção e as páginas de materiais paginados. Os exemplos, questões e sequências visuais são material original adaptado ao formato de micro-lição. Matrizes, ordenação por seleção e a visualização da recursão recebem complementos didáticos onde os PDFs citados oferecem contexto parcial.
 
 - [Fundamentos de Programação em Java](https://github.com/marian4cost/DevNotes/blob/aee6ecdca5dccc2281006e56eca7acf513737697/Fundamentos_Programa%C3%A7%C3%A3o_Java.pdf)
 - [Programação Orientada a Objetos em Java](https://github.com/marian4cost/DevNotes/blob/aee6ecdca5dccc2281006e56eca7acf513737697/Prog_Orientada_Objetos_Java.pdf)

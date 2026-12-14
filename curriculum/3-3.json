@@ -3,21 +3,26 @@
   "worldId": "poo",
   "phaseId": "referencias",
   "id": "referencias",
-  "revision": 1,
+  "revision": 2,
   "position": 1,
   "title": "Referências e encapsulamento",
   "objective": "Distinguir referência e objeto e aplicar encapsulamento e herança básica.",
   "estimatedSeconds": 240,
   "xp": 25,
   "source": {
-    "title": "Programação Orientada a Objetos com Java",
-    "url": "https://github.com/marian4cost/DevNotes/blob/aee6ecdca5dccc2281006e56eca7acf513737697/Prog_Orientada_Objetos_Java.pdf#page=5",
-    "section": "3.1–5",
-    "pages": [
-      5,
-      6,
-      8,
-      9
+    "title": "Caelum FJ-11: modificadores e referências",
+    "url": "https://github.com/caelum/apostila-java-orientacao-objetos/blob/master/05-modificadores-de-acesso-e-atributos-de-classe.md",
+    "section": "Atributos, referências e null",
+    "pages": [],
+    "related": [
+      {
+        "title": "Caelum FJ-11: Modificadores de acesso",
+        "url": "https://github.com/caelum/apostila-java-orientacao-objetos/blob/master/05-modificadores-de-acesso-e-atributos-de-classe.md"
+      },
+      {
+        "title": "Dev.java: Inheritance and Polymorphism",
+        "url": "https://dev.java/learn/language/oop/inheritance/polymorphism/"
+      }
     ]
   },
   "setup": {
@@ -26,49 +31,48 @@
   },
   "cards": [
     {
-      "title": "Getter e setter",
-      "text": "private protege o atributo. O getter lê o valor e o setter pode validar uma alteração.",
+      "title": "Referência e objeto",
+      "text": "A variável guarda uma referência; o objeto guarda estado na memória heap.",
       "highlights": [
-        "private",
-        "getter",
-        "setter"
+        "referência",
+        "heap"
       ],
-      "code": "class Conta {\n    private int saldo;\n    public int getSaldo() { return saldo; }\n    public void setSaldo(int valor) { if (valor >= 0) saldo = valor; }\n}\nConta conta = new Conta();\nconta.setSaldo(5);\nSystem.out.println(conta.getSaldo());",
-      "stdout": "5"
+      "code": "class Caixa { int valor = 5; }\nCaixa a = new Caixa();\nSystem.out.println(a.valor);",
+      "stdout": "5",
+      "frames": [
+        "a guarda uma referência",
+        "Heap contém objeto Caixa",
+        "A referência a aponta para o objeto"
+      ]
     },
     {
-      "title": "Referência",
-      "text": "Uma variável de objeto guarda uma referência. Duas variáveis podem apontar para o mesmo objeto.",
+      "title": "Alias",
+      "text": "Se b = a, as duas variáveis apontam para o mesmo objeto. Alterações são compartilhadas.",
       "highlights": [
-        "referência"
+        "alias"
       ],
-      "code": "class Caixa { int valor; }\nCaixa a = new Caixa();\nCaixa b = a;\nb.valor = 7;\nSystem.out.println(a.valor);",
-      "stdout": "7",
+      "code": "class Caixa { int valor = 1; }\nCaixa a = new Caixa();\nCaixa b = a;\nb.valor = 8;\nSystem.out.println(a.valor);",
+      "stdout": "8",
       "frames": [
-        "Stack · a referencia uma Caixa",
-        "Heap · a Caixa guarda valor = 0",
-        "b = a → as duas variáveis referenciam a mesma Caixa",
-        "b.valor = 7 → a.valor também é 7"
+        "a → Caixa",
+        "b = a copia a referência",
+        "a e b → mesmo objeto",
+        "b.valor = 8 altera objeto compartilhado"
       ]
     },
     {
       "title": "Null",
-      "text": "null representa ausência de objeto. Acessar um método por essa referência causa NullPointerException.",
+      "text": "null não referencia objeto algum. Não desreferencie uma variável nula.",
       "highlights": [
-        "null",
-        "NullPointerException"
+        "null"
       ],
-      "code": "String texto = null;\nSystem.out.println(texto == null);",
-      "stdout": "true"
-    },
-    {
-      "title": "Herança e polimorfismo",
-      "text": "extends herda uma classe. Ao sobrescrever um método, a versão do objeto concreto é chamada.",
-      "highlights": [
-        "extends"
-      ],
-      "code": "class Animal { String som() { return \"som\"; } }\nclass Gato extends Animal { @Override String som() { return \"miau\"; } }\nAnimal animal = new Gato();\nSystem.out.println(animal.som());",
-      "stdout": "miau"
+      "code": "class Caixa { String id = \"caixa-a\"; }\nCaixa a = null;\nSystem.out.println(a);",
+      "stdout": "null",
+      "frames": [
+        "a → null",
+        "Nenhum objeto é apontado",
+        "Imprimir referência nula é permitido"
+      ]
     }
   ],
   "exercises": [
@@ -76,169 +80,189 @@
       "id": "referencias-trace",
       "type": "trace",
       "skillId": "referencias",
-      "prompt": "Qual saída aparece no console?",
-      "code": "class Caixa { int valor; }\nCaixa a = new Caixa();\nCaixa b = a;\nb.valor = 8;\nSystem.out.println(a.valor);",
+      "prompt": "Qual valor a mesma instância exibe?",
+      "code": "class Caixa { int valor = 2; }\nCaixa a = new Caixa();\nCaixa b = a;\nb.valor = 9;\nSystem.out.println(a.valor);",
       "options": [
         {
           "id": "a",
-          "text": "8"
+          "text": "9"
+        },
+        {
+          "id": "b",
+          "text": "2"
         },
         {
           "id": "c",
           "text": "null"
-        },
-        {
-          "id": "b",
-          "text": "0"
         }
       ],
       "answer": "a",
       "feedback": {
-        "correct": "Você previu a saída. b = a copia a referência. A alteração por b aparece ao ler pelo nome a.",
-        "retry": "b = a copia a referência. A alteração por b aparece ao ler pelo nome a."
+        "correct": "Você rastreou corretamente o valor impresso.",
+        "retry": "a e b apontam para a mesma Caixa; mudar por b altera o estado lido por a."
       }
     },
     {
       "id": "referencias-parsons",
       "type": "parsons",
       "skillId": "referencias",
-      "prompt": "Declare Animal, depois Gato. Use o tipo Animal para chamar o método sobrescrito.",
+      "prompt": "Crie objeto, faça alias e leia o mesmo atributo.",
       "blocks": [
         {
-          "id": "c",
-          "text": "Animal animal = new Gato();"
+          "id": "b0",
+          "text": "System.out.println(a.valor);"
         },
         {
-          "id": "b",
-          "text": "class Gato extends Animal { @Override String som() { return \"miau\"; } }"
+          "id": "b1",
+          "text": "Caixa b = a;"
         },
         {
-          "id": "a",
-          "text": "class Animal { String som() { return \"som\"; } }"
+          "id": "b2",
+          "text": "class Caixa { int valor = 6; }"
         },
         {
-          "id": "d",
-          "text": "System.out.println(animal.som());"
+          "id": "b3",
+          "text": "Caixa a = new Caixa();"
         }
       ],
       "answer": [
-        "a",
-        "b",
-        "c",
-        "d"
+        "b2",
+        "b3",
+        "b1",
+        "b0"
       ],
-      "stdout": "miau\n",
+      "stdout": "6\n",
       "feedback": {
-        "correct": "Sequência certa. Declare Animal antes de Gato, depois chame som() por uma referência Animal.",
-        "retry": "Declare Animal antes de Gato, depois chame som() por uma referência Animal."
+        "correct": "A ordem forma um trecho Java executável.",
+        "retry": "Declare o tipo, crie a instância, copie a referência e então imprima."
       }
     },
     {
       "id": "referencias-lacunas",
       "type": "fill_blank",
       "skillId": "referencias",
-      "prompt": "Escolha os tokens que completam o código.",
-      "code": "class Item { private int valor = {{valor}}; int getValor() { return valor; } }\nSystem.out.println(new Item().getValor());",
+      "prompt": "Complete a cópia da referência.",
+      "code": "class Caixa { int valor = 6; }\nCaixa a = new Caixa();\nCaixa b = {{origem}};\nSystem.out.println(b.valor);",
       "slots": [
-        "valor"
+        "origem"
       ],
       "tokens": [
         {
-          "id": "token_3",
-          "text": "6.5"
-        },
-        {
           "id": "token_1",
-          "text": "6"
+          "text": "a"
         },
         {
           "id": "token_2",
-          "text": "\"6\""
+          "text": "new Caixa()"
+        },
+        {
+          "id": "token_3",
+          "text": "null"
         }
       ],
       "answer": {
-        "valor": "token_1"
+        "origem": "token_1"
       },
       "stdout": "6\n",
       "feedback": {
-        "correct": "Lacuna preenchida. O getter devolve o atributo privado inicializado no trecho.",
-        "retry": "O getter devolve o atributo privado inicializado no trecho."
+        "correct": "As lacunas completam o código com os valores esperados.",
+        "retry": "Para criar um alias, atribua a referência já existente a b."
       }
     },
     {
       "id": "referencias-bug",
       "type": "spot_error",
       "skillId": "referencias",
-      "prompt": "Toque na linha que lança uma exceção em execução.",
+      "prompt": "Toque na linha que tenta acessar um objeto nulo.",
       "lines": [
         {
-          "id": "a",
-          "text": "String texto = null;"
+          "id": "l0",
+          "text": "class Caixa { int valor; }"
         },
         {
-          "id": "b",
-          "text": "int[] dados = {2};"
+          "id": "l1",
+          "text": "Caixa a = null;"
         },
         {
-          "id": "c",
-          "text": "System.out.println(texto.length());"
+          "id": "l2",
+          "text": "System.out.println(a.valor);"
         }
       ],
-      "answer": "c",
+      "answer": "l2",
       "exception": "NullPointerException",
       "feedback": {
-        "correct": "Linha correta. length() só pode ser chamado quando a referência aponta para um objeto String.",
-        "retry": "length() só pode ser chamado quando a referência aponta para um objeto String."
+        "correct": "Essa linha provoca a exceção indicada em execução.",
+        "retry": "a contém null; acessar valor desreferencia uma ausência de objeto."
       }
     },
     {
       "id": "referencias-revisao",
-      "type": "trace",
+      "type": "reference_sim",
       "skillId": "referencias",
-      "prompt": "Qual é a saída desta outra situação?",
-      "code": "class Caixa { int valor; }\nCaixa a = new Caixa();\nCaixa b = a;\nb.valor = 7;\nSystem.out.println(a.valor);",
-      "options": [
+      "prompt": "Siga cada atribuição e acompanhe qual objeto cada variável referencia.",
+      "code": "class Caixa { String id; Caixa(String id) { this.id = id; } }\nCaixa a = new Caixa(\"caixa-a\");\nSystem.out.println(a.id);\nCaixa b = a;\nSystem.out.println(b.id);\na = null;\nSystem.out.println(a);\nb = new Caixa(\"caixa-b\");\nSystem.out.println(b.id);",
+      "objects": [
         {
-          "id": "b",
-          "text": "0"
+          "id": "caixa-a",
+          "label": "Primeiro objeto Caixa"
         },
         {
-          "id": "c",
-          "text": "sem saída"
-        },
-        {
-          "id": "a",
-          "text": "7"
+          "id": "caixa-b",
+          "label": "Segundo objeto Caixa"
         }
       ],
-      "answer": "a",
+      "steps": [
+        {
+          "variable": "a",
+          "instruction": "a recebe a referência do primeiro objeto."
+        },
+        {
+          "variable": "b",
+          "instruction": "A instrução b = a copia a referência para o destino b."
+        },
+        {
+          "variable": "a",
+          "instruction": "A instrução a = null deixa a sem objeto referenciado."
+        },
+        {
+          "variable": "b",
+          "instruction": "O new cria uma nova instância; identifique o destino de b pelo tipo e rótulo."
+        }
+      ],
+      "answer": [
+        "caixa-a",
+        "caixa-a",
+        "null",
+        "caixa-b"
+      ],
       "feedback": {
-        "correct": "Você previu a saída. Depois de b = a, a e b apontam para a mesma Caixa.",
-        "retry": "Depois de b = a, a e b apontam para a mesma Caixa."
+        "correct": "Você acompanhou os aliases e a referência nula sem acessar um objeto ausente.",
+        "retry": "Atribuir b = a compartilha a referência; null não possui id para desreferenciar."
       }
     }
   ],
   "pocketCard": {
     "id": "referencias-cartao",
     "unlockAfterPhaseId": "referencias",
-    "title": "Referências e segurança",
+    "title": "Referências de objetos",
     "bullets": [
-      "private protege o atributo. O getter lê o valor e o setter pode validar uma alteração.",
-      "Uma variável de objeto guarda uma referência. Duas variáveis podem apontar para o mesmo objeto.",
-      "null representa ausência de objeto. Acessar um método por essa referência causa NullPointerException.",
-      "Gato extends Animal. Uma referência Animal pode apontar para um Gato e executar Gato.som()."
+      "A variável guarda uma referência; o objeto guarda estado na memória heap.",
+      "Se b = a, as duas variáveis apontam para o mesmo objeto. Alterações são compartilhadas.",
+      "null não referencia objeto algum. Não desreferencie uma variável nula."
     ],
     "recursos_extras": [
       {
         "type": "article",
-        "title": "Modificadores de acesso · Apostila Caelum FJ-11",
-        "url": "https://github.com/caelum/apostila-java-orientacao-objetos/blob/master/05-modificadores-de-acesso-e-atributos-de-classe.md"
+        "title": "Dev.java: Polymorphism",
+        "url": "https://dev.java/learn/language/oop/inheritance/polymorphism/"
       },
       {
         "type": "video",
         "title": "Polimorfismo em Java · Curso em Vídeo",
         "url": "https://www.youtube.com/watch?v=NctjqlfKC0U"
       }
-    ]
+    ],
+    "code": "class Caixa { String id = \"caixa-a\"; }\nCaixa a = new Caixa();\nCaixa b = a;\nSystem.out.println(b.id);",
+    "stdout": "caixa-a"
   }
 }

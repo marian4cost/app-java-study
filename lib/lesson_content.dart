@@ -70,7 +70,9 @@ enum ExerciseType {
   fillBlank('fill_blank', 'Preencher lacunas'),
   spotError('spot_error', 'Caça ao bug'),
   memory('memory_sim', 'Simulador de memória'),
-  variables('variable_sim', 'Simulador de variáveis');
+  variables('variable_sim', 'Simulador de variáveis'),
+  references('reference_sim', 'Simulador de referências'),
+  array('array_sim', 'Simulador de vetores');
 
   const ExerciseType(this.id, this.label);
   final String id;
@@ -105,6 +107,22 @@ class Exercise {
             (entry) =>
                 (entry.$2['choices'] as List).contains(response[entry.$1]),
           ),
+    ExerciseType.references =>
+      response is List &&
+          response.length == entries('steps').length &&
+          response.every(
+            (target) =>
+                target == 'null' ||
+                entries('objects').any((object) => object['id'] == target),
+          ),
+    ExerciseType.array =>
+      response is List &&
+          response.length == entries('steps').length &&
+          response.every(
+            (indices) =>
+                indices is List && indices.every((index) => index is int),
+          ) &&
+          ArrayRun.replay(this, _indexOperations(response)).valid,
   };
 
   bool isCorrect(Object? response) {
@@ -113,9 +131,11 @@ class Exercise {
     return switch (type) {
       ExerciseType.trace || ExerciseType.spotError => answer == response,
       ExerciseType.parsons ||
-      ExerciseType.variables => listEquals(answer as List, response as List),
+      ExerciseType.variables ||
+      ExerciseType.references => listEquals(answer as List, response as List),
       ExerciseType.fillBlank => mapEquals(answer as Map, response as Map),
       ExerciseType.memory => _checkMemory(response as List),
+      ExerciseType.array => _checkArray(_indexOperations(response as List)),
     };
   }
 
@@ -127,10 +147,69 @@ class Exercise {
         listEquals(answer['finalValues'] as List, run.values) &&
         listEquals(answer['returns'] as List, run.returns);
   }
+
+  List<List<int>> _indexOperations(List response) =>
+      response.map((indices) => (indices as List).cast<int>()).toList();
+
+  bool _checkArray(List<List<int>> operations) {
+    final expected = _indexOperations(data['answer'] as List);
+    // Comparing or swapping the same two cells is valid in either tap order.
+    final correctIndices = operations.indexed.every(
+      (entry) => setEquals(entry.$2.toSet(), expected[entry.$1].toSet()),
+    );
+    return correctIndices &&
+        listEquals(
+          data['finalValues'] as List,
+          ArrayRun.replay(this, operations).values,
+        );
+  }
 }
 
 extension on List<ExerciseType> {
   ExerciseType byNameFromJson(String id) => firstWhere((type) => type.id == id);
+}
+
+class ReferenceRun {
+  ReferenceRun.replay(Exercise exercise, List<String> selections)
+    : bindings = {
+        for (final (i, step)
+            in exercise.entries('steps').take(selections.length).indexed)
+          step['variable'] as String: selections[i],
+      };
+
+  final Map<String, String> bindings;
+}
+
+class ArrayRun {
+  ArrayRun.replay(Exercise exercise, List<List<int>> operations)
+    : values = (exercise.data['initial'] as List).cast<int>().toList() {
+    final steps = exercise.entries('steps');
+    if (operations.length > steps.length) {
+      _valid = false;
+      return;
+    }
+    for (final (i, indices) in operations.indexed) {
+      final action = steps[i]['action'];
+      final count = action == 'inspect' ? 1 : 2;
+      if (indices.length != count ||
+          indices.toSet().length != count ||
+          indices.any((index) => index < 0 || index >= values.length)) {
+        _valid = false;
+        return;
+      }
+      if (action == 'swap') {
+        final first = indices[0];
+        final second = indices[1];
+        final temporary = values[first];
+        values[first] = values[second];
+        values[second] = temporary;
+      }
+    }
+  }
+
+  final List<int> values;
+  bool _valid = true;
+  bool get valid => _valid;
 }
 
 class MemoryRun {

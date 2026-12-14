@@ -14,7 +14,9 @@ from jsonschema import Draft202012Validator, FormatChecker
 
 ROOT = Path(__file__).resolve().parents[1]
 WORLD_PHASES = {"fundamentos": 3, "controle": 3, "poo": 3, "estaticas": 3, "ed1": 4}
-VARIABLE_PHASES = {"1-2", "1-3", "2-1", "2-2", "2-3"}
+VARIABLE_PHASES = {"1-2", "1-3", "2-1", "2-2", "2-3", "3-1", "3-2", "4-2"}
+REFERENCE_PHASES = {"3-3"}
+ARRAY_PHASES = {"4-1", "4-3"}
 SIMULATOR_APIS = {
     "stack": ("bottom_to_top", "push", {"push": "push", "peek": "peek", "pop": "pop"}),
     "queue": ("front_to_back", "offer", {"enqueue": "offer", "peek": "peek", "dequeue": "poll"}),
@@ -80,6 +82,28 @@ def memory_scenario(exercise):
     )
 
 
+def array_scenario(exercise):
+    label = exercise["id"]
+    values = list(exercise["initial"])
+    steps, answer = exercise["steps"], exercise["answer"]
+    assert len(steps) == len(answer), label
+    outputs = []
+    for step, indices in zip(steps, answer, strict=True):
+        action = step["action"]
+        count = 1 if action == "inspect" else 2
+        lower, upper = step.get("range", (0, len(values) - 1))
+        assert 0 <= lower <= upper < len(values), label
+        assert len(indices) == len(set(indices)) == count, label
+        assert all(lower <= i <= upper for i in indices), label
+        if action == "swap":
+            first, second = indices
+            values[first], values[second] = values[second], values[first]
+        outputs.append(",".join(map(str, indices)))
+    assert values == exercise["finalValues"], label
+    outputs.append(str(values))
+    return Scenario(label, exercise["code"], "\n".join(outputs) + "\n")
+
+
 def exercise_scenario(exercise):
     label, kind, answer = exercise["id"], exercise["type"], exercise["answer"]
     if kind == "memory_sim":
@@ -89,6 +113,14 @@ def exercise_scenario(exercise):
         assert len(steps) == len(answer), label
         assert all(value in step["choices"] for step, value in zip(steps, answer)), label
         return Scenario(label, exercise["code"], "\n".join(answer) + "\n")
+    if kind == "reference_sim":
+        targets = unique_index(exercise["objects"])
+        assert len(targets) == len({entry["label"] for entry in targets.values()}), label
+        assert len(exercise["steps"]) == len(answer), label
+        assert set(answer) <= targets.keys() | {"null"}, label
+        return Scenario(label, exercise["code"], "\n".join(answer) + "\n")
+    if kind == "array_sim":
+        return array_scenario(exercise)
     if kind == "trace":
         options = unique_index(exercise["options"])
         assert len({entry["text"] for entry in options.values()}) == 3
@@ -132,7 +164,9 @@ def validate_catalog(paths, require_complete):
         assert set(kinds) >= {"trace", "parsons", "fill_blank", "spot_error"}, path
         assert kinds["memory_sim"] == (1 if lesson["worldId"] == "ed1" else 0), path
         assert kinds["variable_sim"] == (1 if path.stem in VARIABLE_PHASES else 0), path
-        if path.stem in VARIABLE_PHASES:
+        assert kinds["reference_sim"] == (1 if path.stem in REFERENCE_PHASES else 0), path
+        assert kinds["array_sim"] == (1 if path.stem in ARRAY_PHASES else 0), path
+        if path.stem in VARIABLE_PHASES | REFERENCE_PHASES | ARRAY_PHASES:
             assert len(lesson["cards"]) == 3 and "code" in card, path
         scenarios = [
             Scenario(f"card-{i}", item["code"], item["stdout"])

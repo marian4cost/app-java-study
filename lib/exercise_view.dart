@@ -72,6 +72,7 @@ class ExerciseView extends StatefulWidget {
 
 class _ExerciseViewState extends State<ExerciseView> {
   String? _activeSlot;
+  String? _referenceTarget;
 
   Exercise get exercise => widget.exercise;
   bool get enabled => widget.enabled;
@@ -110,6 +111,8 @@ class _ExerciseViewState extends State<ExerciseView> {
       ),
       ExerciseType.memory => _buildMemory(),
       ExerciseType.variables => _buildVariables(),
+      ExerciseType.references => _buildReferences(),
+      ExerciseType.array => _buildArray(),
     };
   }
 
@@ -184,6 +187,393 @@ class _ExerciseViewState extends State<ExerciseView> {
         ),
       ],
     );
+  }
+
+  List<String> get _referenceSelections =>
+      (widget.response as List? ?? []).cast<String>().toList();
+
+  Map<String, String> get _referenceBindings =>
+      ReferenceRun.replay(exercise, _referenceSelections).bindings;
+
+  Widget _buildReferences() {
+    final objects = exercise.entries('objects');
+    final steps = exercise.entries('steps');
+    final selections = _referenceSelections;
+    final bindings = _referenceBindings;
+    final next = selections.length;
+    final current = next < steps.length ? steps[next] : null;
+    final variables = steps
+        .map((step) => step['variable'] as String)
+        .toSet()
+        .toList(growable: false);
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text(
+          next < steps.length
+              ? 'Stack · etapa ${next + 1} de ${steps.length}'
+              : 'Stack · etapas concluídas',
+          style: const TextStyle(color: mint, fontWeight: FontWeight.w800),
+        ),
+        const SizedBox(height: 8),
+        LayoutBuilder(
+          builder: (context, constraints) {
+            final stack = _referenceStack(variables, bindings);
+            final heap = _referenceHeap(objects, bindings);
+            final arrows = _referenceArrows(variables, bindings);
+            if (MediaQuery.sizeOf(context).width < 520 ||
+                constraints.maxWidth < 440) {
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  stack,
+                  const SizedBox(height: 7),
+                  arrows,
+                  const SizedBox(height: 8),
+                  heap,
+                ],
+              );
+            }
+            return Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(child: stack),
+                const SizedBox(width: 8),
+                SizedBox(width: 86, child: arrows),
+                const SizedBox(width: 8),
+                Expanded(child: heap),
+              ],
+            );
+          },
+        ),
+        if (current != null) ...[
+          const SizedBox(height: 14),
+          _SectionLabel(current['instruction'] as String),
+          Text('Para onde aponta ${current['variable']}?'),
+          const SizedBox(height: 6),
+          Wrap(
+            spacing: 7,
+            runSpacing: 6,
+            children: [
+              for (final object in objects)
+                _MemoryChoice(
+                  label: object['label'] as String,
+                  selected: _referenceTarget == object['id'],
+                  onTap: enabled
+                      ? () => setState(
+                          () => _referenceTarget = object['id'] as String,
+                        )
+                      : null,
+                ),
+              _MemoryChoice(
+                label: 'null',
+                selected: _referenceTarget == 'null',
+                onTap: enabled
+                    ? () => setState(() => _referenceTarget = 'null')
+                    : null,
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          FilledButton(
+            onPressed: enabled && _referenceTarget != null
+                ? () {
+                    widget.onChanged([...selections, _referenceTarget!]);
+                    setState(() => _referenceTarget = null);
+                  }
+                : null,
+            child: const Text('Confirmar referência'),
+          ),
+        ] else ...[
+          if (selections.isNotEmpty)
+            Text(
+              'Última atribuição: ${steps.last['variable']} → ${selections.last}',
+              style: const TextStyle(color: mint),
+            ),
+          const Text('Rastreamento pronto. Toque em Verificar para conferir.'),
+        ],
+        if (next > 0)
+          Align(
+            alignment: Alignment.centerLeft,
+            child: TextButton.icon(
+              icon: const Icon(Icons.undo),
+              label: const Text('Desfazer etapa'),
+              onPressed: enabled
+                  ? () => widget.onChanged(selections.sublist(0, next - 1))
+                  : null,
+            ),
+          ),
+        ExpansionTile(
+          tilePadding: EdgeInsets.zero,
+          title: const Text('Ver código Java'),
+          children: [CodePanel(code: exercise.code)],
+        ),
+      ],
+    );
+  }
+
+  Widget _referenceStack(List<String> variables, Map<String, String> bindings) {
+    final live = variables
+        .where((variable) => bindings[variable] != 'null')
+        .toList(growable: false);
+    final nulls = variables
+        .where((variable) => bindings[variable] == 'null')
+        .toList(growable: false);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        const _SectionLabel('Stack · variáveis'),
+        for (final variable in live)
+          _memoryBlock(bindings[variable] ?? '—', label: variable),
+        for (final variable in nulls) _memoryBlock('null', label: variable),
+        if (live.isEmpty && nulls.isEmpty)
+          const Text(
+            'As variáveis aparecem conforme você as atribui.',
+            style: TextStyle(color: muted),
+          ),
+      ],
+    );
+  }
+
+  Widget _referenceArrows(
+    List<String> variables,
+    Map<String, String> bindings,
+  ) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        const _SectionLabel('Referências'),
+        for (final variable in variables)
+          if (bindings[variable] case final String target)
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 4),
+              child: Semantics(
+                label: '$variable aponta para $target',
+                child: Text(
+                  '$variable → $target',
+                  style: const TextStyle(
+                    color: mint,
+                    fontFamily: 'monospace',
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
+            )
+          else
+            const SizedBox(height: 31),
+      ],
+    );
+  }
+
+  Widget _referenceHeap(List<Json> objects, Map<String, String> bindings) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (objects.isEmpty)
+          const Text('O Heap está vazio.', style: TextStyle(color: muted))
+        else
+          for (final object in objects)
+            _memoryBlock(
+              object['label'] as String,
+              label: object['id'] as String,
+              description: _referencesTo(bindings, object['id'] as String),
+            ),
+        if (bindings.values.any((target) => target == 'null'))
+          Padding(
+            padding: const EdgeInsets.only(top: 5),
+            child: _memoryBlock('null', label: 'sem objeto'),
+          ),
+      ],
+    );
+  }
+
+  String _referencesTo(Map<String, String> bindings, String id) {
+    final owners = bindings.entries
+        .where((entry) => entry.value == id)
+        .map((entry) => entry.key)
+        .toList();
+    return owners.isEmpty ? 'sem referências' : 'apontam ${owners.join(', ')}';
+  }
+
+  List<List<int>> get _arrayOperations {
+    final value = widget.response;
+    if (value is! List) return <List<int>>[];
+    return value.map((operation) {
+      if (operation is List<int>) return operation.toList();
+      if (operation is List) return operation.cast<int>().toList();
+      return <int>[];
+    }).toList();
+  }
+
+  Widget _buildArray() {
+    final steps = exercise.entries('steps');
+    final operations = _arrayOperations;
+    final partial =
+        operations.isNotEmpty &&
+        !_arrayOperationComplete(steps, operations.length - 1, operations.last);
+    final completedCount = operations.length - (partial ? 1 : 0);
+    final currentIndex = completedCount;
+    final current = currentIndex < steps.length ? steps[currentIndex] : null;
+    final selected = partial ? operations.last : const <int>[];
+    final lastCompletedSelection = completedCount == 0
+        ? const <int>[]
+        : operations[completedCount - 1];
+    final run = ArrayRun.replay(
+      exercise,
+      operations.take(completedCount).toList(growable: false),
+    );
+    final range = current?['range'] is List
+        ? (current!['range'] as List).cast<int>()
+        : const <int>[];
+    final action = current?['action'] as String?;
+    final required = action == 'inspect' ? 1 : 2;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text(
+          current == null
+              ? 'Vetor · etapas concluídas'
+              : 'Etapa ${currentIndex + 1} de ${steps.length}',
+          style: const TextStyle(color: mint, fontWeight: FontWeight.w800),
+        ),
+        const SizedBox(height: 8),
+        Semantics(
+          label: 'Vetor atualizado por índice',
+          liveRegion: true,
+          child: SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: Row(
+              children: [
+                for (var index = 0; index < run.values.length; index++)
+                  Padding(
+                    padding: const EdgeInsets.only(right: 5),
+                    child: _ArrayCell(
+                      key: ValueKey('array-cell-$index'),
+                      index: index,
+                      value: run.values[index],
+                      range:
+                          range.length == 2 &&
+                          index >= range[0] &&
+                          index <= range[1],
+                      selected: selected.contains(index),
+                      emphasized: lastCompletedSelection.contains(index),
+                      onTap:
+                          current != null &&
+                              enabled &&
+                              selected.length < required &&
+                              !selected.contains(index)
+                          ? () => _selectArrayIndex(
+                              operations,
+                              completedCount,
+                              selected,
+                              index,
+                            )
+                          : null,
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        ),
+        const SizedBox(height: 11),
+        if (current != null) ...[
+          Text(
+            current['instruction'] as String,
+            style: const TextStyle(fontSize: 15, height: 1.25),
+          ),
+          const SizedBox(height: 6),
+          Text(
+            action == 'inspect'
+                ? 'Toque no índice que deseja consultar.'
+                : action == 'compare'
+                ? 'Toque em dois índices para compará-los.'
+                : 'Toque nos dois índices que deseja trocar.',
+            style: const TextStyle(color: muted),
+          ),
+        ] else ...[
+          const Text('Rastreamento pronto. Toque em Verificar para conferir.'),
+        ],
+        if (lastCompletedSelection.isNotEmpty)
+          Padding(
+            padding: const EdgeInsets.only(top: 8),
+            child: Text(
+              _arrayFeedback(
+                steps[completedCount - 1],
+                lastCompletedSelection,
+                run.values,
+              ),
+              style: const TextStyle(color: mint),
+            ),
+          ),
+        if (completedCount > 0 || selected.isNotEmpty)
+          Align(
+            alignment: Alignment.centerLeft,
+            child: TextButton.icon(
+              icon: const Icon(Icons.undo),
+              label: Text(
+                selected.isNotEmpty ? 'Desfazer seleção' : 'Desfazer etapa',
+              ),
+              onPressed: enabled
+                  ? () => widget.onChanged(
+                      selected.isNotEmpty
+                          ? [
+                              ...operations.take(completedCount),
+                              if (selected.length > 1)
+                                selected.sublist(0, selected.length - 1),
+                            ]
+                          : operations.sublist(0, completedCount - 1),
+                    )
+                  : null,
+            ),
+          ),
+        ExpansionTile(
+          tilePadding: EdgeInsets.zero,
+          title: const Text('Ver código Java'),
+          children: [CodePanel(code: exercise.code)],
+        ),
+      ],
+    );
+  }
+
+  bool _arrayOperationComplete(
+    List<Json> steps,
+    int index,
+    List<int> selected,
+  ) {
+    if (index >= steps.length) return true;
+    final required = steps[index]['action'] == 'inspect' ? 1 : 2;
+    return selected.length == required;
+  }
+
+  String _arrayFeedback(Json step, List<int> selected, List<int> values) {
+    final action = step['action'] as String;
+    if (action == 'inspect') {
+      final index = selected.single;
+      final target = exercise.data['target'];
+      return 'Índice $index contém ${values[index]}'
+          '${target == null ? '.' : ' · alvo: $target.'}';
+    }
+    final first = selected[0];
+    final second = selected[1];
+    if (action == 'compare') {
+      return 'Comparação · índice $first tem ${values[first]}, índice '
+          '$second tem ${values[second]}.';
+    }
+    return 'Troca aplicada aos índices $first e $second.';
+  }
+
+  void _selectArrayIndex(
+    List<List<int>> operations,
+    int completedCount,
+    List<int> selected,
+    int index,
+  ) {
+    widget.onChanged([
+      ...operations.take(completedCount),
+      [...selected, index],
+    ]);
   }
 
   Widget _buildParsons() {
@@ -491,7 +881,7 @@ class _ExerciseViewState extends State<ExerciseView> {
     );
   }
 
-  Widget _memoryBlock(String value, {String? label}) {
+  Widget _memoryBlock(String value, {String? label, String? description}) {
     return Container(
       constraints: const BoxConstraints(minWidth: 56),
       padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
@@ -511,7 +901,115 @@ class _ExerciseViewState extends State<ExerciseView> {
           ),
           if (label != null)
             Text(label, style: const TextStyle(color: mint, fontSize: 11)),
+          if (description != null)
+            Text(
+              description,
+              textAlign: TextAlign.center,
+              style: const TextStyle(color: muted, fontSize: 10),
+            ),
         ],
+      ),
+    );
+  }
+}
+
+class _MemoryChoice extends StatelessWidget {
+  const _MemoryChoice({
+    required this.label,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final String label;
+  final bool selected;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      button: true,
+      selected: selected,
+      label: label == 'null' ? 'null, nenhuma referência' : label,
+      child: OutlinedButton(
+        onPressed: onTap,
+        style: OutlinedButton.styleFrom(
+          minimumSize: const Size(48, 44),
+          backgroundColor: selected ? const Color(0xFF165143) : surface,
+          side: BorderSide(color: selected ? mint : border),
+          foregroundColor: Theme.of(context).colorScheme.onSurface,
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(9)),
+        ),
+        child: Text(label, style: const TextStyle(fontFamily: 'monospace')),
+      ),
+    );
+  }
+}
+
+class _ArrayCell extends StatelessWidget {
+  const _ArrayCell({
+    super.key,
+    required this.index,
+    required this.value,
+    required this.range,
+    required this.selected,
+    required this.emphasized,
+    required this.onTap,
+  });
+
+  final int index;
+  final int value;
+  final bool range;
+  final bool selected;
+  final bool emphasized;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final active = selected || emphasized;
+    final accent = selected ? amber : mint;
+    return Semantics(
+      button: onTap != null,
+      selected: active,
+      label: 'Índice $index, valor $value',
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(8),
+        child: Container(
+          constraints: const BoxConstraints(minWidth: 48, minHeight: 60),
+          padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 5),
+          decoration: BoxDecoration(
+            color: active
+                ? const Color(0xFF165143)
+                : range
+                ? const Color(0xFF283B42)
+                : surface,
+            border: Border.all(
+              color: active
+                  ? accent
+                  : range
+                  ? mint
+                  : border,
+              width: active ? 2 : 1,
+            ),
+            borderRadius: BorderRadius.circular(8),
+          ),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Text(
+                '[$index]',
+                style: const TextStyle(color: muted, fontSize: 11),
+              ),
+              Text(
+                value.toString(),
+                style: const TextStyle(
+                  fontFamily: 'monospace',
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }
