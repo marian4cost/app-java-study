@@ -314,7 +314,7 @@ class _ChoiceTile extends StatelessWidget {
       selected: selected,
       button: true,
       child: Material(
-        color: selected ? const Color(0xFF173C35) : surface,
+        color: selected ? accentSurface : surface,
         shape: shape,
         clipBehavior: Clip.antiAlias,
         child: InkWell(

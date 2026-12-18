@@ -52,8 +52,8 @@ void main() {
     expect(find.text('Mundo 1 concluído!'), findsOneWidget);
     await tester.tap(find.text('Continuar na trilha'));
     await tester.pumpAndSettle();
-    expect(find.text('Controle de Fluxo'), findsOneWidget);
-    expect(find.text('Mundo 2 · Mundo atual'), findsOneWidget);
+    expect(find.text('Controle de fluxo'), findsOneWidget);
+    expect(find.text('Novo Mundo · Mundo 2'), findsOneWidget);
     expect(
       find.byKey(ValueKey('trail.phase.${phases[3].id}')).hitTestable(),
       findsOneWidget,
@@ -216,7 +216,7 @@ void main() {
     expect(find.text('20'), findsOneWidget);
     await verify();
 
-    expect(find.text('Habilidades a reforçar'), findsOneWidget);
+    expect(find.text('HABILIDADES A REFORÇAR'), findsOneWidget);
     await tap('8\n3');
     await verify();
 

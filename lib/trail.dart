@@ -11,22 +11,16 @@ import 'exercise_view.dart';
 import 'lesson_content.dart';
 import 'lesson_screen.dart';
 import 'playground.dart';
+import 'placement_screen.dart';
 import 'progress_backup_panel.dart';
 import 'theme.dart';
 
 const _worldTitles = {
-  'fundamentos': 'Fundamentos e Lógica Pura',
-  'controle': 'Controle de Fluxo',
-  'poo': 'Modularização e POO',
-  'estaticas': 'Estruturas Lineares Estáticas',
+  'fundamentos': 'Fundamentos de programação',
+  'controle': 'Controle de fluxo',
+  'poo': 'Programação orientada a objetos',
+  'estaticas': 'Estruturas lineares estáticas',
   'ed1': 'Estruturas de Dados 1',
-};
-const _worldGoals = {
-  'fundamentos': 'Ler, guardar e transformar dados',
-  'controle': 'Decidir e repetir ações',
-  'poo': 'Organizar programas em classes e métodos',
-  'estaticas': 'Percorrer, buscar e ordenar vetores',
-  'ed1': 'Manipular pilhas, filas, listas e chamadas',
 };
 const _worldIcons = [
   Icons.terminal_rounded,
@@ -34,6 +28,20 @@ const _worldIcons = [
   Icons.view_in_ar_outlined,
   Icons.grid_view_rounded,
   Icons.layers_outlined,
+];
+const _worldColors = [
+  mint,
+  Color(0xFFA53C2C),
+  successInk,
+  Color(0xFF3B5786),
+  Color(0xFF6F4833),
+];
+const _worldSurfaces = [
+  accentSurface,
+  Color(0xFFF1D9CB),
+  successSurface,
+  Color(0xFFD9E7F3),
+  Color(0xFFECDFC9),
 ];
 const _goals = [10, 15, 25];
 
@@ -62,6 +70,11 @@ class _TrailState extends State<Trail> {
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted && _featured.worldId != _store.lessons.first.worldId) {
+        unawaited(_goToWorld(_featured.worldId));
+      }
+    });
     _lifecycle = AppLifecycleListener(
       onResume: () {
         unawaited(_refreshDailyReview());
@@ -99,7 +112,11 @@ class _TrailState extends State<Trail> {
   }
 
   LessonContent? get _nextLesson => _store.lessons
-      .where((lesson) => !_store.isComplete(lesson.id))
+      .where(
+        (lesson) =>
+            !_store.isComplete(lesson.id) &&
+            !_store.isPlacementWaived(lesson.id),
+      )
       .firstOrNull;
 
   Iterable<LessonContent> _phases(String world) =>
@@ -244,10 +261,13 @@ class _TrailState extends State<Trail> {
       showDragHandle: true,
       backgroundColor: surface,
       isScrollControlled: true,
+      useSafeArea: true,
       builder: (sheet) => SingleChildScrollView(
         child: _SheetBody(
           title: card['title'] as String,
-          subtitle: 'Cartão de Bolso · ${lesson.title}',
+          subtitle: _store.isComplete(lesson.id)
+              ? 'Cartão de Bolso · Offline'
+              : 'Cartão de Bolso · ${lesson.title}',
           child: _store.isComplete(lesson.id)
               ? Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -255,7 +275,10 @@ class _TrailState extends State<Trail> {
                     for (final line in (card['bullets'] as List).cast<String>())
                       Padding(
                         padding: const EdgeInsets.only(bottom: 9),
-                        child: Text('• $line'),
+                        child: Text(
+                          line,
+                          style: const TextStyle(fontSize: 16, height: 1.45),
+                        ),
                       ),
                     Text(
                       '${source['title']} · seção ${source['section']}'
@@ -319,13 +342,13 @@ class _TrailState extends State<Trail> {
                         width: double.infinity,
                         padding: const EdgeInsets.all(12),
                         decoration: BoxDecoration(
-                          color: Colors.black,
+                          color: successSurface,
                           borderRadius: BorderRadius.circular(10),
                         ),
                         child: SelectableText(
                           stdout.trimRight(),
                           style: const TextStyle(
-                            color: mint,
+                            color: successInk,
                             fontFamily: 'monospace',
                           ),
                         ),
@@ -422,8 +445,8 @@ class _TrailState extends State<Trail> {
       'Perfil',
     ];
     const icons = [
-      Icons.code_rounded,
-      Icons.lightbulb_outline_rounded,
+      Icons.route_outlined,
+      Icons.menu_book_outlined,
       Icons.terminal_rounded,
       Icons.person_outline_rounded,
     ];
@@ -437,23 +460,18 @@ class _TrailState extends State<Trail> {
         ),
         actions: [
           if (_tab == 0) ...[
-            IconButton(
-              tooltip: 'Ver Mundos',
-              onPressed: _showWorlds,
-              icon: const Icon(Icons.map_outlined, color: mint),
-            ),
             _Metric(
-              icon: Icons.local_fire_department_outlined,
+              icon: Icons.local_fire_department_rounded,
               label: 'Ofensiva',
-              value: _store.streak,
+              value: '${_store.streak}',
             ),
             const SizedBox(width: 10),
-            IconButton(
-              tooltip: 'Cartão de Bolso da fase',
-              onPressed: () => _showCard(_featured),
-              icon: const Icon(Icons.menu_book_outlined, color: mint),
+            _Metric(
+              icon: Icons.favorite_rounded,
+              label: 'Vidas',
+              value: '${_store.lives(_featured) ?? 5}/5',
             ),
-            const SizedBox(width: 5),
+            const SizedBox(width: 16),
           ],
         ],
       ),
@@ -475,7 +493,7 @@ class _TrailState extends State<Trail> {
           : NavigationBar(
               height: 68,
               backgroundColor: surface,
-              indicatorColor: const Color(0xFF185344),
+              indicatorColor: accentSurface,
               selectedIndex: _tab,
               onDestinationSelected: (index) => setState(() => _tab = index),
               destinations: [
@@ -486,53 +504,56 @@ class _TrailState extends State<Trail> {
     );
   }
 
-  Future<void> _showWorlds() async {
-    final worlds = _worldOrder.where((id) => _phases(id).isNotEmpty);
-    final activeWorld = _featured.worldId;
-    final target = await showModalBottomSheet<String>(
+  Future<void> _openPlacement(String world) async {
+    final pending = _store.placementPrerequisites(world);
+    if (pending.isEmpty) return;
+    final topics = pending.map((lesson) => lesson.worldId).toSet();
+    final start = await showDialog<bool>(
       context: context,
-      showDragHandle: true,
-      isScrollControlled: true,
-      useSafeArea: true,
-      builder: (sheet) => FractionallySizedBox(
-        heightFactor: .90,
-        child: ListView(
-          padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
-          children: [
-            Text('Mundos', style: Theme.of(sheet).textTheme.headlineSmall),
-            Text(
-              '${_store.completedPhases} de ${_store.lessons.length} fases concluídas',
-              style: const TextStyle(color: muted),
-            ),
-            const SizedBox(height: 12),
-            for (final id in worlds) ...[
-              Card(
-                color: surface,
-                child: ListTile(
-                  leading: Icon(
-                    id == activeWorld
-                        ? Icons.play_circle_outline
-                        : _worldIcons[_worldNumber(id) - 1],
-                    color: id == activeWorld ? mint : muted,
-                  ),
-                  title: Text(
-                    'Mundo ${_worldNumber(id)} · ${_worldTitles[id]}',
-                  ),
-                  subtitle: Text(
-                    '${_worldGoals[id]}\n${_worldProgress(id)}'
-                    '${id == activeWorld ? ' · Mundo atual' : ''}',
-                  ),
-                  trailing: const Icon(Icons.chevron_right),
-                  onTap: () => Navigator.pop(sheet, id),
-                ),
+      builder: (dialog) => AlertDialog(
+        icon: const Icon(Icons.assignment_outlined, color: amber),
+        title: Text(_worldTitles[world]!),
+        content: SingleChildScrollView(
+          child: ListBody(
+            children: [
+              const Text(
+                'Conteúdo da prova',
+                style: TextStyle(fontWeight: FontWeight.w800),
               ),
-              const SizedBox(height: 4),
+              for (final id in topics) Text(_worldTitles[id]!),
+              const SizedBox(height: 12),
+              const Text(
+                'Você começa com 5 vidas. Cada erro custa uma vida. '
+                'Chegue ao fim com pelo menos uma para liberar o Mundo.',
+              ),
             ],
-          ],
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialog),
+            child: const Text('Agora não'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(dialog, true),
+            child: const Text('Começar prova'),
+          ),
+        ],
+      ),
+    );
+    if (!mounted || start != true) return;
+    final passed = await Navigator.of(context).push<bool>(
+      MaterialPageRoute(
+        builder: (_) => PlacementScreen(
+          store: _store,
+          targetWorldId: world,
+          targetWorldTitle: _worldTitles[world]!,
         ),
       ),
     );
-    if (mounted && target != null) await _goToWorld(target);
+    if (!mounted) return;
+    setState(() {});
+    if (passed == true) await _goToWorld(world);
   }
 
   Duration get _scrollDuration => MediaQuery.disableAnimationsOf(context)
@@ -548,11 +569,12 @@ class _TrailState extends State<Trail> {
   String _worldProgress(String id) {
     final phases = _phases(id);
     final completed = phases.where((phase) => _store.isComplete(phase.id));
-    return '${completed.length} de ${phases.length} fases';
+    final waived = phases.where((phase) => _store.isPlacementWaived(phase.id));
+    final progress = '${completed.length} de ${phases.length} fases';
+    return waived.isEmpty ? progress : '$progress · ${waived.length} por prova';
   }
 
   Widget _buildMap() {
-    final next = _nextLesson;
     return Center(
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 570),
@@ -563,52 +585,13 @@ class _TrailState extends State<Trail> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              if (next != null) ...[
-                _buildResumeCard(next),
-                const SizedBox(height: 12),
-              ],
-              _dailyReviewTile(),
               for (final world in _worldOrder)
-                if (_phases(world).isNotEmpty) _buildWorldSection(world),
+                if (_phases(world).isNotEmpty) ...[
+                  _buildWorldSection(world),
+                  if (world == _featured.worldId) _dailyReviewTile(),
+                ],
             ],
           ),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildResumeCard(LessonContent next) {
-    final hasDraft = _store.draft(next) != null;
-    final phase = _phases(next.worldId).toList().indexOf(next) + 1;
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: surface,
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: border),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Text(
-              'Fase ${_worldNumber(next.worldId)}.$phase · '
-              '${hasDraft ? 'Em andamento' : 'Próxima lição'}',
-              style: const TextStyle(color: amber, fontWeight: FontWeight.w700),
-            ),
-            const SizedBox(height: 6),
-            Text(next.title, style: Theme.of(context).textTheme.titleLarge),
-            const SizedBox(height: 5),
-            Text(next.objective, style: const TextStyle(color: muted)),
-            const SizedBox(height: 12),
-            FilledButton(
-              key: const ValueKey('trail.continue'),
-              onPressed: () => _openLesson(next),
-              child: Text(
-                '${hasDraft ? 'Continuar lição' : 'Começar lição'} · ${next.minutes} min',
-              ),
-            ),
-          ],
         ),
       ),
     );
@@ -617,17 +600,20 @@ class _TrailState extends State<Trail> {
   Widget _buildWorldSection(String world) {
     final number = _worldNumber(world);
     final icon = _worldIcons[number - 1];
+    final accent = _worldColors[number - 1];
+    final tint = _worldSurfaces[number - 1];
     final lessons = _phases(world).toList(growable: false);
     final current = world == _featured.worldId;
-    final accessible = lessons.any((lesson) => _store.isUnlocked(lesson.id));
-    final marker = current
-        ? 'Mundo $number · Mundo atual'
-        : accessible
-        ? 'Mundo $number'
-        : 'A seguir · Mundo $number';
+    final available = _store.isUnlocked(lessons.first.id);
+    final marker = !available
+        ? 'A seguir · Mundo $number'
+        : current && number > 1
+        ? 'Novo Mundo · Mundo $number'
+        : 'Mundo $number';
+    final foreground = current ? onAccent : ink;
     return Padding(
       key: _worldMarkers[world],
-      padding: const EdgeInsets.only(top: 14, bottom: 12),
+      padding: const EdgeInsets.only(bottom: 18),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -635,51 +621,108 @@ class _TrailState extends State<Trail> {
             header: true,
             child: DecoratedBox(
               decoration: BoxDecoration(
-                border: Border(top: BorderSide(color: current ? mint : border)),
+                color: current ? accent : tint,
+                borderRadius: BorderRadius.circular(9),
               ),
               child: Padding(
-                padding: const EdgeInsets.only(top: 12, bottom: 12),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+                padding: const EdgeInsets.all(14),
+                child: Row(
                   children: [
-                    Text(
-                      marker,
-                      style: TextStyle(
-                        color: current ? mint : muted,
-                        fontSize: 13,
-                        fontWeight: FontWeight.w800,
+                    CircleAvatar(
+                      radius: 23,
+                      backgroundColor: current ? onAccent : accent,
+                      foregroundColor: current ? accent : onAccent,
+                      child: Icon(icon),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            marker,
+                            style: TextStyle(color: foreground, fontSize: 12),
+                          ),
+                          Text(
+                            _worldTitles[world]!,
+                            style: TextStyle(
+                              color: foreground,
+                              fontSize: 19,
+                              fontWeight: FontWeight.w800,
+                            ),
+                          ),
+                          Text(
+                            _worldProgress(world),
+                            style: TextStyle(color: foreground, fontSize: 12),
+                          ),
+                        ],
                       ),
-                    ),
-                    Text(
-                      _worldTitles[world]!,
-                      style: Theme.of(context).textTheme.titleLarge,
-                    ),
-                    const SizedBox(height: 3),
-                    Text(
-                      _worldProgress(world),
-                      style: const TextStyle(color: muted),
                     ),
                   ],
                 ),
               ),
             ),
           ),
-          for (final (i, lesson) in lessons.indexed)
+          const SizedBox(height: 6),
+          if (_store.isPlacementAvailable(world))
+            Align(
+              alignment: Alignment.centerLeft,
+              child: OutlinedButton.icon(
+                key: ValueKey('trail.placement.$world'),
+                onPressed: () => _openPlacement(world),
+                icon: const Icon(Icons.assignment_outlined),
+                label: Text('Prova para o Mundo $number'),
+              ),
+            ),
+          for (final (i, lesson) in lessons.indexed) ...[
+            if (i != 0)
+              ExcludeSemantics(
+                child: Align(
+                  alignment: Alignment.centerLeft,
+                  child: Padding(
+                    padding: const EdgeInsets.only(left: 39),
+                    child: Transform.rotate(
+                      angle: i.isOdd ? -.63 : .63,
+                      child: Container(height: 16, width: 2, color: border),
+                    ),
+                  ),
+                ),
+              ),
             Padding(
               key: _phaseMarkers.putIfAbsent(lesson.id, GlobalKey.new),
-              padding: EdgeInsets.only(left: i.isOdd ? 22 : 0, bottom: 6),
+              padding: EdgeInsets.only(left: i.isOdd ? 24 : 0),
               child: _TrailNode(
                 key: ValueKey('trail.phase.${lesson.id}'),
                 title: lesson.title,
                 icon: icon,
+                accent: accent,
+                tint: tint,
+                current: lesson.id == _nextLesson?.id,
                 locked: !_store.isUnlocked(lesson.id),
                 complete: _store.isComplete(lesson.id),
+                waived: _store.isPlacementWaived(lesson.id),
                 inProgress:
                     !_store.isComplete(lesson.id) &&
                     _store.draft(lesson) != null,
                 onPressed: () => _showTopic(lesson, i + 1),
               ),
             ),
+            if (lesson.id == _nextLesson?.id)
+              Align(
+                alignment: Alignment.centerLeft,
+                child: Padding(
+                  padding: const EdgeInsets.only(left: 56),
+                  child: FilledButton(
+                    key: const ValueKey('trail.continue'),
+                    onPressed: () => _openLesson(lesson),
+                    style: FilledButton.styleFrom(backgroundColor: accent),
+                    child: Text(
+                      '${_store.draft(lesson) == null ? 'Começar lição' : 'Continuar lição'} · ${lesson.minutes} min',
+                    ),
+                  ),
+                ),
+              ),
+          ],
         ],
       ),
     );
@@ -902,7 +945,7 @@ class _Metric extends StatelessWidget {
 
   final IconData icon;
   final String label;
-  final int value;
+  final String value;
 
   @override
   Widget build(BuildContext context) {
@@ -913,7 +956,7 @@ class _Metric extends StatelessWidget {
         children: [
           Icon(icon, color: amber, size: 20),
           const SizedBox(width: 4),
-          Text('$value', style: const TextStyle(fontWeight: FontWeight.w800)),
+          Text(value, style: const TextStyle(fontWeight: FontWeight.w800)),
         ],
       ),
     );
@@ -963,24 +1006,34 @@ class _TrailNode extends StatelessWidget {
     super.key,
     required this.title,
     required this.icon,
+    required this.accent,
+    required this.tint,
+    required this.current,
     required this.locked,
     required this.complete,
+    required this.waived,
     required this.inProgress,
     required this.onPressed,
   });
 
   final String title;
   final IconData icon;
+  final Color accent;
+  final Color tint;
+  final bool current;
   final bool locked;
   final bool complete;
+  final bool waived;
   final bool inProgress;
   final VoidCallback onPressed;
 
   @override
   Widget build(BuildContext context) {
-    final accent = locked ? border : mint;
+    final nodeColor = locked ? border : accent;
     final status = complete
         ? 'Concluída'
+        : waived
+        ? 'Liberada por prova'
         : locked
         ? 'Bloqueada'
         : inProgress
@@ -1002,19 +1055,28 @@ class _TrailNode extends StatelessWidget {
                 width: 51,
                 height: 54,
                 child: CustomPaint(
-                  painter: _Hexagon(outline: accent, complete: inProgress),
+                  painter: _Hexagon(
+                    outline: nodeColor,
+                    fill: current && !locked
+                        ? accent
+                        : locked
+                        ? surface
+                        : tint,
+                  ),
                   child: Center(
                     child: Icon(
                       complete
                           ? Icons.check_rounded
                           : locked
                           ? Icons.lock_outline_rounded
+                          : current
+                          ? Icons.play_arrow_rounded
                           : icon,
-                      color: inProgress
-                          ? ink
+                      color: current && !locked
+                          ? onAccent
                           : locked
                           ? muted
-                          : mint,
+                          : accent,
                       size: 21,
                     ),
                   ),
@@ -1046,9 +1108,9 @@ class _TrailNode extends StatelessWidget {
 }
 
 class _Hexagon extends CustomPainter {
-  const _Hexagon({required this.outline, required this.complete});
+  const _Hexagon({required this.outline, required this.fill});
   final Color outline;
-  final bool complete;
+  final Color fill;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -1066,7 +1128,7 @@ class _Hexagon extends CustomPainter {
       path.shift(const Offset(0, 4)),
       Paint()..color = outline.withValues(alpha: .28),
     );
-    canvas.drawPath(path, Paint()..color = complete ? mint : surface);
+    canvas.drawPath(path, Paint()..color = fill);
     canvas.drawPath(
       path,
       Paint()
@@ -1078,5 +1140,5 @@ class _Hexagon extends CustomPainter {
 
   @override
   bool shouldRepaint(_Hexagon old) =>
-      outline != old.outline || complete != old.complete;
+      outline != old.outline || fill != old.fill;
 }

@@ -35,7 +35,7 @@ void main() {
     await tap('Começando agora');
     await tap('Começar');
 
-    expect(find.text('Fundamentos e Lógica Pura'), findsOneWidget);
+    expect(find.text('Fundamentos de programação'), findsOneWidget);
     expect(find.byType(NavigationDestination), findsNWidgets(4));
     expect(find.text('Ranking'), findsNothing);
     await tap(course.lessons[1].title);

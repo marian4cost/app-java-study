@@ -13,12 +13,21 @@ void main() {
     expect(find.text('INÍCIO'), findsOneWidget);
     expect(find.text('FIM'), findsOneWidget);
     expect(find.text('Slots físicos'), findsOneWidget);
+    expect(
+      find.text('Queue<Integer> fila = new ArrayDeque<>();'),
+      findsOneWidget,
+    );
     await tester.tap(find.widgetWithText(OutlinedButton, 'enqueue(33)'));
     await tester.pumpAndSettle();
+    expect(find.text('fila.add(33);'), findsOneWidget);
     expect(find.text('[1] 33'), findsOneWidget);
     await tester.tap(find.widgetWithText(OutlinedButton, 'dequeue()'));
     await tester.pumpAndSettle();
 
+    expect(
+      find.text('Integer removido = fila.remove();'),
+      findsOneWidget,
+    );
     expect(find.text('dequeue() → 11'), findsOneWidget);
     expect(find.text('[0] 22'), findsOneWidget);
     expect(find.text('[2] ·'), findsOneWidget);
@@ -37,6 +46,7 @@ void main() {
 
     await tester.tap(find.widgetWithText(OutlinedButton, 'c.prox ← a'));
     await tester.pumpAndSettle();
+    expect(find.text('c.prox = a;'), findsOneWidget);
     await tester.tap(find.widgetWithText(OutlinedButton, 'head → c'));
     await tester.pumpAndSettle();
     expect(find.text('c → a'), findsOneWidget);
@@ -55,6 +65,7 @@ void main() {
 
     await tester.tap(find.widgetWithText(OutlinedButton, 'fatorial(3)'));
     await tester.pumpAndSettle();
+    expect(find.text('int parcial = fatorial(3);'), findsOneWidget);
     await tester.tap(find.widgetWithText(OutlinedButton, 'fatorial(2)'));
     await tester.pumpAndSettle();
     await tester.tap(find.widgetWithText(OutlinedButton, 'fatorial(1)'));

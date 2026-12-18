@@ -217,74 +217,87 @@ class _PlaygroundState extends State<Playground> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Wrap(
-              alignment: WrapAlignment.spaceBetween,
-              crossAxisAlignment: WrapCrossAlignment.center,
-              spacing: 2,
-              runSpacing: 0,
-              children: [
-                ValueListenableBuilder(
-                  valueListenable: _editor,
-                  builder: (context, value, _) {
-                    final waiting = _running || _debouncing;
-                    final execute = waiting || value.text.trim().isEmpty
-                        ? null
-                        : _run;
-                    const icon = Icon(Icons.play_arrow_rounded, size: 18);
-                    return keyboardOpen
-                        ? IconButton.filled(
-                            tooltip: waiting
-                                ? 'Executando…'
-                                : 'Executar no servidor',
-                            onPressed: execute,
-                            icon: icon,
-                          )
-                        : FilledButton.icon(
-                            onPressed: execute,
-                            icon: icon,
-                            label: Text(waiting ? 'Executando…' : 'EXECUTAR'),
-                            style: FilledButton.styleFrom(
-                              minimumSize: const Size(48, 42),
-                            ),
+            DecoratedBox(
+              decoration: BoxDecoration(
+                color: accentSurface,
+                borderRadius: BorderRadius.circular(6),
+              ),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 2),
+                child: Wrap(
+                  alignment: WrapAlignment.spaceBetween,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  spacing: 2,
+                  runSpacing: 0,
+                  children: [
+                    ValueListenableBuilder(
+                      valueListenable: _editor,
+                      builder: (context, value, _) {
+                        final waiting = _running || _debouncing;
+                        final execute = waiting || value.text.trim().isEmpty
+                            ? null
+                            : _run;
+                        const icon = Icon(Icons.play_arrow_rounded, size: 18);
+                        return keyboardOpen
+                            ? IconButton.filled(
+                                tooltip: waiting
+                                    ? 'Executando…'
+                                    : 'Executar no servidor',
+                                onPressed: execute,
+                                icon: icon,
+                              )
+                            : FilledButton.icon(
+                                onPressed: execute,
+                                icon: icon,
+                                label: Text(
+                                  waiting ? 'Executando…' : 'EXECUTAR',
+                                ),
+                                style: FilledButton.styleFrom(
+                                  minimumSize: const Size(48, 42),
+                                ),
+                              );
+                      },
+                    ),
+                    IconButton(
+                      tooltip: 'Entrada padrão',
+                      isSelected: _showInput,
+                      onPressed: _running || _debouncing
+                          ? null
+                          : () => setState(() => _showInput = !_showInput),
+                      icon: const Icon(Icons.input_rounded, size: 21),
+                      color: _showInput ? mint : muted,
+                    ),
+                    IconButton(
+                      tooltip: 'Copiar código',
+                      onPressed: () async {
+                        await Clipboard.setData(
+                          ClipboardData(text: _editor.text),
+                        );
+                        if (context.mounted) {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            const SnackBar(content: Text('Código copiado.')),
                           );
-                  },
+                        }
+                      },
+                      icon: const Icon(Icons.copy_outlined, size: 20),
+                    ),
+                    if (_previousDraft != null)
+                      IconButton(
+                        tooltip: 'Restaurar rascunho anterior',
+                        onPressed: _running || _debouncing
+                            ? null
+                            : () => setState(() {
+                                final previous = _previousDraft!;
+                                _previousDraft = null;
+                                _applySample(previous);
+                                _hasLocalEdits = true;
+                                unawaited(_saveCode(previous.code));
+                              }),
+                        icon: const Icon(Icons.undo_rounded, size: 20),
+                      ),
+                  ],
                 ),
-                IconButton(
-                  tooltip: 'Entrada padrão',
-                  isSelected: _showInput,
-                  onPressed: _running || _debouncing
-                      ? null
-                      : () => setState(() => _showInput = !_showInput),
-                  icon: const Icon(Icons.input_rounded, size: 21),
-                  color: _showInput ? mint : muted,
-                ),
-                IconButton(
-                  tooltip: 'Copiar código',
-                  onPressed: () async {
-                    await Clipboard.setData(ClipboardData(text: _editor.text));
-                    if (context.mounted) {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(content: Text('Código copiado.')),
-                      );
-                    }
-                  },
-                  icon: const Icon(Icons.copy_outlined, size: 20),
-                ),
-                if (_previousDraft != null)
-                  IconButton(
-                    tooltip: 'Restaurar rascunho anterior',
-                    onPressed: _running || _debouncing
-                        ? null
-                        : () => setState(() {
-                            final previous = _previousDraft!;
-                            _previousDraft = null;
-                            _applySample(previous);
-                            _hasLocalEdits = true;
-                            unawaited(_saveCode(previous.code));
-                          }),
-                    icon: const Icon(Icons.undo_rounded, size: 20),
-                  ),
-              ],
+              ),
             ),
             if (!keyboardOpen) _buildExecutionDisclosure(),
             if (_showInput)
@@ -305,7 +318,28 @@ class _PlaygroundState extends State<Playground> {
               ),
             Expanded(
               key: const ValueKey('playground.code-region'),
-              child: _buildEditor(),
+              child: Stack(
+                fit: StackFit.expand,
+                children: [
+                  Padding(
+                    padding: EdgeInsets.only(top: keyboardOpen ? 0 : 28),
+                    child: _buildEditor(),
+                  ),
+                  if (!keyboardOpen)
+                    const Positioned(
+                      top: 2,
+                      left: 8,
+                      child: Text(
+                        'MAIN.JAVA',
+                        style: TextStyle(
+                          color: mint,
+                          fontSize: 11,
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                    ),
+                ],
+              ),
             ),
             const SizedBox(height: 4),
             _buildTokens(),
@@ -371,9 +405,7 @@ class _PlaygroundState extends State<Playground> {
                                     _editorPadding.horizontal)
                                 .clamp(1, double.infinity)
                                 .toDouble(),
-                        style: _codeStyle.copyWith(
-                          color: Theme.of(context).colorScheme.onSurface,
-                        ),
+                        style: _codeStyle.copyWith(color: codeForeground),
                         textScaler: scaler,
                         inset: _editorPadding.top,
                       ),
@@ -398,9 +430,11 @@ class _PlaygroundState extends State<Playground> {
                   textAlignVertical: TextAlignVertical.top,
                   maxLines: null,
                   expands: true,
-                  style: _codeStyle,
+                  cursorColor: codeForeground,
+                  style: _codeStyle.copyWith(color: codeForeground),
                   decoration: const InputDecoration(
                     hintText: 'Escreva seu código Java…',
+                    hintStyle: TextStyle(color: Color(0xFFBCC4C1)),
                     contentPadding: _editorPadding,
                     border: InputBorder.none,
                   ),
@@ -447,7 +481,7 @@ class _PlaygroundState extends State<Playground> {
       margin: const EdgeInsets.only(top: 4),
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
       decoration: BoxDecoration(
-        color: Colors.black,
+        color: result?.status == 3 ? successSurface : surface,
         border: Border.all(color: border),
         borderRadius: BorderRadius.circular(10),
       ),
@@ -487,7 +521,7 @@ class _PlaygroundState extends State<Playground> {
                   Text(
                     result.summary,
                     style: TextStyle(
-                      color: result.status == 3 ? mint : errorColor,
+                      color: result.status == 3 ? successInk : errorColor,
                     ),
                   ),
                   if (result.stdout.isNotEmpty)

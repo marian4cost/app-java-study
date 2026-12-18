@@ -38,7 +38,12 @@ class CodePanel extends StatelessWidget {
                       .indexed)
                 TextSpan(
                   text: span.$2,
-                  style: TextStyle(color: span.$1.isOdd ? amber : null),
+                  style: span.$1.isOdd
+                      ? const TextStyle(
+                          color: codeForeground,
+                          fontWeight: FontWeight.w700,
+                        )
+                      : null,
                 ),
             ],
           ),
@@ -46,6 +51,7 @@ class CodePanel extends StatelessWidget {
             fontFamily: 'monospace',
             fontSize: 13,
             height: 1.45,
+            color: codeForeground,
           ),
         ),
       ),
@@ -652,7 +658,11 @@ class _ExerciseViewState extends State<ExerciseView> {
           alignment: PlaceholderAlignment.middle,
           child: ActionChip(
             label: Text(label ?? 'lacuna ${slots.indexOf(slot) + 1}'),
-            backgroundColor: slot == active ? const Color(0xFF165143) : surface,
+            backgroundColor: slot == active ? accentSurface : surface,
+            side: BorderSide(color: slot == active ? mint : border),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(9),
+            ),
             onPressed: enabled
                 ? () {
                     setState(() => _activeSlot = slot);
@@ -679,7 +689,11 @@ class _ExerciseViewState extends State<ExerciseView> {
           ),
           child: Text.rich(
             TextSpan(children: spans),
-            style: const TextStyle(fontFamily: 'monospace', fontSize: 13),
+            style: const TextStyle(
+              fontFamily: 'monospace',
+              fontSize: 13,
+              color: codeForeground,
+            ),
           ),
         ),
         const SizedBox(height: 14),
@@ -691,6 +705,11 @@ class _ExerciseViewState extends State<ExerciseView> {
             for (final token in tokens)
               ActionChip(
                 label: Text(token['text'] as String),
+                backgroundColor: surface,
+                side: const BorderSide(color: border),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(9),
+                ),
                 onPressed:
                     enabled &&
                         active != null &&
@@ -733,17 +752,36 @@ class _ExerciseViewState extends State<ExerciseView> {
         : isQueue
         ? _QueueLine(values: values)
         : _memoryDiagram(structure, ordered);
+    final lastAction = sequence.isEmpty
+        ? null
+        : actions.cast<Json?>().firstWhere(
+            (action) => action?['id'] == sequence.last,
+            orElse: () => null,
+          );
+    final javaLine = _memoryJavaLine(structure, lastAction, run);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Container(
-          padding: const EdgeInsets.all(12),
+          padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
-            color: codeBackground,
-            borderRadius: BorderRadius.circular(12),
+            color: surface,
+            borderRadius: BorderRadius.circular(18),
+            border: Border.all(color: border),
           ),
           child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
+              Text(
+                lastAction == null ? 'ESTADO INICIAL' : 'ESTADO ATUALIZADO',
+                style: const TextStyle(
+                  color: muted,
+                  fontFamily: 'monospace',
+                  fontWeight: FontWeight.w700,
+                  letterSpacing: .4,
+                ),
+              ),
+              const SizedBox(height: 14),
               if (isQueue)
                 diagram
               else
@@ -762,18 +800,68 @@ class _ExerciseViewState extends State<ExerciseView> {
                     child: diagram,
                   ),
                 ),
-              const SizedBox(height: 8),
+              const SizedBox(height: 12),
               Semantics(
                 liveRegion: true,
-                child: Text(run.status, textAlign: TextAlign.center),
+                child: Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    color: background,
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Text(run.status, textAlign: TextAlign.center),
+                ),
               ),
             ],
           ),
         ),
+        const SizedBox(height: 12),
+        _stackJavaLine(javaLine),
         const SizedBox(height: 10),
         ..._memoryControls(actions, undoLabel: 'Desfazer'),
       ],
     );
+  }
+
+  String _memoryJavaLine(String structure, Json? action, MemoryRun run) {
+    final op = action?['op'] as String?;
+    final value = action?['value'];
+    if (op == null) {
+      return switch (structure) {
+        'queue' => 'Queue<Integer> fila = new ArrayDeque<>();',
+        'linked_list' => 'No head = null;',
+        'call_stack' => 'int resultado = fatorial(3);',
+        _ => 'Estrutura<Integer> dados = new Estrutura<>();',
+      };
+    }
+    if (op == 'push') return 'pilha.push($value);';
+    if (op == 'pop') return 'Integer removido = pilha.pop();';
+    if (op == 'peek') {
+      return structure == 'queue'
+          ? 'Integer inicio = fila.peek();'
+          : 'Integer topo = pilha.peek();';
+    }
+    if (op == 'enqueue') return 'fila.add($value);';
+    if (op == 'dequeue') {
+      return 'Integer removido = fila.remove();';
+    }
+    if (op == 'inserirInicio') return 'lista.inserirInicio($value);';
+    if (op == 'inserirFim') return 'lista.inserirFim($value);';
+    if (op == 'removerInicio') {
+      return 'Integer removido = lista.removerInicio();';
+    }
+    if (op == 'setHead') return 'head = ${action!['target']};';
+    if (op == 'setNext') {
+      return '${action!['node']}.prox = ${action['target']};';
+    }
+    if (op == 'startCursor') return 'No atual = head;';
+    if (op == 'advanceCursor') return 'atual = atual.prox;';
+    if (op == 'call') return 'int parcial = fatorial($value);';
+    if (op == 'return') {
+      return 'return ${run.returns.lastOrNull ?? 'resultado'};';
+    }
+    return '/* $op */';
   }
 
   List<Widget> _memoryControls(
@@ -917,7 +1005,7 @@ class _ExerciseViewState extends State<ExerciseView> {
                                   alignment: Alignment.center,
                                   decoration: BoxDecoration(
                                     color: index == 0
-                                        ? const Color(0xFF203E37)
+                                        ? accentSurface
                                         : background,
                                     borderRadius: BorderRadius.circular(12),
                                     border: Border.all(
@@ -927,7 +1015,7 @@ class _ExerciseViewState extends State<ExerciseView> {
                                   child: Text(
                                     '$value',
                                     style: TextStyle(
-                                      color: index == 0 ? mint : null,
+                                      color: index == 0 ? mint : ink,
                                       fontSize: 24,
                                       fontFamily: 'monospace',
                                       fontWeight: FontWeight.w700,
@@ -1013,20 +1101,23 @@ class _ExerciseViewState extends State<ExerciseView> {
       children: [
         const Text(
           'JAVA',
-          style: TextStyle(color: muted, fontWeight: FontWeight.w700),
+          style: TextStyle(color: codeForeground, fontWeight: FontWeight.w700),
         ),
         const SizedBox(height: 8),
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 7),
           decoration: BoxDecoration(
-            color: const Color(0xFF153B32),
+            color: codeBackground,
             borderRadius: BorderRadius.circular(7),
           ),
           child: Row(
             children: [
               const Text(
                 '1',
-                style: TextStyle(color: muted, fontFamily: 'monospace'),
+                style: TextStyle(
+                  color: codeForeground,
+                  fontFamily: 'monospace',
+                ),
               ),
               const SizedBox(width: 12),
               Expanded(
@@ -1035,7 +1126,7 @@ class _ExerciseViewState extends State<ExerciseView> {
                   child: Text(
                     code,
                     style: const TextStyle(
-                      color: Color(0xFF8EF0BF),
+                      color: codeForeground,
                       fontFamily: 'monospace',
                       fontSize: 14,
                     ),
@@ -1262,12 +1353,12 @@ class _ExerciseViewState extends State<ExerciseView> {
 
   Widget _memoryBlock(String value, {String? label, String? description}) {
     return Container(
-      constraints: const BoxConstraints(minWidth: 56),
-      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
+      constraints: const BoxConstraints(minWidth: 64, minHeight: 52),
+      padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 8),
       decoration: BoxDecoration(
-        color: label != null ? const Color(0xFF165143) : surface,
+        color: label != null ? accentSurface : background,
         border: Border.all(color: label != null ? mint : border),
-        borderRadius: BorderRadius.circular(6),
+        borderRadius: BorderRadius.circular(12),
       ),
       child: Column(
         children: [
@@ -1420,7 +1511,7 @@ class _MemoryChoice extends StatelessWidget {
         onPressed: onTap,
         style: OutlinedButton.styleFrom(
           minimumSize: const Size(48, 44),
-          backgroundColor: selected ? const Color(0xFF165143) : surface,
+          backgroundColor: selected ? accentSurface : surface,
           side: BorderSide(color: selected ? mint : border),
           foregroundColor: Theme.of(context).colorScheme.onSurface,
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(9)),
@@ -1465,9 +1556,9 @@ class _ArrayCell extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 5),
           decoration: BoxDecoration(
             color: active
-                ? const Color(0xFF165143)
+                ? accentSurface
                 : range
-                ? const Color(0xFF283B42)
+                ? accentSurface
                 : surface,
             border: Border.all(
               color: active
@@ -1517,18 +1608,20 @@ class _Choice extends StatelessWidget {
       padding: const EdgeInsets.only(bottom: 6),
       child: Semantics(
         selected: selected,
+        button: true,
+        label: label,
         child: OutlinedButton(
           onPressed: onTap,
           style: OutlinedButton.styleFrom(
             alignment: Alignment.centerLeft,
-            padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 10),
-            minimumSize: const Size(48, 48),
+            padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 12),
+            minimumSize: const Size(48, 54),
             side: BorderSide(color: selected ? mint : border),
-            backgroundColor: selected ? const Color(0xFF173C35) : surface,
+            backgroundColor: selected ? accentSurface : surface,
             foregroundColor: Theme.of(context).colorScheme.onSurface,
             disabledForegroundColor: muted,
             shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(10),
+              borderRadius: BorderRadius.circular(14),
             ),
           ),
           child: Text(

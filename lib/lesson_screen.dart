@@ -315,7 +315,7 @@ class _LessonScreenState extends State<LessonScreen> {
                         Icons.favorite_rounded,
                         size: 17,
                         color: index < _lives
-                            ? const Color(0xFFFF6680)
+                            ? errorColor
                             : border,
                       ),
                   ],
@@ -391,7 +391,7 @@ class _LessonScreenState extends State<LessonScreen> {
                       .clamp(8, box.maxWidth)
                       .toDouble(),
                   decoration: const BoxDecoration(
-                    gradient: LinearGradient(colors: [Color(0xFF278DFF), mint]),
+                    gradient: LinearGradient(colors: [mint, amber]),
                   ),
                 ),
               ],
@@ -411,42 +411,61 @@ class _LessonScreenState extends State<LessonScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text(
-          _lesson.title,
-          style: const TextStyle(color: mint, fontWeight: FontWeight.w800),
-        ),
-        const SizedBox(height: 8),
-        Text(
-          card['title'] as String,
-          style: Theme.of(
-            context,
-          ).textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w900),
-        ),
-        const SizedBox(height: 10),
-        Text.rich(
-          TextSpan(
+        Container(
+          padding: const EdgeInsets.fromLTRB(16, 15, 16, 17),
+          decoration: BoxDecoration(
+            color: surface,
+            borderRadius: BorderRadius.circular(18),
+            border: Border.all(color: border),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              for (final span
-                  in text
-                      .splitMapJoin(
-                        terms,
-                        onMatch: (match) => '\u0001${match[0]}\u0001',
-                        onNonMatch: (segment) => segment,
-                      )
-                      .split('\u0001')
-                      .indexed)
-                TextSpan(
-                  text: span.$2,
-                  style: span.$1.isOdd
-                      ? const TextStyle(
-                          color: amber,
-                          fontWeight: FontWeight.w800,
-                        )
-                      : null,
+              Text(
+                _lesson.title.toUpperCase(),
+                style: const TextStyle(
+                  color: mint,
+                  fontSize: 12,
+                  letterSpacing: .7,
+                  fontWeight: FontWeight.w800,
                 ),
+              ),
+              const SizedBox(height: 8),
+              Text(
+                card['title'] as String,
+                style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                  fontWeight: FontWeight.w900,
+                  height: 1.12,
+                ),
+              ),
+              const SizedBox(height: 11),
+              Text.rich(
+                TextSpan(
+                  children: [
+                    for (final span
+                        in text
+                            .splitMapJoin(
+                              terms,
+                              onMatch: (match) => '\u0001${match[0]}\u0001',
+                              onNonMatch: (segment) => segment,
+                            )
+                            .split('\u0001')
+                            .indexed)
+                      TextSpan(
+                        text: span.$2,
+                        style: span.$1.isOdd
+                            ? const TextStyle(
+                                color: amber,
+                                fontWeight: FontWeight.w800,
+                              )
+                            : null,
+                      ),
+                  ],
+                ),
+                style: const TextStyle(fontSize: 16, height: 1.4),
+              ),
             ],
           ),
-          style: const TextStyle(fontSize: 17, height: 1.35),
         ),
         const SizedBox(height: 15),
         Row(
@@ -501,14 +520,17 @@ class _LessonScreenState extends State<LessonScreen> {
         const SizedBox(height: 6),
         DecoratedBox(
           decoration: BoxDecoration(
-            color: Colors.black,
+            color: codeBackground,
             borderRadius: BorderRadius.circular(10),
           ),
           child: Padding(
             padding: const EdgeInsets.all(12),
             child: Text(
               (card['stdout'] as String).trimRight(),
-              style: const TextStyle(fontFamily: 'monospace', color: mint),
+              style: const TextStyle(
+                fontFamily: 'monospace',
+                color: codeForeground,
+              ),
             ),
           ),
         ),
@@ -606,19 +628,37 @@ class _LessonScreenState extends State<LessonScreen> {
           ],
         ),
         const SizedBox(height: 14),
-        Text(
-          _reviewing ? 'Habilidades a reforçar' : exercise.type.label,
-          style: const TextStyle(color: mint, fontWeight: FontWeight.w800),
-        ),
-        const SizedBox(height: 6),
-        Semantics(
-          header: true,
-          child: Text(
-            exercise.prompt,
-            style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-              fontWeight: FontWeight.w900,
-              height: 1.12,
-            ),
+        Container(
+          padding: const EdgeInsets.fromLTRB(16, 14, 16, 16),
+          decoration: BoxDecoration(
+            color: surface,
+            borderRadius: BorderRadius.circular(18),
+            border: Border.all(color: border),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(
+                _reviewing ? 'HABILIDADES A REFORÇAR' : exercise.type.label,
+                style: const TextStyle(
+                  color: mint,
+                  fontWeight: FontWeight.w800,
+                  fontSize: 12,
+                  letterSpacing: .5,
+                ),
+              ),
+              const SizedBox(height: 7),
+              Semantics(
+                header: true,
+                child: Text(
+                  exercise.prompt,
+                  style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                    fontWeight: FontWeight.w900,
+                    height: 1.12,
+                  ),
+                ),
+              ),
+            ],
           ),
         ),
         const SizedBox(height: 16),
