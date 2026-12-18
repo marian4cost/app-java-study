@@ -161,7 +161,13 @@ class _PlacementScreenState extends State<PlacementScreen> {
             onPressed: _busy ? null : () => Navigator.maybePop(context),
             icon: const Icon(Icons.close_rounded),
           ),
-          title: Text(widget.targetWorldTitle),
+          titleSpacing: 8,
+          title: Text(
+            widget.targetWorldTitle,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: Theme.of(context).textTheme.titleMedium,
+          ),
           actions: [
             Padding(
               padding: const EdgeInsets.only(right: 16),
@@ -254,7 +260,7 @@ class _PlacementScreenState extends State<PlacementScreen> {
                     const SizedBox(width: 8),
                     Expanded(
                       child: Text(
-                        'FASE ${worldNumber ?? item.lesson.worldId} · ${item.lesson.title}',
+                        'MUNDO ${worldNumber ?? item.lesson.worldId} · ${item.lesson.title}',
                         style: TextStyle(
                           color: amber,
                           fontSize: 12,
