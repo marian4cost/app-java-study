@@ -499,8 +499,17 @@ class CourseStore {
   bool isUnlocked(String lessonId) {
     final index = lessons.indexWhere((lesson) => lesson.id == lessonId);
     if (index < 0 || isComplete(lessonId)) return index >= 0;
+    final worldId = lessons[index].worldId;
+    final firstInWorld = lessons.indexWhere(
+      (lesson) => lesson.worldId == worldId,
+    );
+    // The pilot shipped with the first ED1 lesson already available.
+    // Keep learners who completed it able to continue in that world.
+    final firstPrerequisite = isComplete(lessons[firstInWorld].id)
+        ? firstInWorld
+        : 0;
     return lessons
-        .take(index)
+        .getRange(firstPrerequisite, index)
         .every(
           (lesson) => isComplete(lesson.id) || _isWorldWaived(lesson.worldId),
         );

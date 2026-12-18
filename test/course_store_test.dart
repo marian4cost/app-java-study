@@ -72,6 +72,29 @@ void main() {
       await directory.delete(recursive: true);
     });
 
+    test(
+      'legacy Pilhas completion unlocks Filas with earlier worlds pending',
+      () async {
+        final catalog = [lessons[2], lessons[0], lessons[1]];
+        final store = await CourseStore.open(
+          factory: factory,
+          path: path,
+          lessons: catalog,
+        );
+        addTearDown(store.close);
+
+        expect(store.isUnlocked('pilhas-lifo'), isFalse);
+        expect(store.isUnlocked('filas-fifo'), isFalse);
+
+        await store.complete(catalog[1]);
+
+        expect(store.isUnlocked('filas-fifo'), isTrue);
+        expect(store.isComplete('intro-java'), isFalse);
+        expect(store.isPlacementWaived('intro-java'), isFalse);
+        expect(store.completedPhases, 1);
+      },
+    );
+
     test('placement bypasses prerequisites without completion or XP', () async {
       LessonContent inWorld(String world, String id, String phase, int pos) {
         final data = Map<String, dynamic>.of(lessons.first.data)
