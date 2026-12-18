@@ -112,6 +112,25 @@ void main() {
       await destination.close();
     },
   );
+
+  test(
+    'backup preserves placement waivers independently of completion',
+    () async {
+      final original = await openStore('placement-source');
+      addTearDown(original.close);
+      await original.passPlacement('fundamentos');
+      final exported = await ProgressBackupService(original).exportJson();
+
+      final restored = await openStore('placement-target');
+      addTearDown(restored.close);
+      final service = ProgressBackupService(restored);
+      await service.restore(service.previewJson(exported));
+
+      expect(restored.placedWorlds, ['fundamentos']);
+      expect(restored.isPlacementWaived('pilhas-lifo'), isTrue);
+      expect(restored.isComplete('pilhas-lifo'), isFalse);
+    },
+  );
   test('QA-07 reverte toda a importação se uma gravação falhar', () async {
     final source = await openStore('source');
     addTearDown(source.close);

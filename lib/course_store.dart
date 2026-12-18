@@ -12,7 +12,7 @@ class CourseStore {
   late final List<LessonContent> _lessons;
   List<LessonContent> get lessons => _lessons;
 
-  static const _schemaVersion = 3;
+  static const _schemaVersion = 4;
   static const _stateId = 1;
 
   static Future<CourseStore> open({
@@ -41,6 +41,9 @@ class CourseStore {
           if (oldVersion < 3) {
             await _upgradeToThree(db);
           }
+          if (oldVersion < 4) {
+            await _createPlacementTable(db);
+          }
         },
       ),
     );
@@ -62,6 +65,7 @@ class CourseStore {
       await store._migrateLegacy(legacyProgress, legacyGoal, legacyDraft);
       await store.refreshState();
       await store._refreshProgress();
+      await store._refreshPlacementPasses();
       await store._refreshReviewItems();
       return store;
     } catch (_) {
@@ -136,7 +140,16 @@ class CourseStore {
       )
     ''');
     await _createReviewTable(db);
+    await _createPlacementTable(db);
     await db.insert('user_state', {'id': _stateId});
+  }
+
+  static Future<void> _createPlacementTable(DatabaseExecutor db) async {
+    await db.execute('''
+      CREATE TABLE IF NOT EXISTS placement_passes (
+        target_world_id TEXT PRIMARY KEY REFERENCES worlds(id)
+      )
+    ''');
   }
 
   static Future<void> _upgradeToThree(DatabaseExecutor db) async {
@@ -474,10 +487,83 @@ class CourseStore {
 
   bool isComplete(String lessonId) => _completion[lessonId] ?? false;
 
+  bool isPlacementWaived(String lessonId) {
+    final lesson = lessons.where((item) => item.id == lessonId).firstOrNull;
+    return lesson != null && _isWorldWaived(lesson.worldId);
+  }
+
+  int get waivedLessons => lessons
+      .where((lesson) => isPlacementWaived(lesson.id) && !isComplete(lesson.id))
+      .length;
+
   bool isUnlocked(String lessonId) {
     final index = lessons.indexWhere((lesson) => lesson.id == lessonId);
     if (index < 0 || isComplete(lessonId)) return index >= 0;
-    return lessons.take(index).every((lesson) => isComplete(lesson.id));
+    return lessons
+        .take(index)
+        .every(
+          (lesson) => isComplete(lesson.id) || _isWorldWaived(lesson.worldId),
+        );
+  }
+
+  final Set<String> _placedWorlds = {};
+  List<String> get placedWorlds => List.unmodifiable(_placedWorlds);
+
+  Map<String, int> get _worldPositions {
+    final positions = <String, int>{};
+    for (final lesson in lessons) {
+      positions.putIfAbsent(lesson.worldId, () => positions.length + 1);
+    }
+    return positions;
+  }
+
+  bool _isWorldWaived(String worldId) {
+    final positions = _worldPositions;
+    final position = positions[worldId];
+    if (position == null) return false;
+    return _placedWorlds.any((target) {
+      final targetPosition = positions[target];
+      return targetPosition != null && position < targetPosition;
+    });
+  }
+
+  /// Uncompleted lessons in earlier worlds that the placement test must cover.
+  List<LessonContent> placementPrerequisites(String targetWorldId) {
+    final positions = _worldPositions;
+    final targetPosition = positions[targetWorldId];
+    if (targetPosition == null) {
+      throw ArgumentError('Mundo fora do catálogo: $targetWorldId');
+    }
+    return List.unmodifiable(
+      lessons.where((lesson) {
+        return positions[lesson.worldId]! < targetPosition &&
+            !isComplete(lesson.id) &&
+            !_isWorldWaived(lesson.worldId);
+      }),
+    );
+  }
+
+  bool isPlacementAvailable(String targetWorldId) =>
+      placementPrerequisites(targetWorldId).isNotEmpty;
+
+  /// Records a passed test as a waiver; it never awards XP or completion.
+  Future<void> passPlacement(String targetWorldId) async {
+    // Repeated result callbacks (or a retry after app resume) are harmless.
+    if (_placedWorlds.contains(targetWorldId)) return;
+    if (!isPlacementAvailable(targetWorldId)) {
+      throw StateError('Não há pré-requisitos pendentes para nivelar.');
+    }
+    await _database.insert('placement_passes', {
+      'target_world_id': targetWorldId,
+    }, conflictAlgorithm: ConflictAlgorithm.ignore);
+    _placedWorlds.add(targetWorldId);
+  }
+
+  Future<void> _refreshPlacementPasses() async {
+    final rows = await _database.query('placement_passes');
+    _placedWorlds
+      ..clear()
+      ..addAll(rows.map((row) => row['target_world_id'] as String));
   }
 
   int get completedPhases {
@@ -757,6 +843,7 @@ class CourseStore {
   Future<void> resetProgress() async {
     await _database.transaction((txn) async {
       await txn.delete('review_items');
+      await txn.delete('placement_passes');
       await txn.update('user_progress', {
         'completed': 0,
         'xp_awarded': 0,
@@ -780,6 +867,7 @@ class CourseStore {
     });
     await refreshState();
     await _refreshProgress();
+    await _refreshPlacementPasses();
     await _refreshReviewItems();
   }
 
@@ -795,6 +883,10 @@ class CourseStore {
       final reviews = await txn.query(
         'review_items',
         orderBy: 'lesson_id, exercise_id',
+      );
+      final placementPasses = await txn.query(
+        'placement_passes',
+        orderBy: 'target_world_id',
       );
       return {
         'userState': {
@@ -830,6 +922,9 @@ class CourseStore {
               'lastAttemptDay': row['last_attempt_day'],
             },
         ],
+        'placementPasses': [
+          for (final row in placementPasses) row['target_world_id'],
+        ],
       };
     });
   }
@@ -860,9 +955,17 @@ class CourseStore {
         );
       }
     }
+    final placementPasses = data['placementPasses'] as List<dynamic>? ?? [];
+    final validWorlds = lessons.map((lesson) => lesson.worldId).toSet();
+    if (placementPasses.any(
+      (worldId) => worldId is! String || !validWorlds.contains(worldId),
+    )) {
+      throw const FormatException('O backup contém nivelamentos inválidos.');
+    }
 
     await _database.transaction((txn) async {
       await txn.delete('review_items');
+      await txn.delete('placement_passes');
       await txn.update('user_progress', {
         'completed': 0,
         'xp_awarded': 0,
@@ -897,6 +1000,9 @@ class CourseStore {
           'last_attempt_day': item['lastAttemptDay'],
         });
       }
+      for (final worldId in placementPasses.cast<String>()) {
+        await txn.insert('placement_passes', {'target_world_id': worldId});
+      }
       await txn.update(
         'user_state',
         {
@@ -915,6 +1021,7 @@ class CourseStore {
     });
     await refreshState();
     await _refreshProgress();
+    await _refreshPlacementPasses();
     await _refreshReviewItems();
   }
 

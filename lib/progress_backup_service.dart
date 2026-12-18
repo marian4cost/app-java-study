@@ -125,9 +125,11 @@ class ProgressBackupService {
     final state = data['userState'];
     final progress = data['userProgress'];
     final reviews = data['reviewItems'];
+    final placementPasses = data['placementPasses'] ?? const <dynamic>[];
     if (state is! Map<String, dynamic> ||
         progress is! List<dynamic> ||
         reviews is! List<dynamic> ||
+        placementPasses is! List<dynamic> ||
         !_hasKeys(state, {
           'xp',
           'day',
@@ -154,6 +156,15 @@ class ProgressBackupService {
     }
 
     final lessonsById = {for (final lesson in store.lessons) lesson.id: lesson};
+    final worldIds = store.lessons.map((lesson) => lesson.worldId).toSet();
+    final passedWorlds = <String>{};
+    for (final worldId in placementPasses) {
+      if (worldId is! String ||
+          !worldIds.contains(worldId) ||
+          !passedWorlds.add(worldId)) {
+        throw const FormatException('O backup contém nivelamentos inválidos.');
+      }
+    }
     final progressIds = <String>{};
     for (final raw in progress) {
       if (raw is! Map<String, dynamic> ||

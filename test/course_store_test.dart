@@ -72,6 +72,102 @@ void main() {
       await directory.delete(recursive: true);
     });
 
+    test('placement bypasses prerequisites without completion or XP', () async {
+      LessonContent inWorld(String world, String id, String phase, int pos) {
+        final data = Map<String, dynamic>.of(lessons.first.data)
+          ..['worldId'] = world
+          ..['id'] = id
+          ..['phaseId'] = phase
+          ..['position'] = pos;
+        return LessonContent.parse(jsonEncode(data));
+      }
+
+      final catalog = [
+        inWorld('fundamentos', 'fundamentos-a', 'f-1', 1),
+        inWorld('fundamentos', 'fundamentos-b', 'f-2', 1),
+        inWorld('controle', 'controle-a', 'c-1', 1),
+        inWorld('poo', 'poo-a', 'p-1', 1),
+        inWorld('estaticas', 'estaticas-a', 'e-1', 1),
+      ];
+      final store = await CourseStore.open(
+        factory: factory,
+        path: path,
+        lessons: catalog,
+      );
+      addTearDown(store.close);
+
+      await store.complete(catalog.first);
+      final xpBeforePlacement = store.xp;
+      expect(store.placementPrerequisites('poo').map((l) => l.id), [
+        'fundamentos-b',
+        'controle-a',
+      ]);
+      expect(store.isPlacementAvailable('poo'), isTrue);
+      await store.passPlacement('poo');
+      await store.passPlacement('poo');
+
+      expect(store.xp, xpBeforePlacement);
+      expect(store.isComplete('fundamentos-b'), isFalse);
+      expect(store.isComplete('controle-a'), isFalse);
+      expect(store.isPlacementWaived('fundamentos-b'), isTrue);
+      expect(store.isPlacementWaived('controle-a'), isTrue);
+      expect(store.isPlacementWaived('poo-a'), isFalse);
+      expect(store.isUnlocked('poo-a'), isTrue);
+      expect(store.isUnlocked('estaticas-a'), isFalse);
+      expect(
+        store.placementPrerequisites('estaticas').map((lesson) => lesson.id),
+        ['poo-a'],
+      );
+
+      final backup = await store.readBackupData();
+      expect(backup['placementPasses'], ['poo']);
+      await store.resetProgress();
+      expect(store.placedWorlds, isEmpty);
+    });
+
+    test(
+      'upgrades SQLite v3 without losing progress, draft, lives, or review',
+      () async {
+        final store = await CourseStore.open(
+          factory: factory,
+          path: path,
+          lessons: lessons,
+        );
+        await store.complete(lessons.first);
+        await store.saveDraft(lessons[1], '{"step":2}', lives: 3);
+        await store.recordReviewAttempt(
+          lessons.first,
+          lessons.first.exercises.first,
+          correct: false,
+        );
+        final xpBeforeUpgrade = store.xp;
+        await store.close();
+
+        // Android ships schema v3, which has review_items but no placement table.
+        final v3 = await factory.openDatabase(
+          path,
+          options: OpenDatabaseOptions(singleInstance: false),
+        );
+        await v3.execute('DROP TABLE placement_passes');
+        await v3.setVersion(3);
+        await v3.close();
+
+        final upgraded = await CourseStore.open(
+          factory: factory,
+          path: path,
+          lessons: lessons,
+        );
+        addTearDown(upgraded.close);
+        expect(upgraded.xp, xpBeforeUpgrade);
+        expect(upgraded.isComplete(lessons.first.id), isTrue);
+        expect(upgraded.draft(lessons[1]), '{"step":2}');
+        expect(upgraded.lives(lessons[1]), 3);
+        expect((await upgraded.readBackupData())['reviewItems'], isNotEmpty);
+        expect(upgraded.placedWorlds, isEmpty);
+        expect(upgraded.isUnlocked(lessons[1].id), isTrue);
+      },
+    );
+
     test(
       'o seed libera Pilhas após 4.3 e mantém as quatro fases ED1 em ordem',
       () async {

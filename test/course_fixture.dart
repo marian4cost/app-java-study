@@ -55,13 +55,72 @@ class CourseFixture implements CourseStore {
   @override
   int get completedPhases => _completed.length;
 
+  final _placedWorlds = <String>{};
+
+  @override
+  List<String> get placedWorlds => List.unmodifiable(_placedWorlds);
+
   @override
   bool isComplete(String lessonId) => _completed.contains(lessonId);
 
   @override
+  bool isPlacementWaived(String lessonId) {
+    final lesson = lessons.where((item) => item.id == lessonId).firstOrNull;
+    if (lesson == null) return false;
+    final positions = <String, int>{};
+    for (final item in lessons) {
+      positions.putIfAbsent(item.worldId, () => positions.length + 1);
+    }
+    return _placedWorlds.any(
+      (target) => positions[lesson.worldId]! < positions[target]!,
+    );
+  }
+
+  @override
+  int get waivedLessons => lessons
+      .where((lesson) => isPlacementWaived(lesson.id) && !isComplete(lesson.id))
+      .length;
+
+  @override
+  List<LessonContent> placementPrerequisites(String targetWorldId) {
+    final positions = <String, int>{};
+    for (final lesson in lessons) {
+      positions.putIfAbsent(lesson.worldId, () => positions.length + 1);
+    }
+    final target = positions[targetWorldId];
+    if (target == null) throw ArgumentError('Unknown world $targetWorldId');
+    return List.unmodifiable(
+      lessons.where((lesson) {
+        return positions[lesson.worldId]! < target &&
+            !isComplete(lesson.id) &&
+            !isPlacementWaived(lesson.id);
+      }),
+    );
+  }
+
+  @override
+  bool isPlacementAvailable(String targetWorldId) =>
+      placementPrerequisites(targetWorldId).isNotEmpty;
+
+  @override
+  Future<void> passPlacement(String targetWorldId) async {
+    if (!isPlacementAvailable(targetWorldId)) {
+      throw StateError('No pending prerequisites');
+    }
+    _placedWorlds.add(targetWorldId);
+  }
+
+  @override
   bool isUnlocked(String lessonId) =>
       isComplete(lessonId) ||
-      lessons.where((lesson) => !isComplete(lesson.id)).firstOrNull?.id ==
+      isPlacementWaived(lessonId) ||
+      lessons
+              .where(
+                (lesson) =>
+                    !isComplete(lesson.id) && !isPlacementWaived(lesson.id),
+              )
+              .firstOrNull
+              ?.id ==
           lessonId;
 
   @override
@@ -133,6 +192,7 @@ class CourseFixture implements CourseStore {
     xp = 0;
     streak = 0;
     _completed.clear();
+    _placedWorlds.clear();
     _draft.clear();
     _lives.clear();
   }
