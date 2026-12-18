@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import 'coffee_lives.dart';
 import 'course_store.dart';
 import 'exercise_view.dart';
 import 'lesson_content.dart';
@@ -16,11 +17,13 @@ class PlacementScreen extends StatefulWidget {
     required this.store,
     required this.targetWorldId,
     required this.targetWorldTitle,
+    this.proficiency = false,
   });
 
   final CourseStore store;
   final String targetWorldId;
   final String targetWorldTitle;
+  final bool proficiency;
 
   @override
   State<PlacementScreen> createState() => _PlacementScreenState();
@@ -53,14 +56,21 @@ class _PlacementScreenState extends State<PlacementScreen> {
   }
 
   List<_PlacementQuestion> _buildQuestions() {
-    final pending = widget.store.placementPrerequisites(widget.targetWorldId);
-    if (pending.isEmpty) return const [];
-    final pendingWorlds = pending.map((lesson) => lesson.worldId).toSet();
-    // If even one phase in a prerequisite world remains, assess the whole
-    // world. This makes a placement exam a real review of that curriculum.
-    final phases = widget.store.lessons
-        .where((lesson) => pendingWorlds.contains(lesson.worldId))
-        .toList(growable: false);
+    final store = widget.store;
+    final worlds = widget.proficiency
+        ? {
+            if (store.isWorldComplete(widget.targetWorldId))
+              widget.targetWorldId,
+          }
+        : store
+              .placementPrerequisites(widget.targetWorldId)
+              .map((lesson) => lesson.worldId)
+              .toSet();
+    // One question from each assessed phase, including completed phases in
+    // a world with outstanding placement prerequisites.
+    final phases = store.lessons.where(
+      (lesson) => worlds.contains(lesson.worldId),
+    );
     final questions = <_PlacementQuestion>[
       for (final (phaseIndex, lesson) in phases.indexed)
         if (lesson.exercises.isNotEmpty)
@@ -131,7 +141,11 @@ class _PlacementScreenState extends State<PlacementScreen> {
     }
     setState(() => _busy = true);
     try {
-      await widget.store.passPlacement(widget.targetWorldId);
+      if (widget.proficiency) {
+        await widget.store.passProficiency(widget.targetWorldId);
+      } else {
+        await widget.store.passPlacement(widget.targetWorldId);
+      }
       if (!mounted) return;
       setState(() {
         _finished = true;
@@ -171,21 +185,7 @@ class _PlacementScreenState extends State<PlacementScreen> {
           actions: [
             Padding(
               padding: const EdgeInsets.only(right: 16),
-              child: Semantics(
-                label: 'Vidas restantes: $_lives de $_startingLives',
-                child: Row(
-                  children: [
-                    for (var i = 0; i < _startingLives; i++)
-                      Icon(
-                        i < _lives
-                            ? Icons.favorite_rounded
-                            : Icons.favorite_border,
-                        color: i < _lives ? amber : border,
-                        size: 19,
-                      ),
-                  ],
-                ),
-              ),
+              child: CoffeeLives(remaining: _lives, total: _startingLives),
             ),
           ],
         ),
@@ -224,7 +224,7 @@ class _PlacementScreenState extends State<PlacementScreen> {
                   borderRadius: BorderRadius.circular(8),
                   child: LinearProgressIndicator(
                     value: progress,
-                    color: mint,
+                    color: context.mint,
                     backgroundColor: colors.outline,
                     minHeight: 7,
                   ),
@@ -233,8 +233,8 @@ class _PlacementScreenState extends State<PlacementScreen> {
               const SizedBox(width: 12),
               Text(
                 '${_index + 1}/${_questions.length}',
-                style: const TextStyle(
-                  color: muted,
+                style: TextStyle(
+                  color: context.muted,
                   fontWeight: FontWeight.w700,
                 ),
               ),
@@ -256,13 +256,17 @@ class _PlacementScreenState extends State<PlacementScreen> {
               children: [
                 Row(
                   children: [
-                    Icon(Icons.auto_stories_outlined, size: 17, color: amber),
+                    Icon(
+                      Icons.auto_stories_outlined,
+                      size: 17,
+                      color: context.amber,
+                    ),
                     const SizedBox(width: 8),
                     Expanded(
                       child: Text(
                         'MUNDO ${worldNumber ?? item.lesson.worldId} · ${item.lesson.title}',
                         style: TextStyle(
-                          color: amber,
+                          color: context.amber,
                           fontSize: 12,
                           fontWeight: FontWeight.w800,
                           letterSpacing: .35,
@@ -333,16 +337,17 @@ class _PlacementScreenState extends State<PlacementScreen> {
                     children: [
                       Icon(
                         _correct!
-                            ? Icons.check_circle_outline
+                            ? Icons.emoji_events_outlined
                             : Icons.info_outline,
-                        color: _correct! ? mint : colors.error,
+                        color: _correct! ? context.mint : colors.error,
                       ),
                       const SizedBox(width: 8),
                       Expanded(
                         child: Text(
-                          '${_correct! ? 'Correto!' : 'Uma vida a menos.'} ${exercise.feedback[_correct! ? 'correct' : 'retry']}',
+                          '${_correct! ? 'Correto!' : 'Um café a menos.'} ${exercise.feedback[_correct! ? 'correct' : 'retry']}'
+                          '${_correct! ? '\n${widget.store.xp} XP acumulados' : ''}',
                           style: TextStyle(
-                            color: _correct! ? mint : colors.error,
+                            color: _correct! ? context.mint : colors.error,
                           ),
                         ),
                       ),
@@ -370,18 +375,21 @@ class _PlacementScreenState extends State<PlacementScreen> {
   }
 
   Widget _buildSuccess() => _resultPanel(
-    icon: Icons.verified_rounded,
-    color: mint,
-    title: 'Você chegou ao fim com vidas!',
-    description:
-        'O acesso a ${widget.targetWorldTitle} foi liberado. As fases anteriores continuam disponíveis para revisão.',
+    icon: Icons.emoji_events_rounded,
+    color: context.amber,
+    title: widget.proficiency
+        ? 'Prova final concluída!'
+        : 'Nivelamento aprovado!',
+    description: widget.proficiency
+        ? 'Você demonstrou proficiência em ${widget.targetWorldTitle}.'
+        : 'O acesso a ${widget.targetWorldTitle} foi liberado. As fases anteriores continuam disponíveis para revisão.',
     buttonText: 'Continuar',
   );
 
   Widget _buildFailure() => _resultPanel(
-    icon: Icons.favorite_border_rounded,
-    color: amber,
-    title: 'Suas vidas acabaram',
+    icon: Icons.local_cafe_outlined,
+    color: context.amber,
+    title: 'Seus cafés acabaram',
     description:
         'Revise os Cartões de Bolso das fases e tente a prova de novo quando estiver pronto.',
     buttonText: 'Voltar à trilha',
@@ -391,7 +399,7 @@ class _PlacementScreenState extends State<PlacementScreen> {
 
   Widget _buildEmpty() => _resultPanel(
     icon: Icons.check_circle_outline_rounded,
-    color: mint,
+    color: context.mint,
     title: 'Você já pode avançar',
     description: 'Não há fases pendentes antes deste mundo.',
     buttonText: 'Voltar à trilha',
@@ -407,55 +415,70 @@ class _PlacementScreenState extends State<PlacementScreen> {
     VoidCallback? onSecondaryPressed,
   }) => Padding(
     padding: const EdgeInsets.all(24),
-    child: Column(
-      mainAxisAlignment: MainAxisAlignment.center,
-      children: [
-        Container(
-          width: 112,
-          height: 112,
-          decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            color: color.withValues(alpha: .12),
-            border: Border.all(color: color.withValues(alpha: .45), width: 2),
-            boxShadow: [
-              BoxShadow(
+    child: Center(
+      child: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(
+              width: 112,
+              height: 112,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
                 color: color.withValues(alpha: .12),
-                blurRadius: 24,
-                spreadRadius: 3,
+                border: Border.all(
+                  color: color.withValues(alpha: .45),
+                  width: 2,
+                ),
+                boxShadow: [
+                  BoxShadow(
+                    color: color.withValues(alpha: .12),
+                    blurRadius: 24,
+                    spreadRadius: 3,
+                  ),
+                ],
+              ),
+              child: Icon(icon, size: 58, color: color),
+            ),
+            const SizedBox(height: 16),
+            Text(
+              title,
+              textAlign: TextAlign.center,
+              style: Theme.of(
+                context,
+              ).textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w900),
+            ),
+            const SizedBox(height: 10),
+            Text(
+              description,
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
+              ),
+            ),
+            if (_finished) ...[
+              const SizedBox(height: 8),
+              const Text('Troféu guardado em Conquistas'),
+              Text(
+                '${widget.store.xp} XP acumulados',
+                textAlign: TextAlign.center,
               ),
             ],
-          ),
-          child: Icon(icon, size: 58, color: color),
+            const SizedBox(height: 24),
+            FilledButton(
+              onPressed: () => Navigator.pop(context, _finished),
+              child: Text(buttonText),
+            ),
+            if (secondaryButtonText != null) ...[
+              const SizedBox(height: 8),
+              TextButton(
+                onPressed: onSecondaryPressed,
+                child: Text(secondaryButtonText),
+              ),
+            ],
+          ],
         ),
-        const SizedBox(height: 16),
-        Text(
-          title,
-          textAlign: TextAlign.center,
-          style: Theme.of(
-            context,
-          ).textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w900),
-        ),
-        const SizedBox(height: 10),
-        Text(
-          description,
-          textAlign: TextAlign.center,
-          style: TextStyle(
-            color: Theme.of(context).colorScheme.onSurfaceVariant,
-          ),
-        ),
-        const SizedBox(height: 24),
-        FilledButton(
-          onPressed: () => Navigator.pop(context, _finished),
-          child: Text(buttonText),
-        ),
-        if (secondaryButtonText != null) ...[
-          const SizedBox(height: 8),
-          TextButton(
-            onPressed: onSecondaryPressed,
-            child: Text(secondaryButtonText),
-          ),
-        ],
-      ],
+      ),
     ),
   );
 

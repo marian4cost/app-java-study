@@ -197,9 +197,12 @@ class _OnboardingState extends State<Onboarding> {
                             icon: const Icon(Icons.arrow_back_rounded),
                           )
                         else
-                          const Padding(
-                            padding: EdgeInsets.all(12),
-                            child: Icon(Icons.terminal_rounded, color: mint),
+                          Padding(
+                            padding: const EdgeInsets.all(12),
+                            child: Icon(
+                              Icons.terminal_rounded,
+                              color: context.mint,
+                            ),
                           ),
                         const Expanded(
                           child: Text(
@@ -210,7 +213,7 @@ class _OnboardingState extends State<Onboarding> {
                         const SizedBox(width: 8),
                         Text(
                           '${_step + 1} de 4',
-                          style: const TextStyle(color: muted),
+                          style: TextStyle(color: context.muted),
                         ),
                       ],
                     ),
@@ -269,7 +272,9 @@ class _OnboardingState extends State<Onboarding> {
                                   horizontal: 4,
                                 ),
                                 decoration: BoxDecoration(
-                                  color: i <= _step ? mint : border,
+                                  color: i <= _step
+                                      ? context.mint
+                                      : context.border,
                                   borderRadius: BorderRadius.circular(8),
                                 ),
                               ),
@@ -308,13 +313,13 @@ class _ChoiceTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final shape = RoundedRectangleBorder(
       borderRadius: BorderRadius.circular(14),
-      side: BorderSide(color: selected ? mint : border),
+      side: BorderSide(color: selected ? context.mint : context.border),
     );
     return Semantics(
       selected: selected,
       button: true,
       child: Material(
-        color: selected ? accentSurface : surface,
+        color: selected ? context.accentSurface : context.surface,
         shape: shape,
         clipBehavior: Clip.antiAlias,
         child: InkWell(
@@ -323,7 +328,11 @@ class _ChoiceTile extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
             child: Row(
               children: [
-                Icon(choice.icon, color: selected ? mint : muted, size: 22),
+                Icon(
+                  choice.icon,
+                  color: selected ? context.mint : context.muted,
+                  size: 22,
+                ),
                 const SizedBox(width: 12),
                 Expanded(
                   child: Column(
@@ -339,13 +348,17 @@ class _ChoiceTile extends StatelessWidget {
                       const SizedBox(height: 2),
                       Text(
                         choice.subtitle,
-                        style: const TextStyle(color: muted, fontSize: 13),
+                        style: TextStyle(color: context.muted, fontSize: 13),
                       ),
                     ],
                   ),
                 ),
                 if (selected)
-                  const Icon(Icons.check_circle_outline, color: mint, size: 19),
+                  Icon(
+                    Icons.check_circle_outline,
+                    color: context.mint,
+                    size: 19,
+                  ),
               ],
             ),
           ),

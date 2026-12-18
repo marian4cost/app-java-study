@@ -60,6 +60,23 @@ class CourseFixture implements CourseStore {
   @override
   List<String> get placedWorlds => List.unmodifiable(_placedWorlds);
 
+  final _proficientWorlds = <String>{};
+
+  @override
+  List<String> get proficientWorlds => List.unmodifiable(_proficientWorlds);
+
+  @override
+  bool isWorldComplete(String worldId) {
+    final world = lessons.where((lesson) => lesson.worldId == worldId);
+    return world.isNotEmpty && world.every((lesson) => isComplete(lesson.id));
+  }
+
+  @override
+  Future<void> passProficiency(String worldId) async {
+    if (!isWorldComplete(worldId)) throw StateError('World is incomplete');
+    _proficientWorlds.add(worldId);
+  }
+
   @override
   bool isComplete(String lessonId) => _completed.contains(lessonId);
 
@@ -111,17 +128,20 @@ class CourseFixture implements CourseStore {
   }
 
   @override
-  bool isUnlocked(String lessonId) =>
-      isComplete(lessonId) ||
-      isPlacementWaived(lessonId) ||
-      lessons
-              .where(
-                (lesson) =>
-                    !isComplete(lesson.id) && !isPlacementWaived(lesson.id),
-              )
-              .firstOrNull
-              ?.id ==
-          lessonId;
+  bool isUnlocked(String lessonId) {
+    final index = lessons.indexWhere((lesson) => lesson.id == lessonId);
+    if (index < 0) return false;
+    if (isComplete(lessonId)) return true;
+    final firstInWorld = lessons.indexWhere(
+      (lesson) => lesson.worldId == lessons[index].worldId,
+    );
+    final start = isComplete(lessons[firstInWorld].id) ? firstInWorld : 0;
+    return lessons
+        .getRange(start, index)
+        .every(
+          (lesson) => isComplete(lesson.id) || isPlacementWaived(lesson.id),
+        );
+  }
 
   @override
   String? draft(LessonContent lesson) => _draft[lesson.id];
@@ -193,6 +213,7 @@ class CourseFixture implements CourseStore {
     streak = 0;
     _completed.clear();
     _placedWorlds.clear();
+    _proficientWorlds.clear();
     _draft.clear();
     _lives.clear();
   }

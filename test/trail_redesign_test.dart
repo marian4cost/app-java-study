@@ -7,7 +7,7 @@ import 'course_fixture.dart';
 
 void main() {
   testWidgets(
-    'Trilha segue os Mundos verticalmente e Filas aponta a fase pendente',
+    'Trilha segue os Mundos verticalmente e Filas respeita o piloto concluído',
     (tester) async {
       tester.view.physicalSize = const Size(360, 640);
       tester.view.devicePixelRatio = 1;
@@ -36,7 +36,7 @@ void main() {
       );
 
       expect(find.byTooltip('Ver Mundos'), findsNothing);
-      expect(find.bySemanticsLabel('Vidas: 5/5'), findsOneWidget);
+      expect(find.bySemanticsLabel('Cafés: 5/5'), findsOneWidget);
       await tester.ensureVisible(marker5);
       await tester.pumpAndSettle();
       expect(marker5.hitTestable(), findsOneWidget);
@@ -50,14 +50,47 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(queueNode);
       await tester.pumpAndSettle();
-      expect(find.text('Antes, conclua ${pending.title}.'), findsOneWidget);
-      await tester.tap(find.text('Ir à fase pendente'));
-      await tester.pumpAndSettle();
-      expect(
-        find.byKey(ValueKey('trail.phase.${pending.id}')).hitTestable(),
-        findsOneWidget,
-      );
+      expect(find.text('Começar lição'), findsOneWidget);
+      expect(course.isComplete(pending.id), isFalse);
       expect(course.xp, stacks.xp);
     },
   );
+  testWidgets('tema segue o sistema e Perfil reúne os troféus sem exibir XP', (
+    tester,
+  ) async {
+    final dispatcher = tester.platformDispatcher;
+    dispatcher.platformBrightnessTestValue = Brightness.light;
+    addTearDown(dispatcher.clearPlatformBrightnessTestValue);
+    SharedPreferences.setMockInitialValues({'onboarding.completed': true});
+    final preferences = await SharedPreferences.getInstance();
+    final intro = loadLesson('curriculum/1-1.json');
+    final control = loadLesson('curriculum/2-1.json');
+    final course = CourseFixture([
+      intro,
+      loadLesson('curriculum/1-2.json'),
+      control,
+    ]);
+    await course.passPlacement('controle');
+    await course.complete(control);
+    await course.passProficiency('controle');
+    await tester.pumpWidget(JavaApp(preferences: preferences, store: course));
+    final appBar = find.byType(AppBar).first;
+    expect(Theme.of(tester.element(appBar)).brightness, Brightness.light);
+    expect(find.byIcon(Icons.local_cafe_rounded), findsOneWidget);
+
+    dispatcher.platformBrightnessTestValue = Brightness.dark;
+    await tester.pumpAndSettle();
+    expect(Theme.of(tester.element(appBar)).brightness, Brightness.dark);
+    await tester.tap(find.text('Perfil').hitTestable());
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Conquistas'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Prova final de proficiência'), findsOneWidget);
+    expect(find.text('Prova de nivelamento'), findsOneWidget);
+    expect(find.text('Mundo concluído'), findsOneWidget);
+    expect(find.text(control.title).hitTestable(), findsOneWidget);
+    expect(find.textContaining('XP').hitTestable(), findsNothing);
+    expect(course.completedPhases, 1);
+  });
 }

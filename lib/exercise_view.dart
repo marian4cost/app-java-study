@@ -20,7 +20,7 @@ class CodePanel extends StatelessWidget {
       decoration: BoxDecoration(
         color: codeBackground,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: border),
+        border: Border.all(color: context.border),
       ),
       child: SingleChildScrollView(
         scrollDirection: Axis.horizontal,
@@ -103,8 +103,8 @@ class _ExerciseViewState extends State<ExerciseView> {
             ),
         ],
       ),
-      ExerciseType.parsons => _buildParsons(),
-      ExerciseType.fillBlank => _buildFill(),
+      ExerciseType.parsons => _buildParsons(context),
+      ExerciseType.fillBlank => _buildFill(context),
       ExerciseType.spotError => Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -116,14 +116,14 @@ class _ExerciseViewState extends State<ExerciseView> {
             ),
         ],
       ),
-      ExerciseType.memory => _buildMemory(),
-      ExerciseType.variables => _buildVariables(),
-      ExerciseType.references => _buildReferences(),
-      ExerciseType.array => _buildArray(),
+      ExerciseType.memory => _buildMemory(context),
+      ExerciseType.variables => _buildVariables(context),
+      ExerciseType.references => _buildReferences(context),
+      ExerciseType.array => _buildArray(context),
     };
   }
 
-  Widget _buildVariables() {
+  Widget _buildVariables(BuildContext context) {
     final steps = exercise.entries('steps');
     final next = sequence.length;
     final current = next < steps.length ? steps[next] : null;
@@ -144,7 +144,7 @@ class _ExerciseViewState extends State<ExerciseView> {
             runSpacing: 6,
             children: [
               for (final entry in values.entries)
-                _memoryBlock(entry.value ?? '—', label: entry.key),
+                _memoryBlock(context, entry.value ?? '—', label: entry.key),
             ],
           ),
         ),
@@ -202,7 +202,7 @@ class _ExerciseViewState extends State<ExerciseView> {
   Map<String, String> get _referenceBindings =>
       ReferenceRun.replay(exercise, _referenceSelections).bindings;
 
-  Widget _buildReferences() {
+  Widget _buildReferences(BuildContext context) {
     final objects = exercise.entries('objects');
     final steps = exercise.entries('steps');
     final selections = _referenceSelections;
@@ -221,14 +221,14 @@ class _ExerciseViewState extends State<ExerciseView> {
           next < steps.length
               ? 'Stack · etapa ${next + 1} de ${steps.length}'
               : 'Stack · etapas concluídas',
-          style: const TextStyle(color: mint, fontWeight: FontWeight.w800),
+          style: TextStyle(color: context.mint, fontWeight: FontWeight.w800),
         ),
         const SizedBox(height: 8),
         LayoutBuilder(
           builder: (context, constraints) {
-            final stack = _referenceStack(variables, bindings);
-            final heap = _referenceHeap(objects, bindings);
-            final arrows = _referenceArrows(variables, bindings);
+            final stack = _referenceStack(context, variables, bindings);
+            final heap = _referenceHeap(context, objects, bindings);
+            final arrows = _referenceArrows(context, variables, bindings);
             if (MediaQuery.sizeOf(context).width < 520 ||
                 constraints.maxWidth < 440) {
               return Column(
@@ -296,7 +296,7 @@ class _ExerciseViewState extends State<ExerciseView> {
           if (selections.isNotEmpty)
             Text(
               'Última atribuição: ${steps.last['variable']} → ${selections.last}',
-              style: const TextStyle(color: mint),
+              style: TextStyle(color: context.mint),
             ),
           const Text('Rastreamento pronto. Toque em Verificar para conferir.'),
         ],
@@ -320,7 +320,11 @@ class _ExerciseViewState extends State<ExerciseView> {
     );
   }
 
-  Widget _referenceStack(List<String> variables, Map<String, String> bindings) {
+  Widget _referenceStack(
+    BuildContext context,
+    List<String> variables,
+    Map<String, String> bindings,
+  ) {
     final live = variables
         .where((variable) => bindings[variable] != 'null')
         .toList(growable: false);
@@ -332,18 +336,20 @@ class _ExerciseViewState extends State<ExerciseView> {
       children: [
         const _SectionLabel('Stack · variáveis'),
         for (final variable in live)
-          _memoryBlock(bindings[variable] ?? '—', label: variable),
-        for (final variable in nulls) _memoryBlock('null', label: variable),
+          _memoryBlock(context, bindings[variable] ?? '—', label: variable),
+        for (final variable in nulls)
+          _memoryBlock(context, 'null', label: variable),
         if (live.isEmpty && nulls.isEmpty)
-          const Text(
+          Text(
             'As variáveis aparecem conforme você as atribui.',
-            style: TextStyle(color: muted),
+            style: TextStyle(color: context.muted),
           ),
       ],
     );
   }
 
   Widget _referenceArrows(
+    BuildContext context,
     List<String> variables,
     Map<String, String> bindings,
   ) {
@@ -359,8 +365,8 @@ class _ExerciseViewState extends State<ExerciseView> {
                 label: '$variable aponta para $target',
                 child: Text(
                   '$variable → $target',
-                  style: const TextStyle(
-                    color: mint,
+                  style: TextStyle(
+                    color: context.mint,
                     fontFamily: 'monospace',
                     fontWeight: FontWeight.w700,
                   ),
@@ -373,15 +379,20 @@ class _ExerciseViewState extends State<ExerciseView> {
     );
   }
 
-  Widget _referenceHeap(List<Json> objects, Map<String, String> bindings) {
+  Widget _referenceHeap(
+    BuildContext context,
+    List<Json> objects,
+    Map<String, String> bindings,
+  ) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         if (objects.isEmpty)
-          const Text('O Heap está vazio.', style: TextStyle(color: muted))
+          Text('O Heap está vazio.', style: TextStyle(color: context.muted))
         else
           for (final object in objects)
             _memoryBlock(
+              context,
               object['label'] as String,
               label: object['id'] as String,
               description: _referencesTo(bindings, object['id'] as String),
@@ -389,7 +400,7 @@ class _ExerciseViewState extends State<ExerciseView> {
         if (bindings.values.any((target) => target == 'null'))
           Padding(
             padding: const EdgeInsets.only(top: 5),
-            child: _memoryBlock('null', label: 'sem objeto'),
+            child: _memoryBlock(context, 'null', label: 'sem objeto'),
           ),
       ],
     );
@@ -413,7 +424,7 @@ class _ExerciseViewState extends State<ExerciseView> {
     }).toList();
   }
 
-  Widget _buildArray() {
+  Widget _buildArray(BuildContext context) {
     final steps = exercise.entries('steps');
     final operations = _arrayOperations;
     final partial =
@@ -443,7 +454,7 @@ class _ExerciseViewState extends State<ExerciseView> {
           current == null
               ? 'Vetor · etapas concluídas'
               : 'Etapa ${currentIndex + 1} de ${steps.length}',
-          style: const TextStyle(color: mint, fontWeight: FontWeight.w800),
+          style: TextStyle(color: context.mint, fontWeight: FontWeight.w800),
         ),
         const SizedBox(height: 8),
         Semantics(
@@ -497,7 +508,7 @@ class _ExerciseViewState extends State<ExerciseView> {
                 : action == 'compare'
                 ? 'Toque em dois índices para compará-los.'
                 : 'Toque nos dois índices que deseja trocar.',
-            style: const TextStyle(color: muted),
+            style: TextStyle(color: context.muted),
           ),
         ] else ...[
           const Text('Rastreamento pronto. Toque em Verificar para conferir.'),
@@ -511,7 +522,7 @@ class _ExerciseViewState extends State<ExerciseView> {
                 lastCompletedSelection,
                 run.values,
               ),
-              style: const TextStyle(color: mint),
+              style: TextStyle(color: context.mint),
             ),
           ),
         if (completedCount > 0 || selected.isNotEmpty)
@@ -583,7 +594,7 @@ class _ExerciseViewState extends State<ExerciseView> {
     ]);
   }
 
-  Widget _buildParsons() {
+  Widget _buildParsons(BuildContext context) {
     final blocks = exercise.entries('blocks');
     final labels = {
       for (final block in blocks)
@@ -607,7 +618,7 @@ class _ExerciseViewState extends State<ExerciseView> {
               padding: const EdgeInsets.symmetric(vertical: 3),
               child: DecoratedBox(
                 decoration: BoxDecoration(
-                  border: Border(bottom: BorderSide(color: border)),
+                  border: Border(bottom: BorderSide(color: context.border)),
                 ),
                 child: SizedBox(
                   height: 28,
@@ -615,7 +626,7 @@ class _ExerciseViewState extends State<ExerciseView> {
                     alignment: Alignment.centerLeft,
                     child: Text(
                       '${i + 1}',
-                      style: const TextStyle(color: muted, fontSize: 12),
+                      style: TextStyle(color: context.muted, fontSize: 12),
                     ),
                   ),
                 ),
@@ -636,7 +647,7 @@ class _ExerciseViewState extends State<ExerciseView> {
     );
   }
 
-  Widget _buildFill() {
+  Widget _buildFill(BuildContext context) {
     final slots = exercise.slots;
     final tokens = exercise.entries('tokens');
     final labels = {
@@ -658,8 +669,12 @@ class _ExerciseViewState extends State<ExerciseView> {
           alignment: PlaceholderAlignment.middle,
           child: ActionChip(
             label: Text(label ?? 'lacuna ${slots.indexOf(slot) + 1}'),
-            backgroundColor: slot == active ? accentSurface : surface,
-            side: BorderSide(color: slot == active ? mint : border),
+            backgroundColor: slot == active
+                ? context.accentSurface
+                : context.surface,
+            side: BorderSide(
+              color: slot == active ? context.mint : context.border,
+            ),
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(9),
             ),
@@ -685,7 +700,7 @@ class _ExerciseViewState extends State<ExerciseView> {
           decoration: BoxDecoration(
             color: codeBackground,
             borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: border),
+            border: Border.all(color: context.border),
           ),
           child: Text.rich(
             TextSpan(children: spans),
@@ -705,8 +720,8 @@ class _ExerciseViewState extends State<ExerciseView> {
             for (final token in tokens)
               ActionChip(
                 label: Text(token['text'] as String),
-                backgroundColor: surface,
-                side: const BorderSide(color: border),
+                backgroundColor: context.surface,
+                side: BorderSide(color: context.border),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(9),
                 ),
@@ -729,7 +744,7 @@ class _ExerciseViewState extends State<ExerciseView> {
     );
   }
 
-  Widget _buildMemory() {
+  Widget _buildMemory(BuildContext context) {
     final run = MemoryRun.replay(exercise.scene, sequence);
     final structure = exercise.scene['structure'] as String;
     final scene = exercise.scene;
@@ -741,17 +756,17 @@ class _ExerciseViewState extends State<ExerciseView> {
     final hasNodes = run.nodes.isNotEmpty;
     final isQueue = structure == 'queue';
     if (structure == 'stack') {
-      return _buildStackSimulator(run, ordered, actions);
+      return _buildStackSimulator(context, run, ordered, actions);
     }
     final diagram = hasNodes
-        ? _linkedListDiagram(run)
+        ? _linkedListDiagram(context, run)
         : structure == 'call_stack' && scene['function'] == 'fatorial'
-        ? _factorialStack(run, ordered)
+        ? _factorialStack(context, run, ordered)
         : isQueue && run.capacity != null
-        ? _circularQueue(run)
+        ? _circularQueue(context, run)
         : isQueue
         ? _QueueLine(values: values)
-        : _memoryDiagram(structure, ordered);
+        : _memoryDiagram(context, structure, ordered);
     final lastAction = sequence.isEmpty
         ? null
         : actions.cast<Json?>().firstWhere(
@@ -765,17 +780,17 @@ class _ExerciseViewState extends State<ExerciseView> {
         Container(
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
-            color: surface,
+            color: context.surface,
             borderRadius: BorderRadius.circular(18),
-            border: Border.all(color: border),
+            border: Border.all(color: context.border),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Text(
                 lastAction == null ? 'ESTADO INICIAL' : 'ESTADO ATUALIZADO',
-                style: const TextStyle(
-                  color: muted,
+                style: TextStyle(
+                  color: context.muted,
                   fontFamily: 'monospace',
                   fontWeight: FontWeight.w700,
                   letterSpacing: .4,
@@ -807,7 +822,7 @@ class _ExerciseViewState extends State<ExerciseView> {
                   width: double.infinity,
                   padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
-                    color: background,
+                    color: context.background,
                     borderRadius: BorderRadius.circular(12),
                   ),
                   child: Text(run.status, textAlign: TextAlign.center),
@@ -817,7 +832,7 @@ class _ExerciseViewState extends State<ExerciseView> {
           ),
         ),
         const SizedBox(height: 12),
-        _stackJavaLine(javaLine),
+        _stackJavaLine(context, javaLine),
         const SizedBox(height: 10),
         ..._memoryControls(actions, undoLabel: 'Desfazer'),
       ],
@@ -901,6 +916,7 @@ class _ExerciseViewState extends State<ExerciseView> {
   ];
 
   Widget _buildStackSimulator(
+    BuildContext context,
     MemoryRun run,
     List<int> topFirst,
     List<Json> actions,
@@ -928,9 +944,9 @@ class _ExerciseViewState extends State<ExerciseView> {
         Container(
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
-            color: surface,
+            color: context.surface,
             borderRadius: BorderRadius.circular(18),
-            border: Border.all(color: border),
+            border: Border.all(color: context.border),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -939,8 +955,8 @@ class _ExerciseViewState extends State<ExerciseView> {
                 lastAction == null
                     ? 'ESTADO INICIAL'
                     : 'ESTADO APÓS A OPERAÇÃO',
-                style: const TextStyle(
-                  color: muted,
+                style: TextStyle(
+                  color: context.muted,
                   fontFamily: 'monospace',
                   fontWeight: FontWeight.w700,
                   letterSpacing: .4,
@@ -955,11 +971,11 @@ class _ExerciseViewState extends State<ExerciseView> {
                 child: Column(
                   children: [
                     if (topFirst.isEmpty)
-                      const Padding(
-                        padding: EdgeInsets.symmetric(vertical: 24),
+                      Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 24),
                         child: Text(
                           'Pilha vazia',
-                          style: TextStyle(color: muted),
+                          style: TextStyle(color: context.muted),
                         ),
                       )
                     else
@@ -971,12 +987,12 @@ class _ExerciseViewState extends State<ExerciseView> {
                               SizedBox(
                                 width: 145,
                                 child: index == 0
-                                    ? const Row(
+                                    ? Row(
                                         children: [
                                           Text(
                                             'topo',
                                             style: TextStyle(
-                                              color: mint,
+                                              color: context.mint,
                                               fontFamily: 'monospace',
                                               fontWeight: FontWeight.w800,
                                             ),
@@ -984,13 +1000,13 @@ class _ExerciseViewState extends State<ExerciseView> {
                                           SizedBox(width: 8),
                                           Expanded(
                                             child: Divider(
-                                              color: mint,
+                                              color: context.mint,
                                               thickness: 2,
                                             ),
                                           ),
                                           Icon(
                                             Icons.arrow_forward,
-                                            color: mint,
+                                            color: context.mint,
                                             size: 19,
                                           ),
                                         ],
@@ -1005,17 +1021,21 @@ class _ExerciseViewState extends State<ExerciseView> {
                                   alignment: Alignment.center,
                                   decoration: BoxDecoration(
                                     color: index == 0
-                                        ? accentSurface
-                                        : background,
+                                        ? context.accentSurface
+                                        : context.background,
                                     borderRadius: BorderRadius.circular(12),
                                     border: Border.all(
-                                      color: index == 0 ? mint : border,
+                                      color: index == 0
+                                          ? context.mint
+                                          : context.border,
                                     ),
                                   ),
                                   child: Text(
                                     '$value',
                                     style: TextStyle(
-                                      color: index == 0 ? mint : ink,
+                                      color: index == 0
+                                          ? context.mint
+                                          : context.ink,
                                       fontSize: 24,
                                       fontFamily: 'monospace',
                                       fontWeight: FontWeight.w700,
@@ -1027,7 +1047,7 @@ class _ExerciseViewState extends State<ExerciseView> {
                           ),
                         ),
                     const SizedBox(height: 3),
-                    const Text('base', style: TextStyle(color: muted)),
+                    Text('base', style: TextStyle(color: context.muted)),
                   ],
                 ),
               ),
@@ -1039,21 +1059,21 @@ class _ExerciseViewState extends State<ExerciseView> {
                     vertical: 11,
                   ),
                   decoration: BoxDecoration(
-                    color: background,
+                    color: context.background,
                     borderRadius: BorderRadius.circular(12),
                   ),
                   child: Row(
                     children: [
-                      const Expanded(
+                      Expanded(
                         child: Text(
                           'Retornado',
-                          style: TextStyle(color: muted),
+                          style: TextStyle(color: context.muted),
                         ),
                       ),
                       Text(
                         returned?.toString() ?? 'null',
-                        style: const TextStyle(
-                          color: amber,
+                        style: TextStyle(
+                          color: context.amber,
                           fontSize: 19,
                           fontFamily: 'monospace',
                           fontWeight: FontWeight.w800,
@@ -1066,14 +1086,14 @@ class _ExerciseViewState extends State<ExerciseView> {
           ),
         ),
         const SizedBox(height: 12),
-        _stackJavaLine(line),
+        _stackJavaLine(context, line),
         const SizedBox(height: 10),
         Container(
           padding: const EdgeInsets.all(13),
           decoration: BoxDecoration(
-            color: surface,
+            color: context.surface,
             borderRadius: BorderRadius.circular(14),
-            border: Border.all(color: border),
+            border: Border.all(color: context.border),
           ),
           child: Semantics(
             liveRegion: true,
@@ -1089,12 +1109,12 @@ class _ExerciseViewState extends State<ExerciseView> {
     );
   }
 
-  Widget _stackJavaLine(String code) => Container(
+  Widget _stackJavaLine(BuildContext context, String code) => Container(
     padding: const EdgeInsets.fromLTRB(12, 10, 12, 12),
     decoration: BoxDecoration(
       color: codeBackground,
       borderRadius: BorderRadius.circular(15),
-      border: Border.all(color: border),
+      border: Border.all(color: context.border),
     ),
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -1158,13 +1178,17 @@ class _ExerciseViewState extends State<ExerciseView> {
     return value == null ? '$op()' : '$op($value)';
   }
 
-  Widget _memoryDiagram(String structure, List<int> values) {
+  Widget _memoryDiagram(
+    BuildContext context,
+    String structure,
+    List<int> values,
+  ) {
     final callStack = structure == 'call_stack';
     final linked = structure == 'linked_list';
     if (values.isEmpty) {
       return Text(
         linked ? 'head → null' : 'Estrutura vazia',
-        style: const TextStyle(color: muted),
+        style: TextStyle(color: context.muted),
       );
     }
     final shown = values.take(6).toList(growable: false);
@@ -1175,6 +1199,7 @@ class _ExerciseViewState extends State<ExerciseView> {
             Padding(
               padding: const EdgeInsets.only(bottom: 4),
               child: _memoryBlock(
+                context,
                 callStack ? 'quadro n=$value' : '$value',
                 label: index == 0
                     ? (callStack ? 'chamada atual' : 'topo')
@@ -1194,6 +1219,7 @@ class _ExerciseViewState extends State<ExerciseView> {
       children: [
         for (final (index, value) in shown.indexed) ...[
           _memoryBlock(
+            context,
             '$value',
             label: index == 0
                 ? linked
@@ -1207,35 +1233,38 @@ class _ExerciseViewState extends State<ExerciseView> {
             Text(
               '→',
               semanticsLabel: linked ? 'next' : 'seguinte',
-              style: const TextStyle(color: mint, fontWeight: FontWeight.w900),
+              style: TextStyle(
+                color: context.mint,
+                fontWeight: FontWeight.w900,
+              ),
             ),
         ],
         if (shown.length < values.length)
           Text('… +${values.length - shown.length}')
         else if (linked)
-          const Text(
+          Text(
             '→ null',
-            style: TextStyle(color: muted, fontFamily: 'monospace'),
+            style: TextStyle(color: context.muted, fontFamily: 'monospace'),
           ),
       ],
     );
   }
 
-  Widget _circularQueue(MemoryRun run) {
+  Widget _circularQueue(BuildContext context, MemoryRun run) {
     final cells = run.slots;
     final next = run.nextSlot;
     return Column(
       children: [
         Text(
           'Fila circular · capacidade ${cells.length}',
-          style: const TextStyle(color: muted),
+          style: TextStyle(color: context.muted),
         ),
         const SizedBox(height: 8),
         _QueueLine(values: run.values),
         const SizedBox(height: 10),
-        const Align(
+        Align(
           alignment: Alignment.centerLeft,
-          child: Text('Slots físicos', style: TextStyle(color: muted)),
+          child: Text('Slots físicos', style: TextStyle(color: context.muted)),
         ),
         SingleChildScrollView(
           scrollDirection: Axis.horizontal,
@@ -1245,6 +1274,7 @@ class _ExerciseViewState extends State<ExerciseView> {
                 Padding(
                   padding: const EdgeInsets.only(right: 5),
                   child: _memoryBlock(
+                    context,
                     '[$index] ${value ?? '·'}',
                     label: switch ((index == run.head, index == next)) {
                       (true, true) => 'início / próximo fim',
@@ -1261,13 +1291,18 @@ class _ExerciseViewState extends State<ExerciseView> {
     );
   }
 
-  Widget _factorialStack(MemoryRun run, List<int> ordered) {
+  Widget _factorialStack(
+    BuildContext context,
+    MemoryRun run,
+    List<int> ordered,
+  ) {
     final returns = run.returns;
     return Column(
       children: [
-        const Text('Pilha de chamadas', style: TextStyle(color: muted)),
+        Text('Pilha de chamadas', style: TextStyle(color: context.muted)),
         for (final (index, value) in ordered.indexed)
           _memoryBlock(
+            context,
             'fatorial($value)',
             label: index == 0
                 ? value <= 1
@@ -1290,7 +1325,7 @@ class _ExerciseViewState extends State<ExerciseView> {
     );
   }
 
-  Widget _linkedListDiagram(MemoryRun run) {
+  Widget _linkedListDiagram(BuildContext context, MemoryRun run) {
     final nodes = run.nodes;
     final linkedOrder = run.linkedOrder;
     final head = run.listHead;
@@ -1300,8 +1335,8 @@ class _ExerciseViewState extends State<ExerciseView> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text('head → $head', style: const TextStyle(color: mint)),
-        Text('atual → $cursor', style: const TextStyle(color: amber)),
+        Text('head → $head', style: TextStyle(color: context.mint)),
+        Text('atual → $cursor', style: TextStyle(color: context.amber)),
         const SizedBox(height: 8),
         SingleChildScrollView(
           scrollDirection: Axis.horizontal,
@@ -1309,6 +1344,7 @@ class _ExerciseViewState extends State<ExerciseView> {
             children: [
               for (final node in linkedOrder) ...[
                 _memoryBlock(
+                  context,
                   '[${node.value} | ${node.next}]',
                   label: node.id == cursor
                       ? '${node.id} · atual'
@@ -1321,7 +1357,7 @@ class _ExerciseViewState extends State<ExerciseView> {
                   padding: const EdgeInsets.symmetric(horizontal: 5),
                   child: Text(
                     '${node.id} → ${node.next}',
-                    style: const TextStyle(color: mint, fontSize: 11),
+                    style: TextStyle(color: context.mint, fontSize: 11),
                   ),
                 ),
               ],
@@ -1330,15 +1366,19 @@ class _ExerciseViewState extends State<ExerciseView> {
         ),
         if (detached.isNotEmpty) ...[
           const SizedBox(height: 8),
-          const Align(
+          Align(
             alignment: Alignment.centerLeft,
-            child: Text('Nós desligados', style: TextStyle(color: muted)),
+            child: Text(
+              'Nós desligados',
+              style: TextStyle(color: context.muted),
+            ),
           ),
           Wrap(
             spacing: 6,
             children: [
               for (final node in detached)
                 _memoryBlock(
+                  context,
                   '[${node.value} | ${node.next}]',
                   label: node.id == cursor ? '${node.id} · atual' : node.id,
                   description: 'dado | prox',
@@ -1351,13 +1391,20 @@ class _ExerciseViewState extends State<ExerciseView> {
     );
   }
 
-  Widget _memoryBlock(String value, {String? label, String? description}) {
+  Widget _memoryBlock(
+    BuildContext context,
+    String value, {
+    String? label,
+    String? description,
+  }) {
     return Container(
       constraints: const BoxConstraints(minWidth: 64, minHeight: 52),
       padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 8),
       decoration: BoxDecoration(
-        color: label != null ? accentSurface : background,
-        border: Border.all(color: label != null ? mint : border),
+        color: label != null ? context.accentSurface : context.background,
+        border: Border.all(
+          color: label != null ? context.mint : context.border,
+        ),
         borderRadius: BorderRadius.circular(12),
       ),
       child: Column(
@@ -1370,12 +1417,12 @@ class _ExerciseViewState extends State<ExerciseView> {
             ),
           ),
           if (label != null)
-            Text(label, style: const TextStyle(color: mint, fontSize: 11)),
+            Text(label, style: TextStyle(color: context.mint, fontSize: 11)),
           if (description != null)
             Text(
               description,
               textAlign: TextAlign.center,
-              style: const TextStyle(color: muted, fontSize: 10),
+              style: TextStyle(color: context.muted, fontSize: 10),
             ),
         ],
       ),
@@ -1418,7 +1465,7 @@ class _QueueLineState extends State<_QueueLine> {
       final removed = _items.removeAt(0);
       list.removeItem(
         0,
-        (_, animation) => _cell(removed, animation, entering: false),
+        (_, animation) => _cell(context, removed, animation, entering: false),
         duration: _duration,
       );
     } else {
@@ -1427,7 +1474,12 @@ class _QueueLineState extends State<_QueueLine> {
     }
   }
 
-  Widget _cell(int value, Animation<double> animation, {bool entering = true}) {
+  Widget _cell(
+    BuildContext context,
+    int value,
+    Animation<double> animation, {
+    bool entering = true,
+  }) {
     return SizeTransition(
       axis: Axis.horizontal,
       sizeFactor: animation,
@@ -1443,8 +1495,8 @@ class _QueueLineState extends State<_QueueLine> {
             margin: const EdgeInsets.only(right: 5),
             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 9),
             decoration: BoxDecoration(
-              color: surface,
-              border: Border.all(color: mint),
+              color: context.surface,
+              border: Border.all(color: context.mint),
               borderRadius: BorderRadius.circular(6),
             ),
             child: Text(
@@ -1462,7 +1514,7 @@ class _QueueLineState extends State<_QueueLine> {
     final height = MediaQuery.textScalerOf(context).scale(22) + 34;
     return Row(
       children: [
-        const Text('INÍCIO', style: TextStyle(color: mint, fontSize: 10)),
+        Text('INÍCIO', style: TextStyle(color: context.mint, fontSize: 10)),
         const SizedBox(width: 5),
         Expanded(
           child: SizedBox(
@@ -1471,20 +1523,20 @@ class _QueueLineState extends State<_QueueLine> {
               alignment: Alignment.centerLeft,
               children: [
                 if (_items.isEmpty)
-                  const Text('vazia', style: TextStyle(color: muted)),
+                  Text('vazia', style: TextStyle(color: context.muted)),
                 AnimatedList(
                   key: _listKey,
                   scrollDirection: Axis.horizontal,
                   initialItemCount: _items.length,
                   itemBuilder: (_, index, animation) =>
-                      _cell(_items[index], animation),
+                      _cell(context, _items[index], animation),
                 ),
               ],
             ),
           ),
         ),
         const SizedBox(width: 5),
-        const Text('FIM', style: TextStyle(color: mint, fontSize: 10)),
+        Text('FIM', style: TextStyle(color: context.mint, fontSize: 10)),
       ],
     );
   }
@@ -1511,9 +1563,9 @@ class _MemoryChoice extends StatelessWidget {
         onPressed: onTap,
         style: OutlinedButton.styleFrom(
           minimumSize: const Size(48, 44),
-          backgroundColor: selected ? accentSurface : surface,
-          side: BorderSide(color: selected ? mint : border),
-          foregroundColor: Theme.of(context).colorScheme.onSurface,
+          backgroundColor: selected ? context.accentSurface : context.surface,
+          side: BorderSide(color: selected ? context.mint : context.border),
+          foregroundColor: context.ink,
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(9)),
         ),
         child: Text(label, style: const TextStyle(fontFamily: 'monospace')),
@@ -1543,7 +1595,7 @@ class _ArrayCell extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final active = selected || emphasized;
-    final accent = selected ? amber : mint;
+    final accent = selected ? context.amber : context.mint;
     return Semantics(
       button: onTap != null,
       selected: active,
@@ -1556,16 +1608,16 @@ class _ArrayCell extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 5),
           decoration: BoxDecoration(
             color: active
-                ? accentSurface
+                ? context.accentSurface
                 : range
-                ? accentSurface
-                : surface,
+                ? context.accentSurface
+                : context.surface,
             border: Border.all(
               color: active
                   ? accent
                   : range
-                  ? mint
-                  : border,
+                  ? context.mint
+                  : context.border,
               width: active ? 2 : 1,
             ),
             borderRadius: BorderRadius.circular(8),
@@ -1575,7 +1627,7 @@ class _ArrayCell extends StatelessWidget {
             children: [
               Text(
                 '[$index]',
-                style: const TextStyle(color: muted, fontSize: 11),
+                style: TextStyle(color: context.muted, fontSize: 11),
               ),
               Text(
                 value.toString(),
@@ -1616,10 +1668,10 @@ class _Choice extends StatelessWidget {
             alignment: Alignment.centerLeft,
             padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 12),
             minimumSize: const Size(48, 54),
-            side: BorderSide(color: selected ? mint : border),
-            backgroundColor: selected ? accentSurface : surface,
-            foregroundColor: Theme.of(context).colorScheme.onSurface,
-            disabledForegroundColor: muted,
+            side: BorderSide(color: selected ? context.mint : context.border),
+            backgroundColor: selected ? context.accentSurface : context.surface,
+            foregroundColor: context.ink,
+            disabledForegroundColor: context.muted,
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(14),
             ),
@@ -1644,7 +1696,7 @@ class _SectionLabel extends StatelessWidget {
       padding: const EdgeInsets.only(bottom: 6),
       child: Text(
         label,
-        style: const TextStyle(color: muted, fontWeight: FontWeight.w700),
+        style: TextStyle(color: context.muted, fontWeight: FontWeight.w700),
       ),
     );
   }

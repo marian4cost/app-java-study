@@ -95,6 +95,36 @@ void main() {
       },
     );
 
+    test(
+      'proficiency persists independently and is included in progress backups',
+      () async {
+        final store = await CourseStore.open(
+          factory: factory,
+          path: path,
+          lessons: lessons,
+        );
+        addTearDown(store.close);
+
+        await expectLater(store.passProficiency('ed1'), throwsStateError);
+        await store.complete(lessons[0]);
+        await store.complete(lessons[1]);
+        final totalXp = store.xp;
+        await store.passProficiency('ed1');
+        await store.passProficiency('ed1');
+
+        expect(store.xp, totalXp);
+        expect(store.proficientWorlds, ['ed1']);
+        expect(store.placedWorlds, isEmpty);
+        final backup = await store.readBackupData();
+        expect(backup['proficiencyPasses'], ['ed1']);
+        await store.resetProgress();
+        expect(store.proficientWorlds, isEmpty);
+        await store.restoreBackupData(backup);
+        expect(store.proficientWorlds, ['ed1']);
+        expect(store.xp, totalXp);
+      },
+    );
+
     test('placement bypasses prerequisites without completion or XP', () async {
       LessonContent inWorld(String world, String id, String phase, int pos) {
         final data = Map<String, dynamic>.of(lessons.first.data)

@@ -94,7 +94,7 @@ class _DailyReviewScreenState extends State<DailyReviewScreen> {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          const Icon(Icons.check_circle_outline, color: mint, size: 48),
+          Icon(Icons.check_circle_outline, color: context.mint, size: 48),
           const SizedBox(height: 14),
           Text(
             'Tudo em dia',
@@ -103,10 +103,10 @@ class _DailyReviewScreenState extends State<DailyReviewScreen> {
             ).textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w800),
           ),
           const SizedBox(height: 8),
-          const Text(
+          Text(
             'As questões que você errou voltam aqui quando chegar a hora de revisar.',
             textAlign: TextAlign.center,
-            style: TextStyle(color: muted),
+            style: TextStyle(color: context.muted),
           ),
         ],
       ),
@@ -125,8 +125,8 @@ class _DailyReviewScreenState extends State<DailyReviewScreen> {
             children: [
               Text(
                 'Questão ${_index + 1} de ${_items.length}',
-                style: const TextStyle(
-                  color: mint,
+                style: TextStyle(
+                  color: context.mint,
                   fontWeight: FontWeight.w800,
                 ),
               ),
@@ -135,15 +135,15 @@ class _DailyReviewScreenState extends State<DailyReviewScreen> {
                 borderRadius: BorderRadius.circular(8),
                 child: LinearProgressIndicator(
                   value: (_index + (_correct == true ? 1 : 0)) / _items.length,
-                  color: mint,
-                  backgroundColor: border,
+                  color: context.mint,
+                  backgroundColor: context.border,
                   minHeight: 7,
                 ),
               ),
               const SizedBox(height: 14),
               Text(
                 item.lesson.title,
-                style: const TextStyle(color: muted, fontSize: 13),
+                style: TextStyle(color: context.muted, fontSize: 13),
               ),
               const SizedBox(height: 5),
               Text(
@@ -185,9 +185,9 @@ class _DailyReviewScreenState extends State<DailyReviewScreen> {
     final canVerify =
         correct == null && item.exercise.canVerify(_response) && !_busy;
     return DecoratedBox(
-      decoration: const BoxDecoration(
-        color: background,
-        border: Border(top: BorderSide(color: border)),
+      decoration: BoxDecoration(
+        color: context.background,
+        border: Border(top: BorderSide(color: context.border)),
       ),
       child: Padding(
         padding: const EdgeInsets.fromLTRB(18, 8, 18, 12),
@@ -205,13 +205,15 @@ class _DailyReviewScreenState extends State<DailyReviewScreen> {
                         correct
                             ? Icons.check_circle_outline
                             : Icons.info_outline,
-                        color: correct ? mint : errorColor,
+                        color: correct ? context.mint : context.errorColor,
                       ),
                       const SizedBox(width: 8),
                       Expanded(
                         child: Text(
                           '${correct ? 'Correto!' : 'Tente novamente.'} ${item.exercise.feedback[correct ? 'correct' : 'retry']}',
-                          style: TextStyle(color: correct ? mint : errorColor),
+                          style: TextStyle(
+                            color: correct ? context.mint : context.errorColor,
+                          ),
                         ),
                       ),
                     ],
@@ -240,7 +242,7 @@ class _DailyReviewScreenState extends State<DailyReviewScreen> {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          const Icon(Icons.auto_awesome_rounded, color: amber, size: 56),
+          Icon(Icons.emoji_events_rounded, color: context.amber, size: 56),
           const SizedBox(height: 14),
           Text(
             'Revisão concluída!',
@@ -256,12 +258,17 @@ class _DailyReviewScreenState extends State<DailyReviewScreen> {
             curve: Curves.easeOutCubic,
             builder: (context, xp, _) => Text(
               _earned! > 0
-                  ? '+$xp XP · vidas recuperadas'
+                  ? '+$xp XP · cafés recuperados'
                   : 'XP diário já resgatado',
               textAlign: TextAlign.center,
-              style: const TextStyle(color: mint, fontWeight: FontWeight.w800),
+              style: TextStyle(
+                color: context.mint,
+                fontWeight: FontWeight.w800,
+              ),
             ),
           ),
+          const SizedBox(height: 8),
+          Text('${widget.store.xp} XP acumulados', textAlign: TextAlign.center),
           const SizedBox(height: 24),
           FilledButton(
             onPressed: () => Navigator.pop(context),

@@ -117,7 +117,7 @@ void main() {
     await tester.ensureVisible(node);
     await tester.tap(node);
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Começar +25 XP'));
+    await tester.tap(find.text('Começar lição'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Praticar'));
     await tester.pumpAndSettle();
@@ -133,7 +133,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(course.lives(lesson), 4);
-    expect(find.bySemanticsLabel('Vidas: 4 de 5'), findsOneWidget);
+    expect(find.bySemanticsLabel('Cafés restantes: 4 de 5'), findsOneWidget);
     expect(find.textContaining('Revise a resposta.'), findsOneWidget);
   });
 }

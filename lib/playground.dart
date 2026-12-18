@@ -219,7 +219,7 @@ class _PlaygroundState extends State<Playground> {
           children: [
             DecoratedBox(
               decoration: BoxDecoration(
-                color: accentSurface,
+                color: context.accentSurface,
                 borderRadius: BorderRadius.circular(6),
               ),
               child: Padding(
@@ -265,7 +265,7 @@ class _PlaygroundState extends State<Playground> {
                           ? null
                           : () => setState(() => _showInput = !_showInput),
                       icon: const Icon(Icons.input_rounded, size: 21),
-                      color: _showInput ? mint : muted,
+                      color: _showInput ? context.mint : context.muted,
                     ),
                     IconButton(
                       tooltip: 'Copiar código',
@@ -299,7 +299,7 @@ class _PlaygroundState extends State<Playground> {
                 ),
               ),
             ),
-            if (!keyboardOpen) _buildExecutionDisclosure(),
+            if (!keyboardOpen) _buildExecutionDisclosure(context),
             if (_showInput)
               Padding(
                 padding: const EdgeInsets.only(bottom: 6),
@@ -323,16 +323,16 @@ class _PlaygroundState extends State<Playground> {
                 children: [
                   Padding(
                     padding: EdgeInsets.only(top: keyboardOpen ? 0 : 28),
-                    child: _buildEditor(),
+                    child: _buildEditor(context),
                   ),
                   if (!keyboardOpen)
-                    const Positioned(
+                    Positioned(
                       top: 2,
                       left: 8,
                       child: Text(
                         'MAIN.JAVA',
                         style: TextStyle(
-                          color: mint,
+                          color: context.mint,
                           fontSize: 11,
                           fontWeight: FontWeight.w800,
                         ),
@@ -342,15 +342,15 @@ class _PlaygroundState extends State<Playground> {
               ),
             ),
             const SizedBox(height: 4),
-            _buildTokens(),
-            if (!keyboardOpen) _buildConsole(),
+            _buildTokens(context),
+            if (!keyboardOpen) _buildConsole(context),
           ],
         ),
       ),
     );
   }
 
-  Widget _buildExecutionDisclosure() {
+  Widget _buildExecutionDisclosure(BuildContext context) {
     final version = widget.runner is Judge0JavaRunner
         ? (widget.runner as Judge0JavaRunner).javaVersion
         : 'não informado';
@@ -366,9 +366,12 @@ class _PlaygroundState extends State<Playground> {
             children: [
               Text(
                 'Java $version',
-                style: const TextStyle(color: mint, fontSize: 11),
+                style: TextStyle(color: context.mint, fontSize: 11),
               ),
-              const Text(notice, style: TextStyle(color: muted, fontSize: 11)),
+              Text(
+                notice,
+                style: TextStyle(color: context.muted, fontSize: 11),
+              ),
             ],
           ),
         ),
@@ -376,12 +379,12 @@ class _PlaygroundState extends State<Playground> {
     );
   }
 
-  Widget _buildEditor() {
+  Widget _buildEditor(BuildContext context) {
     return Container(
       clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
         color: codeBackground,
-        border: Border.all(color: border),
+        border: Border.all(color: context.border),
         borderRadius: BorderRadius.circular(12),
       ),
       child: LayoutBuilder(
@@ -406,6 +409,7 @@ class _PlaygroundState extends State<Playground> {
                                 .clamp(1, double.infinity)
                                 .toDouble(),
                         style: _codeStyle.copyWith(color: codeForeground),
+                        mutedColor: context.muted,
                         textScaler: scaler,
                         inset: _editorPadding.top,
                       ),
@@ -413,7 +417,7 @@ class _PlaygroundState extends State<Playground> {
                   ),
                 ),
               ),
-              const VerticalDivider(width: 1, color: border),
+              VerticalDivider(width: 1, color: context.border),
               Expanded(
                 child: TextField(
                   key: const ValueKey('playground.editor'),
@@ -447,7 +451,7 @@ class _PlaygroundState extends State<Playground> {
     );
   }
 
-  Widget _buildTokens() => SingleChildScrollView(
+  Widget _buildTokens(BuildContext context) => SingleChildScrollView(
     scrollDirection: Axis.horizontal,
     child: Row(
       children: [
@@ -458,7 +462,7 @@ class _PlaygroundState extends State<Playground> {
               key: ValueKey('playground.token.$token'),
               onPressed: _running || _debouncing ? null : () => _insert(token),
               style: OutlinedButton.styleFrom(
-                foregroundColor: mint,
+                foregroundColor: context.mint,
                 minimumSize: const Size(44, 44),
                 padding: EdgeInsets.zero,
                 shape: RoundedRectangleBorder(
@@ -475,14 +479,14 @@ class _PlaygroundState extends State<Playground> {
     ),
   );
 
-  Widget _buildConsole() {
+  Widget _buildConsole(BuildContext context) {
     final result = _result;
     return Container(
       margin: const EdgeInsets.only(top: 4),
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
       decoration: BoxDecoration(
-        color: result?.status == 3 ? successSurface : surface,
-        border: Border.all(color: border),
+        color: result?.status == 3 ? context.successSurface : context.surface,
+        border: Border.all(color: context.border),
         borderRadius: BorderRadius.circular(10),
       ),
       child: ConstrainedBox(
@@ -506,7 +510,7 @@ class _PlaygroundState extends State<Playground> {
                         '${(seconds * 1000).toStringAsFixed(0)} ms',
                         semanticsLabel:
                             'Tempo de execução em milissegundos: ${(seconds * 1000).round()}',
-                        style: const TextStyle(color: muted),
+                        style: TextStyle(color: context.muted),
                       ),
                   ],
                 ),
@@ -516,31 +520,33 @@ class _PlaygroundState extends State<Playground> {
                     child: LinearProgressIndicator(),
                   )
                 else if (_error case final error?)
-                  Text(error, style: const TextStyle(color: errorColor))
+                  Text(error, style: TextStyle(color: context.errorColor))
                 else if (result != null) ...[
                   Text(
                     result.summary,
                     style: TextStyle(
-                      color: result.status == 3 ? successInk : errorColor,
+                      color: result.status == 3
+                          ? context.successInk
+                          : context.errorColor,
                     ),
                   ),
                   if (result.stdout.isNotEmpty)
-                    _output('stdout', result.stdout),
+                    _output(context, 'stdout', result.stdout),
                   if (result.stderr.isNotEmpty)
-                    _output('stderr', result.stderr),
+                    _output(context, 'stderr', result.stderr),
                   if (result.compilerOutput.isNotEmpty)
-                    _output('Compilação', result.compilerOutput),
+                    _output(context, 'Compilação', result.compilerOutput),
                   if (result.status == 3 &&
                       result.stdout.isEmpty &&
                       result.stderr.isEmpty)
-                    const Text(
+                    Text(
                       'O programa terminou sem saída.',
-                      style: TextStyle(color: muted),
+                      style: TextStyle(color: context.muted),
                     ),
                 ] else
-                  const Text(
+                  Text(
                     'EXECUTAR envia seu código ao compilador remoto.',
-                    style: TextStyle(color: muted, fontSize: 12),
+                    style: TextStyle(color: context.muted, fontSize: 12),
                   ),
               ],
             ),
@@ -550,12 +556,12 @@ class _PlaygroundState extends State<Playground> {
     );
   }
 
-  Widget _output(String title, String text) => Padding(
+  Widget _output(BuildContext context, String title, String text) => Padding(
     padding: const EdgeInsets.only(top: 6),
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(title, style: const TextStyle(color: muted, fontSize: 11)),
+        Text(title, style: TextStyle(color: context.muted, fontSize: 11)),
         SelectableText(text, style: _codeStyle.copyWith(fontSize: 12)),
       ],
     ),
@@ -568,6 +574,7 @@ class _LineNumbers extends CustomPainter {
     required this.scroll,
     required this.textWidth,
     required this.style,
+    required this.mutedColor,
     required this.textScaler,
     required this.inset,
   }) : super(repaint: Listenable.merge([editor, scroll]));
@@ -576,6 +583,7 @@ class _LineNumbers extends CustomPainter {
   final ScrollController scroll;
   final double textWidth;
   final TextStyle style;
+  final Color mutedColor;
   final TextScaler textScaler;
   final double inset;
 
@@ -606,7 +614,7 @@ class _LineNumbers extends CustomPainter {
       if (y >= -code.preferredLineHeight) {
         label.text = TextSpan(
           text: '$line',
-          style: style.copyWith(color: muted),
+          style: style.copyWith(color: mutedColor),
         );
         label.layout(maxWidth: size.width);
         label.paint(canvas, Offset(size.width - label.width - 7, y));
@@ -626,6 +634,7 @@ class _LineNumbers extends CustomPainter {
       oldDelegate.scroll != scroll ||
       oldDelegate.textWidth != textWidth ||
       oldDelegate.style != style ||
+      oldDelegate.mutedColor != mutedColor ||
       oldDelegate.textScaler != textScaler ||
       oldDelegate.inset != inset;
 }

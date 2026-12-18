@@ -4,6 +4,7 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import 'coffee_lives.dart';
 import 'course_store.dart';
 import 'exercise_view.dart';
 import 'lesson_content.dart';
@@ -228,8 +229,8 @@ class _LessonScreenState extends State<LessonScreen> {
       context: context,
       barrierDismissible: false,
       builder: (dialog) => AlertDialog(
-        icon: const Icon(Icons.favorite_border_rounded, color: amber, size: 36),
-        title: const Text('Suas vidas acabaram!'),
+        icon: Icon(Icons.local_cafe_outlined, color: context.amber, size: 36),
+        title: const Text('Seus cafés acabaram!'),
         content: Text(
           '${_exercise.feedback['retry']}\n\nRevise o Cartão de Bolso e tente novamente.',
           textAlign: TextAlign.center,
@@ -301,26 +302,11 @@ class _LessonScreenState extends State<LessonScreen> {
             if (_earned == null && _showingTheory && !_reviewOnly)
               TextButton(
                 onPressed: () => _advanceTheory(skip: true),
-                child: const Text('Praticar', style: TextStyle(color: amber)),
+                child: Text('Praticar', style: TextStyle(color: context.amber)),
               ),
             Padding(
               padding: const EdgeInsets.only(right: 16, left: 5),
-              child: Semantics(
-                label: 'Vidas: $_lives de $_startingLives',
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    for (var index = 0; index < _startingLives; index++)
-                      Icon(
-                        Icons.favorite_rounded,
-                        size: 17,
-                        color: index < _lives
-                            ? errorColor
-                            : border,
-                      ),
-                  ],
-                ),
-              ),
+              child: CoffeeLives(remaining: _lives, total: _startingLives),
             ),
           ],
         ),
@@ -372,8 +358,8 @@ class _LessonScreenState extends State<LessonScreen> {
       children: [
         Text(
           label,
-          style: const TextStyle(
-            color: muted,
+          style: TextStyle(
+            color: context.muted,
             fontSize: 12,
             fontWeight: FontWeight.w700,
           ),
@@ -384,14 +370,16 @@ class _LessonScreenState extends State<LessonScreen> {
           child: LayoutBuilder(
             builder: (context, box) => Stack(
               children: [
-                Container(height: 8, color: border),
+                Container(height: 8, color: context.border),
                 Container(
                   height: 8,
                   width: (box.maxWidth * value)
                       .clamp(8, box.maxWidth)
                       .toDouble(),
-                  decoration: const BoxDecoration(
-                    gradient: LinearGradient(colors: [mint, amber]),
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      colors: [context.mint, context.amber],
+                    ),
                   ),
                 ),
               ],
@@ -414,17 +402,17 @@ class _LessonScreenState extends State<LessonScreen> {
         Container(
           padding: const EdgeInsets.fromLTRB(16, 15, 16, 17),
           decoration: BoxDecoration(
-            color: surface,
+            color: context.surface,
             borderRadius: BorderRadius.circular(18),
-            border: Border.all(color: border),
+            border: Border.all(color: context.border),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Text(
                 _lesson.title.toUpperCase(),
-                style: const TextStyle(
-                  color: mint,
+                style: TextStyle(
+                  color: context.mint,
                   fontSize: 12,
                   letterSpacing: .7,
                   fontWeight: FontWeight.w800,
@@ -454,8 +442,8 @@ class _LessonScreenState extends State<LessonScreen> {
                       TextSpan(
                         text: span.$2,
                         style: span.$1.isOdd
-                            ? const TextStyle(
-                                color: amber,
+                            ? TextStyle(
+                                color: context.amber,
                                 fontWeight: FontWeight.w800,
                               )
                             : null,
@@ -470,10 +458,13 @@ class _LessonScreenState extends State<LessonScreen> {
         const SizedBox(height: 15),
         Row(
           children: [
-            const Expanded(
+            Expanded(
               child: Text(
                 'Java',
-                style: TextStyle(color: muted, fontWeight: FontWeight.w800),
+                style: TextStyle(
+                  color: context.muted,
+                  fontWeight: FontWeight.w800,
+                ),
               ),
             ),
             IconButton(
@@ -513,9 +504,9 @@ class _LessonScreenState extends State<LessonScreen> {
         ),
         CodePanel(code: code),
         const SizedBox(height: 12),
-        const Text(
+        Text(
           'Saída esperada',
-          style: TextStyle(color: muted, fontWeight: FontWeight.w800),
+          style: TextStyle(color: context.muted, fontWeight: FontWeight.w800),
         ),
         const SizedBox(height: 6),
         DecoratedBox(
@@ -537,9 +528,9 @@ class _LessonScreenState extends State<LessonScreen> {
         if (_currentFrames.isNotEmpty) _buildTrace(_currentFrames),
         if (_lesson.setup['stdin'] is String) ...[
           const SizedBox(height: 12),
-          const Text(
+          Text(
             'Entrada do programa',
-            style: TextStyle(color: muted, fontWeight: FontWeight.w800),
+            style: TextStyle(color: context.muted, fontWeight: FontWeight.w800),
           ),
           const SizedBox(height: 6),
           CodePanel(code: _lesson.setup['stdin'] as String),
@@ -555,16 +546,19 @@ class _LessonScreenState extends State<LessonScreen> {
       child: Container(
         padding: const EdgeInsets.all(12),
         decoration: BoxDecoration(
-          color: surface,
+          color: context.surface,
           borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: border),
+          border: Border.all(color: context.border),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Text(
               'Rastreamento · etapa ${frame + 1} de ${frames.length}',
-              style: const TextStyle(color: mint, fontWeight: FontWeight.w800),
+              style: TextStyle(
+                color: context.mint,
+                fontWeight: FontWeight.w800,
+              ),
             ),
             const SizedBox(height: 8),
             Text(
@@ -583,8 +577,8 @@ class _LessonScreenState extends State<LessonScreen> {
                 Expanded(
                   child: LinearProgressIndicator(
                     value: (frame + 1) / frames.length,
-                    color: mint,
-                    backgroundColor: border,
+                    color: context.mint,
+                    backgroundColor: context.border,
                   ),
                 ),
                 IconButton(
@@ -623,7 +617,10 @@ class _LessonScreenState extends State<LessonScreen> {
             ),
             Text(
               'Praticar · ${_index + 1} de $_count',
-              style: const TextStyle(color: mint, fontWeight: FontWeight.w700),
+              style: TextStyle(
+                color: context.mint,
+                fontWeight: FontWeight.w700,
+              ),
             ),
           ],
         ),
@@ -631,17 +628,17 @@ class _LessonScreenState extends State<LessonScreen> {
         Container(
           padding: const EdgeInsets.fromLTRB(16, 14, 16, 16),
           decoration: BoxDecoration(
-            color: surface,
+            color: context.surface,
             borderRadius: BorderRadius.circular(18),
-            border: Border.all(color: border),
+            border: Border.all(color: context.border),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Text(
                 _reviewing ? 'HABILIDADES A REFORÇAR' : exercise.type.label,
-                style: const TextStyle(
-                  color: mint,
+                style: TextStyle(
+                  color: context.mint,
                   fontWeight: FontWeight.w800,
                   fontSize: 12,
                   letterSpacing: .5,
@@ -686,7 +683,7 @@ class _LessonScreenState extends State<LessonScreen> {
           ? 'Próxima etapa'
           : _reviewOnly
           ? _card == _lesson.cards.length - 1
-                ? 'Voltar às vidas'
+                ? 'Voltar ao aviso'
                 : 'Próximo cartão'
           : _card == _lesson.cards.length - 1
           ? _previewingTheory
@@ -695,7 +692,7 @@ class _LessonScreenState extends State<LessonScreen> {
           : 'Próximo';
       action = _advanceTheory;
     } else if (_lives == 0) {
-      label = 'Recuperar vidas';
+      label = 'Recuperar cafés';
       action = _busy ? null : _showLifeDialog;
     } else if (correct != null) {
       label = 'Continuar';
@@ -706,9 +703,9 @@ class _LessonScreenState extends State<LessonScreen> {
     }
 
     return DecoratedBox(
-      decoration: const BoxDecoration(
-        color: background,
-        border: Border(top: BorderSide(color: border)),
+      decoration: BoxDecoration(
+        color: context.background,
+        border: Border(top: BorderSide(color: context.border)),
       ),
       child: Padding(
         padding: const EdgeInsets.fromLTRB(18, 8, 18, 12),
@@ -724,16 +721,17 @@ class _LessonScreenState extends State<LessonScreen> {
                     children: [
                       Icon(
                         correct
-                            ? Icons.check_circle_outline
+                            ? Icons.emoji_events_outlined
                             : Icons.info_outline,
-                        color: correct ? mint : errorColor,
+                        color: correct ? context.mint : context.errorColor,
                       ),
                       const SizedBox(width: 8),
                       Expanded(
                         child: Text(
-                          '${correct ? 'Correto!' : 'Revise a resposta.'} ${_exercise.feedback[correct ? 'correct' : 'retry']}',
+                          '${correct ? 'Correto!' : 'Revise a resposta.'} ${_exercise.feedback[correct ? 'correct' : 'retry']}'
+                          '${correct ? '\n${widget.store.xp} XP acumulados' : ''}',
                           style: TextStyle(
-                            color: correct ? mint : errorColor,
+                            color: correct ? context.mint : context.errorColor,
                             fontSize: 14,
                           ),
                         ),
@@ -754,7 +752,7 @@ class _LessonScreenState extends State<LessonScreen> {
       padding: const EdgeInsets.all(24),
       children: [
         const SizedBox(height: 42),
-        const Icon(Icons.emoji_events_outlined, size: 62, color: amber),
+        Icon(Icons.emoji_events_outlined, size: 62, color: context.amber),
         const SizedBox(height: 16),
         Text(
           'Lição concluída!',
@@ -773,8 +771,14 @@ class _LessonScreenState extends State<LessonScreen> {
                 ? '+$xp XP · Cartão de Bolso liberado'
                 : 'Revisão concluída',
             textAlign: TextAlign.center,
-            style: const TextStyle(color: mint, fontWeight: FontWeight.w800),
+            style: TextStyle(color: context.mint, fontWeight: FontWeight.w800),
           ),
+        ),
+        const SizedBox(height: 8),
+        Text(
+          '${widget.store.xp} XP acumulados',
+          textAlign: TextAlign.center,
+          style: Theme.of(context).textTheme.titleMedium,
         ),
         const SizedBox(height: 28),
         FilledButton(

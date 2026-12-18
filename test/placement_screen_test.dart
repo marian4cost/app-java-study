@@ -26,7 +26,7 @@ void main() {
 
     expect(find.text('Controle de Fluxo'), findsOneWidget);
     expect(find.text('1/8'), findsOneWidget);
-    expect(find.bySemanticsLabel('Vidas restantes: 5 de 5'), findsOneWidget);
+    expect(find.bySemanticsLabel('Cafés restantes: 5 de 5'), findsOneWidget);
 
     final exercise = anatomy.exercises.first;
     final options = exercise.entries('options');
@@ -41,8 +41,8 @@ void main() {
     await tester.pump(const Duration(milliseconds: 100));
     await tester.pumpAndSettle();
 
-    expect(find.textContaining('Uma vida a menos.'), findsOneWidget);
-    expect(find.bySemanticsLabel('Vidas restantes: 4 de 5'), findsOneWidget);
+    expect(find.textContaining('Um café a menos.'), findsOneWidget);
+    expect(find.bySemanticsLabel('Cafés restantes: 4 de 5'), findsOneWidget);
     expect(store.placedWorlds, isEmpty);
     expect(store.completedPhases, 0);
     expect(store.xp, 0);
@@ -86,7 +86,7 @@ void main() {
       await tester.pumpAndSettle();
     }
 
-    expect(find.text('Você chegou ao fim com vidas!'), findsOneWidget);
+    expect(find.text('Nivelamento aprovado!'), findsOneWidget);
     expect(store.placedWorlds, ['controle']);
     expect(store.completedPhases, 0);
     expect(store.xp, 0);
@@ -127,14 +127,14 @@ void main() {
       await tester.pump(const Duration(milliseconds: 100));
       await tester.pumpAndSettle();
       expect(
-        find.bySemanticsLabel('Vidas restantes: ${4 - attempt} de 5'),
+        find.bySemanticsLabel('Cafés restantes: ${4 - attempt} de 5'),
         findsOneWidget,
         reason: 'A resposta errada ${attempt + 1} deve descontar uma vida.',
       );
     }
 
-    expect(find.text('Suas vidas acabaram'), findsOneWidget);
-    expect(find.bySemanticsLabel('Vidas restantes: 0 de 5'), findsOneWidget);
+    expect(find.text('Seus cafés acabaram'), findsOneWidget);
+    expect(find.bySemanticsLabel('Cafés restantes: 0 de 5'), findsOneWidget);
     expect(store.placedWorlds, isEmpty);
     expect(store.completedPhases, 0);
     expect(store.xp, 0);
@@ -142,7 +142,7 @@ void main() {
     await tester.tap(find.text('Tentar novamente'));
     await tester.pumpAndSettle();
     expect(find.text('1/8'), findsOneWidget);
-    expect(find.bySemanticsLabel('Vidas restantes: 5 de 5'), findsOneWidget);
+    expect(find.bySemanticsLabel('Cafés restantes: 5 de 5'), findsOneWidget);
   });
 
   testWidgets('sair da prova sem concluir não salva avanço', (tester) async {

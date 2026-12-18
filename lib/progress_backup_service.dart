@@ -126,10 +126,12 @@ class ProgressBackupService {
     final progress = data['userProgress'];
     final reviews = data['reviewItems'];
     final placementPasses = data['placementPasses'] ?? const <dynamic>[];
+    final proficiencyPasses = data['proficiencyPasses'] ?? const <dynamic>[];
     if (state is! Map<String, dynamic> ||
         progress is! List<dynamic> ||
         reviews is! List<dynamic> ||
         placementPasses is! List<dynamic> ||
+        proficiencyPasses is! List<dynamic> ||
         !_hasKeys(state, {
           'xp',
           'day',
@@ -242,6 +244,24 @@ class ProgressBackupService {
       throw const FormatException(
         'O catálogo do backup não corresponde a este app.',
       );
+    }
+
+    final completedLessons = {
+      for (final row in progress.cast<Map<String, dynamic>>())
+        if (row['completed'] == 1) row['lessonId'],
+    };
+    final provedWorlds = <String>{};
+    for (final worldId in proficiencyPasses) {
+      if (worldId is! String ||
+          !worldIds.contains(worldId) ||
+          !provedWorlds.add(worldId) ||
+          store.lessons.any(
+            (lesson) =>
+                lesson.worldId == worldId &&
+                !completedLessons.contains(lesson.id),
+          )) {
+        throw const FormatException('O backup contém provas finais inválidas.');
+      }
     }
 
     final reviewKeys = <String>{};

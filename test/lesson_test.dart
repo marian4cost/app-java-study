@@ -170,7 +170,7 @@ void main() {
     await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();
     await tap(lesson.title);
-    await tap('Começar +25 XP');
+    await tap('Começar lição');
     expect(find.text('O último sai primeiro'), findsOneWidget);
     await tap('Próximo');
     expect(find.text('Consultar o topo'), findsOneWidget);
@@ -226,7 +226,7 @@ void main() {
     expect(await progress.complete(lesson), 0);
     await tap('Voltar à trilha');
     await tap(queue.title);
-    expect(find.text('Começar +25 XP'), findsOneWidget);
+    expect(find.text('Começar lição'), findsOneWidget);
     await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();
     await tap('Cartões');
@@ -268,7 +268,7 @@ void main() {
     await tap('Retomar lição');
     await tap('3\n8');
     await tap('Verificar');
-    expect(find.text('Suas vidas acabaram!'), findsOneWidget);
+    expect(find.text('Seus cafés acabaram!'), findsOneWidget);
     expect(course.lives(lesson), 0);
     final draft = jsonDecode(course.draft(lesson)!) as Json;
     expect(draft['missed'], [0]);
@@ -281,7 +281,7 @@ void main() {
     await tester.pumpAndSettle();
     await tap(lesson.title);
     await tap('Retomar lição');
-    expect(find.text('Suas vidas acabaram!'), findsOneWidget);
+    expect(find.text('Seus cafés acabaram!'), findsOneWidget);
     await tap('Reiniciar lição');
     expect(course.lives(lesson), 5);
     expect(find.text('O último sai primeiro'), findsOneWidget);

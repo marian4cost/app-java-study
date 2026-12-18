@@ -116,7 +116,7 @@ class _ProgressBackupPanelState extends State<ProgressBackupPanel> {
   Widget build(BuildContext context) {
     final supported = defaultTargetPlatform == TargetPlatform.android;
     return Card(
-      color: surface,
+      color: context.surface,
       child: Padding(
         padding: const EdgeInsets.all(14),
         child: Column(

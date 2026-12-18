@@ -12,7 +12,7 @@ class CourseStore {
   late final List<LessonContent> _lessons;
   List<LessonContent> get lessons => _lessons;
 
-  static const _schemaVersion = 4;
+  static const _schemaVersion = 5;
   static const _stateId = 1;
 
   static Future<CourseStore> open({
@@ -43,6 +43,9 @@ class CourseStore {
           }
           if (oldVersion < 4) {
             await _createPlacementTable(db);
+          }
+          if (oldVersion < 5) {
+            await _createProficiencyTable(db);
           }
         },
       ),
@@ -141,6 +144,7 @@ class CourseStore {
     ''');
     await _createReviewTable(db);
     await _createPlacementTable(db);
+    await _createProficiencyTable(db);
     await db.insert('user_state', {'id': _stateId});
   }
 
@@ -151,6 +155,13 @@ class CourseStore {
       )
     ''');
   }
+
+  static Future<void> _createProficiencyTable(DatabaseExecutor db) =>
+      db.execute('''
+      CREATE TABLE IF NOT EXISTS proficiency_passes (
+        world_id TEXT PRIMARY KEY REFERENCES worlds(id)
+      )
+    ''');
 
   static Future<void> _upgradeToThree(DatabaseExecutor db) async {
     await db.execute(
@@ -568,11 +579,34 @@ class CourseStore {
     _placedWorlds.add(targetWorldId);
   }
 
+  final Set<String> _proficientWorlds = {};
+  List<String> get proficientWorlds => List.unmodifiable(_proficientWorlds);
+
+  bool isWorldComplete(String worldId) {
+    final worldLessons = lessons.where((lesson) => lesson.worldId == worldId);
+    return worldLessons.isNotEmpty &&
+        worldLessons.every((lesson) => isComplete(lesson.id));
+  }
+
+  Future<void> passProficiency(String worldId) async {
+    if (!isWorldComplete(worldId)) {
+      throw StateError('Conclua as fases deste mundo antes da prova final.');
+    }
+    await _database.insert('proficiency_passes', {
+      'world_id': worldId,
+    }, conflictAlgorithm: ConflictAlgorithm.ignore);
+    _proficientWorlds.add(worldId);
+  }
+
   Future<void> _refreshPlacementPasses() async {
     final rows = await _database.query('placement_passes');
     _placedWorlds
       ..clear()
       ..addAll(rows.map((row) => row['target_world_id'] as String));
+    final proficiency = await _database.query('proficiency_passes');
+    _proficientWorlds
+      ..clear()
+      ..addAll(proficiency.map((row) => row['world_id'] as String));
   }
 
   int get completedPhases {
@@ -853,6 +887,7 @@ class CourseStore {
     await _database.transaction((txn) async {
       await txn.delete('review_items');
       await txn.delete('placement_passes');
+      await txn.delete('proficiency_passes');
       await txn.update('user_progress', {
         'completed': 0,
         'xp_awarded': 0,
@@ -931,6 +966,13 @@ class CourseStore {
               'lastAttemptDay': row['last_attempt_day'],
             },
         ],
+        'proficiencyPasses': [
+          for (final row in await txn.query(
+            'proficiency_passes',
+            orderBy: 'world_id',
+          ))
+            row['world_id'],
+        ],
         'placementPasses': [
           for (final row in placementPasses) row['target_world_id'],
         ],
@@ -965,6 +1007,7 @@ class CourseStore {
       }
     }
     final placementPasses = data['placementPasses'] as List<dynamic>? ?? [];
+    final proficiencyPasses = data['proficiencyPasses'] as List<dynamic>? ?? [];
     final validWorlds = lessons.map((lesson) => lesson.worldId).toSet();
     if (placementPasses.any(
       (worldId) => worldId is! String || !validWorlds.contains(worldId),
@@ -972,9 +1015,28 @@ class CourseStore {
       throw const FormatException('O backup contém nivelamentos inválidos.');
     }
 
+    final completed = {
+      for (final row in progress.cast<Map<String, dynamic>>())
+        if (row['completed'] == 1) row['lessonId'],
+    };
+    final uniquePasses = <String>{};
+    if (proficiencyPasses.any(
+      (worldId) =>
+          worldId is! String ||
+          !validWorlds.contains(worldId) ||
+          !uniquePasses.add(worldId) ||
+          lessons.any(
+            (lesson) =>
+                lesson.worldId == worldId && !completed.contains(lesson.id),
+          ),
+    )) {
+      throw const FormatException('O backup contém provas finais inválidas.');
+    }
+
     await _database.transaction((txn) async {
       await txn.delete('review_items');
       await txn.delete('placement_passes');
+      await txn.delete('proficiency_passes');
       await txn.update('user_progress', {
         'completed': 0,
         'xp_awarded': 0,
@@ -1011,6 +1073,9 @@ class CourseStore {
       }
       for (final worldId in placementPasses.cast<String>()) {
         await txn.insert('placement_passes', {'target_world_id': worldId});
+      }
+      for (final worldId in proficiencyPasses.cast<String>()) {
+        await txn.insert('proficiency_passes', {'world_id': worldId});
       }
       await txn.update(
         'user_state',

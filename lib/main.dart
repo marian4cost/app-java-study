@@ -36,6 +36,8 @@ Future<void> main() async {
       MaterialApp(
         title: 'Java em Prática',
         theme: buildTheme(),
+        darkTheme: buildTheme(Brightness.dark),
+        themeMode: ThemeMode.system,
         home: const Scaffold(
           body: Center(child: Text('Não foi possível abrir o curso local.')),
         ),
@@ -63,6 +65,8 @@ class _JavaAppState extends State<JavaApp> {
       title: 'Java em Prática',
       debugShowCheckedModeBanner: false,
       theme: buildTheme(),
+      darkTheme: buildTheme(Brightness.dark),
+      themeMode: ThemeMode.system,
       home: widget.preferences.getBool(_onboardingKey) == true
           ? Trail(store: widget.store)
           : Onboarding(

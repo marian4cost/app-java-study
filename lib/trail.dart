@@ -29,20 +29,6 @@ const _worldIcons = [
   Icons.grid_view_rounded,
   Icons.layers_outlined,
 ];
-const _worldColors = [
-  mint,
-  Color(0xFFA53C2C),
-  successInk,
-  Color(0xFF3B5786),
-  Color(0xFF6F4833),
-];
-const _worldSurfaces = [
-  accentSurface,
-  Color(0xFFF1D9CB),
-  successSurface,
-  Color(0xFFD9E7F3),
-  Color(0xFFECDFC9),
-];
 const _goals = [10, 15, 25];
 
 class Trail extends StatefulWidget {
@@ -54,6 +40,21 @@ class Trail extends StatefulWidget {
 }
 
 class _TrailState extends State<Trail> {
+  List<Color> get _worldColors => [
+    context.mint,
+    context.isDark ? const Color(0xFFFFAE96) : const Color(0xFFA53C2C),
+    context.successInk,
+    context.isDark ? const Color(0xFFAAC7FF) : const Color(0xFF3B5786),
+    context.isDark ? const Color(0xFFE9BA91) : const Color(0xFF6F4833),
+  ];
+  List<Color> get _worldSurfaces => [
+    context.accentSurface,
+    context.isDark ? const Color(0xFF472820) : const Color(0xFFF1D9CB),
+    context.successSurface,
+    context.isDark ? const Color(0xFF23374E) : const Color(0xFFD9E7F3),
+    context.isDark ? const Color(0xFF453124) : const Color(0xFFECDFC9),
+  ];
+
   CourseStore get _store => widget.store;
   final _worldOrder = _worldTitles.keys.toList();
   final _trailScroll = ScrollController();
@@ -62,6 +63,7 @@ class _TrailState extends State<Trail> {
   bool _openingLesson = false;
   int _tab = 0;
   bool _unlockedCardsOnly = false;
+  bool _showAchievements = false;
   PlaygroundSample? _playgroundSample;
   int _restoredProgress = 0;
   bool _openingReview = false;
@@ -133,7 +135,7 @@ class _TrailState extends State<Trail> {
     final destination = await showModalBottomSheet<LessonContent>(
       context: context,
       showDragHandle: true,
-      backgroundColor: surface,
+      backgroundColor: context.surface,
       isScrollControlled: true,
       builder: (sheet) => SingleChildScrollView(
         child: _SheetBody(
@@ -147,20 +149,23 @@ class _TrailState extends State<Trail> {
               const SizedBox(height: 14),
               if (unlocked)
                 FilledButton(
-                  style: FilledButton.styleFrom(backgroundColor: amber),
+                  style: FilledButton.styleFrom(
+                    backgroundColor: context.amber,
+                    foregroundColor: Theme.of(context).colorScheme.onSecondary,
+                  ),
                   onPressed: () => Navigator.pop(sheet, lesson),
                   child: Text(
                     resume
                         ? 'Retomar lição'
                         : completed
                         ? 'Revisar lição'
-                        : 'Começar +${lesson.xp} XP',
+                        : 'Começar lição',
                   ),
                 )
               else if (prerequisite != null) ...[
                 Text(
                   'Antes, conclua ${prerequisite.title}.',
-                  style: const TextStyle(color: muted),
+                  style: TextStyle(color: context.muted),
                 ),
                 const SizedBox(height: 8),
                 OutlinedButton(
@@ -229,13 +234,15 @@ class _TrailState extends State<Trail> {
           curve: Curves.easeOutBack,
           builder: (_, scale, child) =>
               Transform.scale(scale: scale, child: child),
-          child: const Icon(Icons.emoji_events_rounded, size: 56, color: amber),
+          child: Icon(
+            Icons.emoji_events_rounded,
+            size: 56,
+            color: context.amber,
+          ),
         ),
         title: Text('Mundo ${_worldNumber(world)} concluído!'),
         content: Text(
-          _nextLesson == null
-              ? 'Você concluiu a trilha de Java e Estruturas de Dados 1.'
-              : 'Você concluiu ${_worldTitles[world]}. O próximo mundo está disponível.',
+          '${_nextLesson == null ? 'Você concluiu a trilha de Java e Estruturas de Dados 1.' : 'Você concluiu ${_worldTitles[world]}. O próximo mundo está disponível.'}\n\n${_store.xp} XP acumulados',
           textAlign: TextAlign.center,
         ),
         actions: [
@@ -259,7 +266,7 @@ class _TrailState extends State<Trail> {
     final useExample = await showModalBottomSheet<bool>(
       context: context,
       showDragHandle: true,
-      backgroundColor: surface,
+      backgroundColor: context.surface,
       isScrollControlled: true,
       useSafeArea: true,
       builder: (sheet) => SingleChildScrollView(
@@ -283,16 +290,16 @@ class _TrailState extends State<Trail> {
                     Text(
                       '${source['title']} · seção ${source['section']}'
                       '${pages.isEmpty ? '' : ' · pp. $pages'}',
-                      style: const TextStyle(color: muted),
+                      style: TextStyle(color: context.muted),
                     ),
                     const SizedBox(height: 14),
                     Row(
                       children: [
-                        const Expanded(
+                        Expanded(
                           child: Text(
                             'Exemplo Java',
                             style: TextStyle(
-                              color: muted,
+                              color: context.muted,
                               fontWeight: FontWeight.w800,
                             ),
                           ),
@@ -318,10 +325,10 @@ class _TrailState extends State<Trail> {
                     CodePanel(code: code),
                     if (lesson.setup['stdin'] is String) ...[
                       const SizedBox(height: 10),
-                      const Text(
+                      Text(
                         'Entrada do programa',
                         style: TextStyle(
-                          color: muted,
+                          color: context.muted,
                           fontWeight: FontWeight.w800,
                         ),
                       ),
@@ -330,10 +337,10 @@ class _TrailState extends State<Trail> {
                     ],
                     if (stdout.isNotEmpty) ...[
                       const SizedBox(height: 10),
-                      const Text(
+                      Text(
                         'Saída esperada',
                         style: TextStyle(
-                          color: muted,
+                          color: context.muted,
                           fontWeight: FontWeight.w800,
                         ),
                       ),
@@ -342,13 +349,13 @@ class _TrailState extends State<Trail> {
                         width: double.infinity,
                         padding: const EdgeInsets.all(12),
                         decoration: BoxDecoration(
-                          color: successSurface,
+                          color: context.successSurface,
                           borderRadius: BorderRadius.circular(10),
                         ),
                         child: SelectableText(
                           stdout.trimRight(),
-                          style: const TextStyle(
-                            color: successInk,
+                          style: TextStyle(
+                            color: context.successInk,
                             fontFamily: 'monospace',
                           ),
                         ),
@@ -408,21 +415,19 @@ class _TrailState extends State<Trail> {
       padding: const EdgeInsets.only(bottom: 12),
       child: Card(
         margin: EdgeInsets.zero,
-        color: surface,
+        color: context.surface,
         child: ListTile(
           leading: Icon(
             claimed ? Icons.check_circle_outline : Icons.replay_circle_filled,
-            color: mint,
+            color: context.mint,
           ),
-          title: Text(
-            claimed ? 'Revisão diária concluída' : 'Revisão Diária +15 XP',
-          ),
+          title: Text(claimed ? 'Revisão diária concluída' : 'Revisão diária'),
           subtitle: Text(
             claimed
                 ? 'Volte amanhã para uma nova revisão.'
                 : count == 0
                 ? 'Pratique uma lição para liberar a revisão.'
-                : '$count ${count == 1 ? 'questão' : 'questões'} para reforçar e recuperar vidas.',
+                : '$count ${count == 1 ? 'questão' : 'questões'} para reforçar e recuperar cafés.',
           ),
           trailing: claimed || count == 0
               ? null
@@ -467,8 +472,8 @@ class _TrailState extends State<Trail> {
             ),
             const SizedBox(width: 10),
             _Metric(
-              icon: Icons.favorite_rounded,
-              label: 'Vidas',
+              icon: Icons.local_cafe_rounded,
+              label: 'Cafés',
               value: '${_store.lives(_featured) ?? 5}/5',
             ),
             const SizedBox(width: 16),
@@ -492,8 +497,8 @@ class _TrailState extends State<Trail> {
           ? null
           : NavigationBar(
               height: 68,
-              backgroundColor: surface,
-              indicatorColor: accentSurface,
+              backgroundColor: context.surface,
+              indicatorColor: context.accentSurface,
               selectedIndex: _tab,
               onDestinationSelected: (index) => setState(() => _tab = index),
               destinations: [
@@ -504,14 +509,23 @@ class _TrailState extends State<Trail> {
     );
   }
 
-  Future<void> _openPlacement(String world) async {
-    final pending = _store.placementPrerequisites(world);
-    if (pending.isEmpty) return;
-    final topics = pending.map((lesson) => lesson.worldId).toSet();
+  Future<void> _openPlacement(String world, {bool proficiency = false}) async {
+    final topics = proficiency
+        ? {if (_store.isWorldComplete(world)) world}
+        : _store
+              .placementPrerequisites(world)
+              .map((lesson) => lesson.worldId)
+              .toSet();
+    if (topics.isEmpty) return;
+    final index = _worldNumber(world) - 1;
     final start = await showDialog<bool>(
       context: context,
       builder: (dialog) => AlertDialog(
-        icon: const Icon(Icons.assignment_outlined, color: amber),
+        icon: _AssessmentEmblem(
+          icon: _worldIcons[index],
+          accent: _worldColors[index],
+          tint: _worldSurfaces[index],
+        ),
         title: Text(_worldTitles[world]!),
         content: SingleChildScrollView(
           child: ListBody(
@@ -522,9 +536,9 @@ class _TrailState extends State<Trail> {
               ),
               for (final id in topics) Text(_worldTitles[id]!),
               const SizedBox(height: 12),
-              const Text(
-                'Você começa com 5 vidas. Cada erro custa uma vida. '
-                'Chegue ao fim com pelo menos uma para liberar o Mundo.',
+              Text(
+                'Você começa com 5 cafés. Cada erro custa um café. '
+                '${proficiency ? 'Termine com pelo menos um café para conquistar o troféu de proficiência.' : 'Termine com pelo menos um café para liberar o Mundo.'}',
               ),
             ],
           ),
@@ -548,12 +562,13 @@ class _TrailState extends State<Trail> {
           store: _store,
           targetWorldId: world,
           targetWorldTitle: _worldTitles[world]!,
+          proficiency: proficiency,
         ),
       ),
     );
     if (!mounted) return;
     setState(() {});
-    if (passed == true) await _goToWorld(world);
+    if (passed == true && !proficiency) await _goToWorld(world);
   }
 
   Duration get _scrollDuration => MediaQuery.disableAnimationsOf(context)
@@ -610,7 +625,7 @@ class _TrailState extends State<Trail> {
         : current && number > 1
         ? 'Novo Mundo · Mundo $number'
         : 'Mundo $number';
-    final foreground = current ? onAccent : ink;
+    final foreground = current ? context.onAccent : context.ink;
     return Padding(
       key: _worldMarkers[world],
       padding: const EdgeInsets.only(bottom: 18),
@@ -630,8 +645,8 @@ class _TrailState extends State<Trail> {
                   children: [
                     CircleAvatar(
                       radius: 23,
-                      backgroundColor: current ? onAccent : accent,
-                      foregroundColor: current ? accent : onAccent,
+                      backgroundColor: current ? context.onAccent : accent,
+                      foregroundColor: current ? accent : context.onAccent,
                       child: Icon(icon),
                     ),
                     const SizedBox(width: 12),
@@ -664,16 +679,9 @@ class _TrailState extends State<Trail> {
             ),
           ),
           const SizedBox(height: 6),
-          if (_store.isPlacementAvailable(world))
-            Align(
-              alignment: Alignment.centerLeft,
-              child: OutlinedButton.icon(
-                key: ValueKey('trail.placement.$world'),
-                onPressed: () => _openPlacement(world),
-                icon: const Icon(Icons.assignment_outlined),
-                label: Text('Prova para o Mundo $number'),
-              ),
-            ),
+          if (_store.isPlacementAvailable(world) ||
+              _store.placedWorlds.contains(world))
+            _assessmentNode(world, proficiency: false),
           for (final (i, lesson) in lessons.indexed) ...[
             if (i != 0)
               ExcludeSemantics(
@@ -683,7 +691,11 @@ class _TrailState extends State<Trail> {
                     padding: const EdgeInsets.only(left: 39),
                     child: Transform.rotate(
                       angle: i.isOdd ? -.63 : .63,
-                      child: Container(height: 16, width: 2, color: border),
+                      child: Container(
+                        height: 16,
+                        width: 2,
+                        color: context.border,
+                      ),
                     ),
                   ),
                 ),
@@ -723,8 +735,44 @@ class _TrailState extends State<Trail> {
                 ),
               ),
           ],
+          if (_store.isWorldComplete(world))
+            _assessmentNode(world, proficiency: true),
         ],
       ),
+    );
+  }
+
+  Widget _assessmentNode(String world, {required bool proficiency}) {
+    final number = _worldNumber(world);
+    final passed = (proficiency ? _store.proficientWorlds : _store.placedWorlds)
+        .contains(world);
+    return ListTile(
+      key: ValueKey(
+        'trail.${proficiency ? 'proficiency' : 'placement'}.$world',
+      ),
+      contentPadding: const EdgeInsets.symmetric(horizontal: 3, vertical: 4),
+      leading: _AssessmentEmblem(
+        icon: _worldIcons[number - 1],
+        accent: _worldColors[number - 1],
+        tint: _worldSurfaces[number - 1],
+      ),
+      title: Text(
+        proficiency
+            ? 'Prova final do Mundo $number'
+            : 'Prova para o Mundo $number',
+        style: const TextStyle(fontWeight: FontWeight.w800),
+      ),
+      subtitle: Text(
+        passed
+            ? 'Troféu conquistado'
+            : proficiency
+            ? 'Proficiência'
+            : 'Nivelamento',
+      ),
+      trailing: Icon(passed ? Icons.check_circle_outline : Icons.chevron_right),
+      onTap: passed
+          ? null
+          : () => _openPlacement(world, proficiency: proficiency),
     );
   }
 
@@ -757,9 +805,9 @@ class _TrailState extends State<Trail> {
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        const Icon(
+                        Icon(
                           Icons.menu_book_outlined,
-                          color: mint,
+                          color: context.mint,
                           size: 38,
                         ),
                         const SizedBox(height: 12),
@@ -768,7 +816,7 @@ class _TrailState extends State<Trail> {
                               ? 'Nenhum Cartão de Bolso desbloqueado ainda.'
                               : 'Nenhum módulo disponível.',
                           textAlign: TextAlign.center,
-                          style: const TextStyle(color: muted),
+                          style: TextStyle(color: context.muted),
                         ),
                       ],
                     ),
@@ -782,8 +830,8 @@ class _TrailState extends State<Trail> {
                         padding: const EdgeInsets.fromLTRB(8, 14, 8, 5),
                         child: Text(
                           _worldTitles[world]!,
-                          style: const TextStyle(
-                            color: mint,
+                          style: TextStyle(
+                            color: context.mint,
                             fontWeight: FontWeight.w800,
                           ),
                         ),
@@ -791,7 +839,7 @@ class _TrailState extends State<Trail> {
                       for (final lesson in _phases(world))
                         if (!_unlockedCardsOnly || _store.isComplete(lesson.id))
                           Card(
-                            color: surface,
+                            color: context.surface,
                             child: ListTile(
                               leading: Icon(
                                 _store.isComplete(lesson.id)
@@ -815,13 +863,75 @@ class _TrailState extends State<Trail> {
     );
   }
 
-  Widget _buildProfile() => ListView(
+  Widget _buildProfile() => Column(
+    children: [
+      Padding(
+        padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+        child: SegmentedButton<bool>(
+          segments: const [
+            ButtonSegment(value: false, label: Text('Resumo')),
+            ButtonSegment(value: true, label: Text('Conquistas')),
+          ],
+          selected: {_showAchievements},
+          onSelectionChanged: (selection) =>
+              setState(() => _showAchievements = selection.single),
+        ),
+      ),
+      Expanded(
+        child: _showAchievements
+            ? _buildAchievements()
+            : _buildProfileSummary(),
+      ),
+    ],
+  );
+
+  Widget _buildAchievements() {
+    final completed = _store.lessons.where(
+      (lesson) => _store.isComplete(lesson.id),
+    );
+    final badges = [
+      if (_worldOrder.every(_store.isWorldComplete))
+        _achievement('Trilha de Java concluída', 'Todos os Mundos'),
+      for (final world in _worldOrder) ...[
+        if (_store.proficientWorlds.contains(world))
+          _achievement(_worldTitles[world]!, 'Prova final de proficiência'),
+        if (_store.placedWorlds.contains(world))
+          _achievement(_worldTitles[world]!, 'Prova de nivelamento'),
+        if (_store.isWorldComplete(world))
+          _achievement(_worldTitles[world]!, 'Mundo concluído'),
+      ],
+      for (final lesson in completed)
+        _achievement(lesson.title, 'Lição concluída'),
+    ];
+    return ListView(
+      key: const PageStorageKey('profile.achievements'),
+      padding: const EdgeInsets.all(20),
+      children: badges.isEmpty
+          ? [
+              const Text(
+                'Conclua uma lição para conquistar seu primeiro troféu.',
+              ),
+            ]
+          : badges,
+    );
+  }
+
+  Widget _achievement(String title, String subtitle) => Card(
+    color: context.surface,
+    child: ListTile(
+      leading: Icon(Icons.emoji_events_rounded, color: context.amber),
+      title: Text(title),
+      subtitle: Text(subtitle),
+    ),
+  );
+
+  Widget _buildProfileSummary() => ListView(
     padding: const EdgeInsets.all(20),
     children: [
-      const CircleAvatar(
+      CircleAvatar(
         radius: 36,
-        backgroundColor: surface,
-        foregroundColor: mint,
+        backgroundColor: context.surface,
+        foregroundColor: context.mint,
         child: Icon(Icons.person_outline_rounded, size: 36),
       ),
       const SizedBox(height: 9),
@@ -833,7 +943,6 @@ class _TrailState extends State<Trail> {
         ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800),
       ),
       const SizedBox(height: 16),
-      _profileRow(Icons.bolt_rounded, 'XP total', '${_store.xp} XP'),
       _profileRow(
         Icons.local_fire_department_outlined,
         'Ofensiva diária',
@@ -889,7 +998,7 @@ class _TrailState extends State<Trail> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialog) => AlertDialog(
-        icon: const Icon(Icons.warning_amber_rounded, color: amber),
+        icon: Icon(Icons.warning_amber_rounded, color: context.amber),
         title: const Text('Resetar progresso de teste?'),
         content: const Text(
           'Esta ação apagará XP, ofensiva, fases concluídas e tentativas salvas neste dispositivo. '
@@ -901,7 +1010,10 @@ class _TrailState extends State<Trail> {
             child: const Text('Cancelar'),
           ),
           FilledButton(
-            style: FilledButton.styleFrom(backgroundColor: amber),
+            style: FilledButton.styleFrom(
+              backgroundColor: context.amber,
+              foregroundColor: Theme.of(context).colorScheme.onSecondary,
+            ),
             onPressed: () => Navigator.pop(dialog, true),
             child: const Text('Resetar progresso'),
           ),
@@ -928,9 +1040,9 @@ class _TrailState extends State<Trail> {
   }
 
   Widget _profileRow(IconData icon, String name, String value) => Card(
-    color: surface,
+    color: context.surface,
     child: ListTile(
-      leading: Icon(icon, color: amber),
+      leading: Icon(icon, color: context.amber),
       title: Text(name),
       trailing: Text(
         value,
@@ -954,7 +1066,7 @@ class _Metric extends StatelessWidget {
       excludeSemantics: true,
       child: Row(
         children: [
-          Icon(icon, color: amber, size: 20),
+          Icon(icon, color: context.amber, size: 20),
           const SizedBox(width: 4),
           Text(value, style: const TextStyle(fontWeight: FontWeight.w800)),
         ],
@@ -991,7 +1103,7 @@ class _SheetBody extends StatelessWidget {
               ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800),
             ),
             const SizedBox(height: 4),
-            Text(subtitle, style: const TextStyle(color: muted)),
+            Text(subtitle, style: TextStyle(color: context.muted)),
             const SizedBox(height: 16),
             child,
           ],
@@ -999,6 +1111,47 @@ class _SheetBody extends StatelessWidget {
       ),
     );
   }
+}
+
+class _AssessmentEmblem extends StatelessWidget {
+  const _AssessmentEmblem({
+    required this.icon,
+    required this.accent,
+    required this.tint,
+  });
+
+  final IconData icon;
+  final Color accent;
+  final Color tint;
+
+  @override
+  Widget build(BuildContext context) => ExcludeSemantics(
+    child: SizedBox(
+      width: 68,
+      height: 68,
+      child: Stack(
+        alignment: Alignment.center,
+        children: [
+          SizedBox.expand(
+            child: CustomPaint(
+              painter: _Hexagon(outline: accent, fill: tint),
+              child: Center(child: Icon(icon, color: accent, size: 29)),
+            ),
+          ),
+          Positioned(
+            right: 0,
+            bottom: 1,
+            child: CircleAvatar(
+              radius: 13,
+              backgroundColor: context.amber,
+              foregroundColor: Theme.of(context).colorScheme.onSecondary,
+              child: const Icon(Icons.emoji_events_rounded, size: 16),
+            ),
+          ),
+        ],
+      ),
+    ),
+  );
 }
 
 class _TrailNode extends StatelessWidget {
@@ -1029,7 +1182,7 @@ class _TrailNode extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final nodeColor = locked ? border : accent;
+    final nodeColor = locked ? context.border : accent;
     final status = complete
         ? 'Concluída'
         : waived
@@ -1060,7 +1213,7 @@ class _TrailNode extends StatelessWidget {
                     fill: current && !locked
                         ? accent
                         : locked
-                        ? surface
+                        ? context.surface
                         : tint,
                   ),
                   child: Center(
@@ -1073,9 +1226,9 @@ class _TrailNode extends StatelessWidget {
                           ? Icons.play_arrow_rounded
                           : icon,
                       color: current && !locked
-                          ? onAccent
+                          ? context.onAccent
                           : locked
-                          ? muted
+                          ? context.muted
                           : accent,
                       size: 21,
                     ),
@@ -1093,12 +1246,12 @@ class _TrailNode extends StatelessWidget {
                     ),
                     Text(
                       status,
-                      style: const TextStyle(color: muted, fontSize: 12),
+                      style: TextStyle(color: context.muted, fontSize: 12),
                     ),
                   ],
                 ),
               ),
-              const Icon(Icons.chevron_right, size: 18, color: muted),
+              Icon(Icons.chevron_right, size: 18, color: context.muted),
             ],
           ),
         ),
