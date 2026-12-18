@@ -721,6 +721,9 @@ class _ExerciseViewState extends State<ExerciseView> {
         : values;
     final hasNodes = run.nodes.isNotEmpty;
     final isQueue = structure == 'queue';
+    if (structure == 'stack') {
+      return _buildStackSimulator(run, ordered, actions);
+    }
     final diagram = hasNodes
         ? _linkedListDiagram(run)
         : structure == 'call_stack' && scene['function'] == 'fatorial'
@@ -768,44 +771,283 @@ class _ExerciseViewState extends State<ExerciseView> {
           ),
         ),
         const SizedBox(height: 10),
-        Wrap(
-          spacing: 6,
-          runSpacing: 4,
-          children: [
-            for (final action in actions)
-              OutlinedButton(
-                onPressed: enabled && sequence.length < 32
-                    ? () => widget.onChanged([
-                        ...sequence,
-                        action['id'] as String,
-                      ])
-                    : null,
-                child: Text(_memoryActionLabel(action)),
-              ),
-          ],
-        ),
-        Wrap(
-          spacing: 12,
-          children: [
-            TextButton(
-              onPressed: enabled && sequence.isNotEmpty
-                  ? () => widget.onChanged(
-                      sequence.sublist(0, sequence.length - 1),
-                    )
-                  : null,
-              child: const Text('Desfazer'),
-            ),
-            TextButton(
-              onPressed: enabled && sequence.isNotEmpty
-                  ? () => widget.onChanged(<String>[])
-                  : null,
-              child: const Text('Reiniciar'),
-            ),
-          ],
-        ),
+        ..._memoryControls(actions, undoLabel: 'Desfazer'),
       ],
     );
   }
+
+  List<Widget> _memoryControls(
+    List<Json> actions, {
+    required String undoLabel,
+  }) => [
+    Wrap(
+      spacing: 6,
+      runSpacing: 4,
+      children: [
+        for (final action in actions)
+          OutlinedButton(
+            onPressed: enabled && sequence.length < 32
+                ? () => widget.onChanged([...sequence, action['id'] as String])
+                : null,
+            child: Text(_memoryActionLabel(action)),
+          ),
+      ],
+    ),
+    Wrap(
+      spacing: 12,
+      children: [
+        TextButton(
+          onPressed: enabled && sequence.isNotEmpty
+              ? () => widget.onChanged(sequence.sublist(0, sequence.length - 1))
+              : null,
+          child: Text(undoLabel),
+        ),
+        TextButton(
+          onPressed: enabled && sequence.isNotEmpty
+              ? () => widget.onChanged(<String>[])
+              : null,
+          child: const Text('Reiniciar'),
+        ),
+      ],
+    ),
+  ];
+
+  Widget _buildStackSimulator(
+    MemoryRun run,
+    List<int> topFirst,
+    List<Json> actions,
+  ) {
+    final actionById = {
+      for (final action in actions) action['id'] as String: action,
+    };
+    final lastAction = sequence.isEmpty ? null : actionById[sequence.last];
+    final operation = lastAction?['op'];
+    final line = switch (operation) {
+      'push' => 'pilha.push(${lastAction!['value']});',
+      'pop' => 'Integer removido = pilha.pop();',
+      'peek' => 'Integer topo = pilha.peek();',
+      _ =>
+        topFirst.isEmpty
+            ? 'Deque<Integer> pilha = new ArrayDeque<>();'
+            : 'pilha.push(${topFirst.first});',
+    };
+    final returned = run.returns.lastOrNull;
+    final showReturn =
+        operation == 'peek' || operation == 'pop' && returned != null;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Container(
+          padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(
+            color: surface,
+            borderRadius: BorderRadius.circular(18),
+            border: Border.all(color: border),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(
+                lastAction == null
+                    ? 'ESTADO INICIAL'
+                    : 'ESTADO APÓS A OPERAÇÃO',
+                style: const TextStyle(
+                  color: muted,
+                  fontFamily: 'monospace',
+                  fontWeight: FontWeight.w700,
+                  letterSpacing: .4,
+                ),
+              ),
+              const SizedBox(height: 18),
+              Semantics(
+                liveRegion: true,
+                label: topFirst.isEmpty
+                    ? 'Pilha vazia'
+                    : 'Pilha com ${topFirst.length} elementos. Topo ${topFirst.first}',
+                child: Column(
+                  children: [
+                    if (topFirst.isEmpty)
+                      const Padding(
+                        padding: EdgeInsets.symmetric(vertical: 24),
+                        child: Text(
+                          'Pilha vazia',
+                          style: TextStyle(color: muted),
+                        ),
+                      )
+                    else
+                      for (final (index, value) in topFirst.indexed)
+                        Padding(
+                          padding: const EdgeInsets.only(bottom: 8),
+                          child: Row(
+                            children: [
+                              SizedBox(
+                                width: 145,
+                                child: index == 0
+                                    ? const Row(
+                                        children: [
+                                          Text(
+                                            'topo',
+                                            style: TextStyle(
+                                              color: mint,
+                                              fontFamily: 'monospace',
+                                              fontWeight: FontWeight.w800,
+                                            ),
+                                          ),
+                                          SizedBox(width: 8),
+                                          Expanded(
+                                            child: Divider(
+                                              color: mint,
+                                              thickness: 2,
+                                            ),
+                                          ),
+                                          Icon(
+                                            Icons.arrow_forward,
+                                            color: mint,
+                                            size: 19,
+                                          ),
+                                        ],
+                                      )
+                                    : const SizedBox.shrink(),
+                              ),
+                              Expanded(
+                                child: Container(
+                                  constraints: const BoxConstraints(
+                                    minHeight: 58,
+                                  ),
+                                  alignment: Alignment.center,
+                                  decoration: BoxDecoration(
+                                    color: index == 0
+                                        ? const Color(0xFF203E37)
+                                        : background,
+                                    borderRadius: BorderRadius.circular(12),
+                                    border: Border.all(
+                                      color: index == 0 ? mint : border,
+                                    ),
+                                  ),
+                                  child: Text(
+                                    '$value',
+                                    style: TextStyle(
+                                      color: index == 0 ? mint : null,
+                                      fontSize: 24,
+                                      fontFamily: 'monospace',
+                                      fontWeight: FontWeight.w700,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                    const SizedBox(height: 3),
+                    const Text('base', style: TextStyle(color: muted)),
+                  ],
+                ),
+              ),
+              if (showReturn)
+                Container(
+                  margin: const EdgeInsets.only(top: 18),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 11,
+                  ),
+                  decoration: BoxDecoration(
+                    color: background,
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Row(
+                    children: [
+                      const Expanded(
+                        child: Text(
+                          'Retornado',
+                          style: TextStyle(color: muted),
+                        ),
+                      ),
+                      Text(
+                        returned?.toString() ?? 'null',
+                        style: const TextStyle(
+                          color: amber,
+                          fontSize: 19,
+                          fontFamily: 'monospace',
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 12),
+        _stackJavaLine(line),
+        const SizedBox(height: 10),
+        Container(
+          padding: const EdgeInsets.all(13),
+          decoration: BoxDecoration(
+            color: surface,
+            borderRadius: BorderRadius.circular(14),
+            border: Border.all(color: border),
+          ),
+          child: Semantics(
+            liveRegion: true,
+            child: Text(
+              run.status,
+              style: const TextStyle(fontSize: 15, height: 1.4),
+            ),
+          ),
+        ),
+        const SizedBox(height: 14),
+        ..._memoryControls(actions, undoLabel: 'Voltar um passo'),
+      ],
+    );
+  }
+
+  Widget _stackJavaLine(String code) => Container(
+    padding: const EdgeInsets.fromLTRB(12, 10, 12, 12),
+    decoration: BoxDecoration(
+      color: codeBackground,
+      borderRadius: BorderRadius.circular(15),
+      border: Border.all(color: border),
+    ),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        const Text(
+          'JAVA',
+          style: TextStyle(color: muted, fontWeight: FontWeight.w700),
+        ),
+        const SizedBox(height: 8),
+        Container(
+          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 7),
+          decoration: BoxDecoration(
+            color: const Color(0xFF153B32),
+            borderRadius: BorderRadius.circular(7),
+          ),
+          child: Row(
+            children: [
+              const Text(
+                '1',
+                style: TextStyle(color: muted, fontFamily: 'monospace'),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  child: Text(
+                    code,
+                    style: const TextStyle(
+                      color: Color(0xFF8EF0BF),
+                      fontFamily: 'monospace',
+                      fontSize: 14,
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
+    ),
+  );
 
   String _memoryActionLabel(Json action) {
     final op = action['op'] as String;

@@ -34,6 +34,9 @@ class _LessonScreenState extends State<LessonScreen> {
   int _lives = _startingLives;
   bool _lifeDialogOpen = false;
   bool _reviewOnly = false;
+  bool _previewingTheory = false;
+
+  bool get _showingTheory => !_practicing || _previewingTheory;
 
   LessonContent get _lesson => widget.content;
   int get _count => _lesson.exercises.length;
@@ -100,6 +103,11 @@ class _LessonScreenState extends State<LessonScreen> {
       return;
     }
     _frameIndex = 0;
+    if (_previewingTheory && (skip || _card + 1 == _lesson.cards.length)) {
+      _moveToTop();
+      setState(() => _previewingTheory = false);
+      return;
+    }
     if (_reviewOnly && !skip && _card + 1 == _lesson.cards.length) {
       setState(() {
         _reviewOnly = false;
@@ -290,7 +298,7 @@ class _LessonScreenState extends State<LessonScreen> {
           ),
           title: _earned == null ? _buildProgress() : const Text('Conclusão'),
           actions: [
-            if (!_practicing && !_reviewOnly)
+            if (_earned == null && _showingTheory && !_reviewOnly)
               TextButton(
                 onPressed: () => _advanceTheory(skip: true),
                 child: const Text('Praticar', style: TextStyle(color: amber)),
@@ -330,7 +338,9 @@ class _LessonScreenState extends State<LessonScreen> {
                             controller: _scroll,
                             padding: const EdgeInsets.fromLTRB(18, 12, 18, 12),
                             children: [
-                              _practicing ? _buildExercise() : _buildTheory(),
+                              _showingTheory
+                                  ? _buildTheory()
+                                  : _buildExercise(),
                             ],
                           ),
                         ),
@@ -575,19 +585,43 @@ class _LessonScreenState extends State<LessonScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        Wrap(
+          crossAxisAlignment: WrapCrossAlignment.center,
+          spacing: 8,
+          runSpacing: 6,
+          children: [
+            OutlinedButton(
+              onPressed: _busy
+                  ? null
+                  : () {
+                      _moveToTop();
+                      setState(() => _previewingTheory = true);
+                    },
+              child: const Text('Aprender'),
+            ),
+            Text(
+              'Praticar · ${_index + 1} de $_count',
+              style: const TextStyle(color: mint, fontWeight: FontWeight.w700),
+            ),
+          ],
+        ),
+        const SizedBox(height: 14),
         Text(
           _reviewing ? 'Habilidades a reforçar' : exercise.type.label,
           style: const TextStyle(color: mint, fontWeight: FontWeight.w800),
         ),
         const SizedBox(height: 6),
-        Text(
-          exercise.prompt,
-          style: Theme.of(context).textTheme.titleLarge?.copyWith(
-            fontWeight: FontWeight.w800,
-            height: 1.18,
+        Semantics(
+          header: true,
+          child: Text(
+            exercise.prompt,
+            style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+              fontWeight: FontWeight.w900,
+              height: 1.12,
+            ),
           ),
         ),
-        const SizedBox(height: 14),
+        const SizedBox(height: 16),
         ExerciseView(
           key: ValueKey((_position, _index)),
           exercise: exercise,
@@ -606,7 +640,7 @@ class _LessonScreenState extends State<LessonScreen> {
     final correct = _correct;
     String label;
     VoidCallback? action;
-    if (!_practicing) {
+    if (_showingTheory) {
       label =
           _currentFrames.isNotEmpty && _frameIndex + 1 < _currentFrames.length
           ? 'Próxima etapa'
@@ -615,7 +649,9 @@ class _LessonScreenState extends State<LessonScreen> {
                 ? 'Voltar às vidas'
                 : 'Próximo cartão'
           : _card == _lesson.cards.length - 1
-          ? 'Ir aos exercícios'
+          ? _previewingTheory
+                ? 'Voltar ao exercício'
+                : 'Ir aos exercícios'
           : 'Próximo';
       action = _advanceTheory;
     } else if (_lives == 0) {
@@ -639,7 +675,7 @@ class _LessonScreenState extends State<LessonScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            if (correct != null)
+            if (!_showingTheory && correct != null)
               Padding(
                 padding: const EdgeInsets.only(bottom: 9),
                 child: Semantics(

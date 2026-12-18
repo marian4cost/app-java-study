@@ -113,7 +113,9 @@ void main() {
     final lesson = loadLesson('pilhas.json');
     final course = CourseFixture([lesson]);
     await tester.pumpWidget(JavaApp(preferences: preferences, store: course));
-    await tester.tap(find.text(lesson.title));
+    final node = find.byKey(ValueKey('trail.phase.${lesson.id}'));
+    await tester.ensureVisible(node);
+    await tester.tap(node);
     await tester.pumpAndSettle();
     await tester.tap(find.text('Começar +25 XP'));
     await tester.pumpAndSettle();

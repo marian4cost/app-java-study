@@ -38,12 +38,10 @@ void main() {
     );
     await tester.pumpWidget(JavaApp(preferences: preferences, store: course));
 
-    for (final label in [
-      operators.title,
-      'Retomar lição',
-      'Continuar',
-      'Voltar à trilha',
-    ]) {
+    await tester.tap(find.byKey(const ValueKey('trail.continue')));
+    await tester.pumpAndSettle();
+    expect(find.text('Continuar'), findsOneWidget);
+    for (final label in ['Continuar', 'Voltar à trilha']) {
       final target = find.text(label);
       await tester.ensureVisible(target);
       await tester.tap(target);
@@ -55,7 +53,11 @@ void main() {
     await tester.tap(find.text('Continuar na trilha'));
     await tester.pumpAndSettle();
     expect(find.text('Controle de Fluxo'), findsOneWidget);
-    expect(find.text(phases[3].title), findsOneWidget);
+    expect(find.text('Mundo 2 · Mundo atual'), findsOneWidget);
+    expect(
+      find.byKey(ValueKey('trail.phase.${phases[3].id}')).hitTestable(),
+      findsOneWidget,
+    );
   });
 
   testWidgets('simulador restaura a previsão anterior ao desfazer', (
@@ -144,8 +146,15 @@ void main() {
     await tester.pumpWidget(JavaApp(preferences: preferences, store: progress));
 
     Future<void> tap(String label) async {
-      final target = find.text(label);
+      final phase = [
+        lesson,
+        queue,
+      ].where((item) => item.title == label).firstOrNull;
+      final target = phase == null
+          ? find.text(label)
+          : find.byKey(ValueKey('trail.phase.${phase.id}'));
       await tester.ensureVisible(target.first);
+      await tester.pumpAndSettle();
       await tester.tap(target.first);
       await tester.pumpAndSettle();
     }
@@ -174,6 +183,12 @@ void main() {
     await tap('Continuar');
 
     await tap('pilha.push(2);');
+    await tap('Aprender');
+    expect(find.text('Consultar o topo'), findsOneWidget);
+    await tap('Praticar');
+    expect(find.text('Quebra-cabeça de código'), findsOneWidget);
+    final draft = jsonDecode(progress.draft(lesson)!) as Json;
+    expect(draft['response'], isNotEmpty);
     await tester.tap(find.byTooltip('Fechar lição'));
     await tester.pumpAndSettle();
     await tap(lesson.title);
@@ -197,6 +212,7 @@ void main() {
     expect(find.text('peek() → 30'), findsOneWidget);
     await tap('pop()');
     expect(find.text('pop() → 30'), findsOneWidget);
+    expect(find.text('Integer removido = pilha.pop();'), findsOneWidget);
     expect(find.text('20'), findsOneWidget);
     await verify();
 
@@ -240,7 +256,11 @@ void main() {
     await tester.pumpWidget(JavaApp(preferences: preferences, store: course));
 
     Future<void> tap(String label) async {
-      await tester.tap(find.text(label).first);
+      final target = label == lesson.title
+          ? find.byKey(ValueKey('trail.phase.${lesson.id}'))
+          : find.text(label).first;
+      await tester.ensureVisible(target);
+      await tester.tap(target);
       await tester.pumpAndSettle();
     }
 
