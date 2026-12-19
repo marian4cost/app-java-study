@@ -246,4 +246,3 @@ Cada linha apresenta o enunciado e o conceito trabalhado. Os exemplos resolvidos
 | 5.6 · Escolher estrutura e ordenar registros · 3 | Ordenar código | Monte a preparação de um vetor de notas para a busca binária. • Ordenar antes de dividir o intervalo. |
 | 5.6 · Escolher estrutura e ordenar registros · 4 | Localizar erro | Qual linha acessa a posição fora do vetor na busca pelo elemento central? • Definir limites válidos. |
 | 5.6 · Escolher estrutura e ordenar registros · 5 | Prever saída | Quantas comparações são feitas nesta busca binária por 41? • Contar uma comparação por inspeção. |
-
