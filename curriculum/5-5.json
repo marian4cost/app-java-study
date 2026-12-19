@@ -1,0 +1,300 @@
+{
+  "schemaVersion": 1,
+  "worldId": "ed1",
+  "phaseId": "pilhas-desfazer",
+  "id": "pilhas-desfazer",
+  "revision": 1,
+  "position": 5,
+  "title": "Controlar desfazer com pilha",
+  "objective": "Aplicar LIFO para empilhar ações e desfazer a última primeiro.",
+  "estimatedSeconds": 270,
+  "xp": 30,
+  "source": {
+    "title": "Estruturas de Dados em Java",
+    "url": "https://github.com/marian4cost/DevNotes/blob/aee6ecdca5dccc2281006e56eca7acf513737697/Estruturas_de_Dados_Java.pdf#page=8",
+    "section": "Editor de cartazes: registre duas alterações e desfaça a mais recente, conferindo o topo.",
+    "pages": [
+      8
+    ]
+  },
+  "setup": {
+    "imports": [
+      "import java.util.ArrayDeque;",
+      "import java.util.Deque;"
+    ],
+    "body": ""
+  },
+  "cards": [
+    {
+      "title": "LIFO",
+      "text": "LIFO remove primeiro o item inserido mais recentemente.",
+      "highlights": [
+        "LIFO"
+      ],
+      "code": "java.util.Deque<String> p=new java.util.ArrayDeque<>(); p.push(\"cor\"); System.out.println(p.peek());",
+      "stdout": "cor"
+    },
+    {
+      "title": "push e pop",
+      "text": "push adiciona ao topo; pop remove e devolve esse elemento.",
+      "highlights": [
+        "push"
+      ],
+      "code": "java.util.Deque<Integer> p=new java.util.ArrayDeque<>(); p.push(2);p.push(5); System.out.println(p.pop());",
+      "stdout": "5"
+    },
+    {
+      "title": "peek e pilha vazia",
+      "text": "peek observa o topo sem remover; valide se a pilha está vazia antes de pop.",
+      "highlights": [
+        "peek"
+      ],
+      "code": "java.util.Deque<Integer> p=new java.util.ArrayDeque<>(); p.push(3); System.out.println(p.peek());",
+      "stdout": "3"
+    }
+  ],
+  "exercises": [
+    {
+      "id": "pilhas-desfazer-trace",
+      "type": "trace",
+      "skillId": "pilhas-desfazer",
+      "prompt": "O editor registrou duas mudanças. Qual delas será desfeita primeiro?",
+      "options": [
+        {
+          "id": "a",
+          "text": "cor"
+        },
+        {
+          "id": "b",
+          "text": "fonte"
+        },
+        {
+          "id": "c",
+          "text": "null"
+        }
+      ],
+      "answer": "b",
+      "code": "Deque<String> acoes = new ArrayDeque<>();\nacoes.push(\"cor\");\nacoes.push(\"fonte\");\nSystem.out.println(acoes.pop());",
+      "feedback": {
+        "correct": "Em uma pilha, push adiciona ao topo. pop remove e devolve o último item adicionado.",
+        "retry": "Em uma pilha, push adiciona ao topo. pop remove e devolve o último item adicionado."
+      },
+      "coaching": {
+        "title": "Desfazer a operação mais recente",
+        "explanation": "Em uma pilha, push adiciona ao topo. pop remove e devolve o último item adicionado.",
+        "code": "Deque<String> historico = new ArrayDeque<>();\nhistorico.push(\"título\");\nhistorico.push(\"margem\");\nSystem.out.println(historico.pop());",
+        "output": "margem",
+        "transfer": {
+          "prompt": "Após empilhar A, B e C nessa ordem, quais itens saem nos dois primeiros pop()?",
+          "options": [
+            "A e B",
+            "B e C",
+            "C e B"
+          ],
+          "answer": 2
+        }
+      }
+    },
+    {
+      "id": "pilhas-desfazer-fill",
+      "type": "fill_blank",
+      "skillId": "pilhas-desfazer",
+      "prompt": "Complete o comando para ver a mudança no topo sem desfazer nada.",
+      "code": "Deque<String> acoes = new ArrayDeque<>();\nacoes.push(\"cor\");\nSystem.out.println(acoes.{{valor}}());",
+      "slots": [
+        "valor"
+      ],
+      "tokens": [
+        {
+          "id": "a",
+          "text": "pop"
+        },
+        {
+          "id": "b",
+          "text": "peek"
+        },
+        {
+          "id": "c",
+          "text": "poll"
+        }
+      ],
+      "answer": {
+        "valor": "b"
+      },
+      "stdout": "cor\n",
+      "feedback": {
+        "correct": "peek devolve o topo e mantém a pilha intacta. pop remove esse topo.",
+        "retry": "peek devolve o topo e mantém a pilha intacta. pop remove esse topo."
+      },
+      "coaching": {
+        "title": "Consultar sem consumir",
+        "explanation": "peek devolve o topo e mantém a pilha intacta. pop remove esse topo.",
+        "code": "Deque<Integer> ids = new ArrayDeque<>();\nids.push(12);\nSystem.out.println(ids.peek());\nSystem.out.println(ids.size());",
+        "output": "12\n1",
+        "transfer": {
+          "prompt": "Uma pilha tem 2 itens. Qual tamanho resta após duas chamadas a peek()?",
+          "options": [
+            "2",
+            "1",
+            "0"
+          ],
+          "answer": 0
+        }
+      }
+    },
+    {
+      "id": "pilhas-desfazer-parsons",
+      "type": "parsons",
+      "skillId": "pilhas-desfazer",
+      "prompt": "Registre as mudanças e desfaça a mudança de fonte.",
+      "blocks": [
+        {
+          "id": "b",
+          "text": "mudancas.push(\"cor\");"
+        },
+        {
+          "id": "d",
+          "text": "System.out.println(mudancas.pop());"
+        },
+        {
+          "id": "a",
+          "text": "Deque<String> mudancas = new ArrayDeque<>();"
+        },
+        {
+          "id": "c",
+          "text": "mudancas.push(\"fonte\");"
+        }
+      ],
+      "answer": [
+        "a",
+        "b",
+        "c",
+        "d"
+      ],
+      "stdout": "fonte\n",
+      "feedback": {
+        "correct": "Uma ação só pode ser desfeita se já foi registrada. Empilhe as ações na ordem em que acontecem.",
+        "retry": "Uma ação só pode ser desfeita se já foi registrada. Empilhe as ações na ordem em que acontecem."
+      },
+      "coaching": {
+        "title": "Respeitar a sequência do histórico",
+        "explanation": "Uma ação só pode ser desfeita se já foi registrada. Empilhe as ações na ordem em que acontecem.",
+        "code": "Deque<String> acoes = new ArrayDeque<>();\nacoes.push(\"fundo\");\nacoes.push(\"texto\");\nSystem.out.println(acoes.pop());\nSystem.out.println(acoes.peek());",
+        "output": "texto\nfundo",
+        "transfer": {
+          "prompt": "Depois de empilhar \"inserir\" e \"mover\", que ação segue no topo após um pop()?",
+          "options": [
+            "mover",
+            "inserir",
+            "nenhuma"
+          ],
+          "answer": 1
+        }
+      }
+    },
+    {
+      "id": "pilhas-desfazer-bug",
+      "type": "spot_error",
+      "skillId": "pilhas-desfazer",
+      "prompt": "Qual linha lança NoSuchElementException ao desfazer com o histórico vazio?",
+      "lines": [
+        {
+          "id": "a",
+          "text": "Deque<String> historico = new ArrayDeque<>();"
+        },
+        {
+          "id": "b",
+          "text": "System.out.println(historico.isEmpty());"
+        },
+        {
+          "id": "c",
+          "text": "System.out.println(historico.pop());"
+        }
+      ],
+      "answer": "c",
+      "exception": "NoSuchElementException",
+      "feedback": {
+        "correct": "pop em uma pilha vazia lança exceção. Para implementar Desfazer, verifique isEmpty() antes de remover.",
+        "retry": "pop em uma pilha vazia lança exceção. Para implementar Desfazer, verifique isEmpty() antes de remover."
+      },
+      "coaching": {
+        "title": "Proteger uma pilha vazia",
+        "explanation": "pop em uma pilha vazia lança exceção. Para implementar Desfazer, verifique isEmpty() antes de remover.",
+        "code": "Deque<String> historico = new ArrayDeque<>();\nif (historico.isEmpty()) System.out.println(\"Nada para desfazer\");\nelse System.out.println(historico.pop());",
+        "output": "Nada para desfazer",
+        "transfer": {
+          "prompt": "Qual teste permite executar pop() apenas quando há ação registrada?",
+          "options": [
+            "historico.peek() == null",
+            "historico.isEmpty()",
+            "!historico.isEmpty()"
+          ],
+          "answer": 2
+        }
+      }
+    },
+    {
+      "id": "pilhas-desfazer-trace-final",
+      "type": "trace",
+      "skillId": "pilhas-desfazer",
+      "prompt": "Depois de desfazer uma mudança e registrar outra, qual é o topo e o tamanho?",
+      "code": "Deque<String> h = new ArrayDeque<>();\nh.push(\"cortar\");\nh.push(\"colar\");\nh.pop();\nh.push(\"mover\");\nSystem.out.println(h.peek() + \" \" + h.size());",
+      "options": [
+        {
+          "id": "a",
+          "text": "mover 2"
+        },
+        {
+          "id": "b",
+          "text": "cortar 2"
+        },
+        {
+          "id": "c",
+          "text": "mover 3"
+        }
+      ],
+      "answer": "a",
+      "feedback": {
+        "correct": "push muda o topo e aumenta o tamanho. pop reduz o tamanho. peek consulta sem alterar os dois.",
+        "retry": "push muda o topo e aumenta o tamanho. pop reduz o tamanho. peek consulta sem alterar os dois."
+      },
+      "coaching": {
+        "title": "Rastrear topo e tamanho separadamente",
+        "explanation": "push muda o topo e aumenta o tamanho. pop reduz o tamanho. peek consulta sem alterar os dois.",
+        "code": "Deque<String> h = new ArrayDeque<>();\nh.push(\"A\");\nh.push(\"B\");\nh.pop();\nSystem.out.println(h.peek() + \" \" + h.size());",
+        "output": "A 1",
+        "transfer": {
+          "prompt": "Empilhe X, Y, Z; faça pop, push W e pop. Qual é o topo?",
+          "options": [
+            "Z",
+            "Y",
+            "W"
+          ],
+          "answer": 1
+        }
+      }
+    }
+  ],
+  "pocketCard": {
+    "id": "pilhas-desfazer-cartao",
+    "unlockAfterPhaseId": "pilhas-desfazer",
+    "title": "Controlar desfazer com pilha",
+    "bullets": [
+      "LIFO remove primeiro o item inserido mais recentemente.",
+      "push adiciona ao topo; pop remove e devolve esse elemento.",
+      "peek observa o topo sem remover; valide se a pilha está vazia antes de pop."
+    ],
+    "recursos_extras": [
+      {
+        "type": "article",
+        "title": "Dev.java · Learning Java",
+        "url": "https://dev.java/learn/"
+      },
+      {
+        "type": "video",
+        "title": "Curso em Vídeo · Java",
+        "url": "https://www.youtube.com/@CursoemVideo"
+      }
+    ]
+  }
+}

@@ -617,6 +617,9 @@
         },
         "feedback": {
           "$ref": "#/$defs/feedback"
+        },
+        "coaching": {
+          "$ref": "#/$defs/coaching"
         }
       },
       "additionalProperties": false
@@ -668,6 +671,9 @@
         },
         "feedback": {
           "$ref": "#/$defs/feedback"
+        },
+        "coaching": {
+          "$ref": "#/$defs/coaching"
         }
       },
       "additionalProperties": false
@@ -735,6 +741,9 @@
         },
         "feedback": {
           "$ref": "#/$defs/feedback"
+        },
+        "coaching": {
+          "$ref": "#/$defs/coaching"
         }
       },
       "additionalProperties": false
@@ -781,6 +790,9 @@
         },
         "feedback": {
           "$ref": "#/$defs/feedback"
+        },
+        "coaching": {
+          "$ref": "#/$defs/coaching"
         }
       },
       "additionalProperties": false
@@ -855,6 +867,9 @@
         },
         "feedback": {
           "$ref": "#/$defs/feedback"
+        },
+        "coaching": {
+          "$ref": "#/$defs/coaching"
         }
       },
       "additionalProperties": false
@@ -1011,6 +1026,9 @@
         },
         "feedback": {
           "$ref": "#/$defs/feedback"
+        },
+        "coaching": {
+          "$ref": "#/$defs/coaching"
         }
       },
       "additionalProperties": false
@@ -1117,6 +1135,9 @@
         },
         "feedback": {
           "$ref": "#/$defs/feedback"
+        },
+        "coaching": {
+          "$ref": "#/$defs/coaching"
         }
       },
       "additionalProperties": false
@@ -1229,6 +1250,9 @@
         },
         "target": {
           "type": "integer"
+        },
+        "coaching": {
+          "$ref": "#/$defs/coaching"
         }
       },
       "additionalProperties": false
@@ -1258,6 +1282,63 @@
         },
         "next": {
           "$ref": "#/$defs/id"
+        }
+      },
+      "additionalProperties": false
+    },
+    "coaching": {
+      "type": "object",
+      "required": [
+        "title",
+        "explanation",
+        "code",
+        "output"
+      ],
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 1
+        },
+        "explanation": {
+          "type": "string",
+          "minLength": 1
+        },
+        "code": {
+          "type": "string",
+          "minLength": 1
+        },
+        "output": {
+          "type": "string"
+        },
+        "transfer": {
+          "type": "object",
+          "required": [
+            "prompt",
+            "options",
+            "answer"
+          ],
+          "properties": {
+            "prompt": {
+              "type": "string",
+              "minLength": 1
+            },
+            "options": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              },
+              "minItems": 3,
+              "maxItems": 3,
+              "uniqueItems": true
+            },
+            "answer": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 2
+            }
+          },
+          "additionalProperties": false
         }
       },
       "additionalProperties": false

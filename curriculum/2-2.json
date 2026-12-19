@@ -82,6 +82,21 @@
       "feedback": {
         "correct": "Você previu a saída. O teste n < 4 acontece antes da impressão. Liste os valores enquanto ele for verdadeiro.",
         "retry": "while testa antes de entrar: n começa em 1, então a primeira impressão ocorre."
+      },
+      "coaching": {
+        "title": "Repetir com while",
+        "explanation": "while testa a condição antes de cada volta. Atualize o contador dentro do laço para que a condição eventualmente fique falsa.",
+        "code": "int n = 2;\nwhile (n < 4) {\n  System.out.print(n);\n  n++;\n}",
+        "output": "23",
+        "transfer": {
+          "prompt": "Qual sequência imprime?\nint n = 0;\nwhile (n < 3) { System.out.print(n); n++; }",
+          "options": [
+            "012",
+            "123",
+            "0123"
+          ],
+          "answer": 0
+        }
       }
     },
     {
@@ -112,6 +127,21 @@
       "feedback": {
         "correct": "Sequência certa. Inicialize n antes do laço. Faça a impressão pedida depois do laço.",
         "retry": "Depois da primeira volta, n++ faz n valer 2; o teste ainda é verdadeiro."
+      },
+      "coaching": {
+        "title": "Ordenar: repetir com while",
+        "explanation": "while testa a condição antes de cada volta. Atualize o contador dentro do laço para que a condição eventualmente fique falsa. Monte primeiro as dependências: uma instrução só pode usar valores e objetos já preparados.",
+        "code": "int n = 2;\nwhile (n < 4) {\n  System.out.print(n);\n  n++;\n}",
+        "output": "23",
+        "transfer": {
+          "prompt": "Qual sequência imprime?\nint n = 0;\nwhile (n < 3) { System.out.print(n); n++; }",
+          "options": [
+            "012",
+            "123",
+            "0123"
+          ],
+          "answer": 0
+        }
       }
     },
     {
@@ -144,6 +174,21 @@
       "feedback": {
         "correct": "Lacuna preenchida. O contador começa em 0 e cresce de um em um. Onde a condição deve ficar falsa?",
         "retry": "do-while imprime n antes do teste final, então 3 aparece mesmo que depois pare."
+      },
+      "coaching": {
+        "title": "Parar quando a condição fica falsa",
+        "explanation": "O contador começa em 0 e aumenta até deixar de ser menor que o limite. Com limite 3, o laço termina quando contagem chega a 3.",
+        "code": "int contagem = 0;\nwhile (contagem < 3) contagem++;\nSystem.out.println(contagem);",
+        "output": "3",
+        "transfer": {
+          "prompt": "Que limite faz este contador parar em 5?\nint c = 0;\nwhile (c < ___) c++;",
+          "options": [
+            "4",
+            "5",
+            "6"
+          ],
+          "answer": 1
+        }
       }
     },
     {
@@ -178,6 +223,21 @@
       "feedback": {
         "correct": "Linha correta. Acompanhe o contador até ele atingir o tamanho da coleção.",
         "retry": "Acompanhe o contador até ele atingir o tamanho da coleção."
+      },
+      "coaching": {
+        "title": "Manter o índice abaixo do tamanho",
+        "explanation": "Com um vetor de um item, fila.length vale 1. O teste i <= length permite i chegar a 1; então a leitura fila[1] está fora do único índice válido, 0.",
+        "code": "int[] fila = {7};\nint i = 0;\nwhile (i < fila.length) System.out.println(fila[i++]);",
+        "output": "7",
+        "transfer": {
+          "prompt": "Qual condição percorre todos os índices sem ultrapassar?\nint[] v = {2, 4};\nfor (int i = 0; i ___ v.length; i++) System.out.println(v[i]);",
+          "options": [
+            "<=",
+            "<",
+            ">"
+          ],
+          "answer": 1
+        }
       }
     },
     {
@@ -223,6 +283,21 @@
       "feedback": {
         "correct": "Boa leitura do estado: cada checkpoint mostra o valor após a instrução indicada.",
         "retry": "do-while imprime n antes do teste final, então 3 aparece mesmo que depois pare."
+      },
+      "coaching": {
+        "title": "Repetir com while",
+        "explanation": "while testa a condição antes de cada volta. Atualize o contador dentro do laço para que a condição eventualmente fique falsa.",
+        "code": "int n = 2;\nwhile (n < 4) {\n  System.out.print(n);\n  n++;\n}",
+        "output": "23",
+        "transfer": {
+          "prompt": "Qual sequência imprime?\nint n = 0;\nwhile (n < 3) { System.out.print(n); n++; }",
+          "options": [
+            "012",
+            "123",
+            "0123"
+          ],
+          "answer": 0
+        }
       }
     }
   ],

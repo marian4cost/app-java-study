@@ -103,6 +103,21 @@
       "feedback": {
         "correct": "Você previu a saída. A chamada com 0 devolve 0. Ao voltar, some primeiro 1, depois 2.",
         "retry": "fat(2) espera o resultado de fat(1); depois multiplica esse retorno por 2."
+      },
+      "coaching": {
+        "title": "Desempilhar chamadas recursivas",
+        "explanation": "Toda recursão precisa de um caso base alcançável. Cada chamada espera a mais profunda; ao retornar, os cálculos pendentes terminam da última chamada até a primeira.",
+        "code": "class Soma { int ate(int n) { if (n == 0) return 0; return n + ate(n - 1); } }\nSystem.out.println(new Soma().ate(3));",
+        "output": "6",
+        "transfer": {
+          "prompt": "Qual resultado retorna?\nclass Soma { int ate(int n) { if (n == 0) return 0; return n + ate(n - 1); } }\nSystem.out.println(new Soma().ate(2));",
+          "options": [
+            "2",
+            "3",
+            "6"
+          ],
+          "answer": 1
+        }
       }
     },
     {
@@ -153,6 +168,21 @@
       "feedback": {
         "correct": "Sequência certa. Dentro do método, trate o caso base antes da chamada com n - 1 e só depois execute a chamada inicial.",
         "retry": "O método e a classe precisam fechar antes da chamada de fat(2)."
+      },
+      "coaching": {
+        "title": "Ordenar: desempilhar chamadas recursivas",
+        "explanation": "Toda recursão precisa de um caso base alcançável. Cada chamada espera a mais profunda; ao retornar, os cálculos pendentes terminam da última chamada até a primeira. Monte primeiro as dependências: uma instrução só pode usar valores e objetos já preparados.",
+        "code": "class Soma { int ate(int n) { if (n == 0) return 0; return n + ate(n - 1); } }\nSystem.out.println(new Soma().ate(3));",
+        "output": "6",
+        "transfer": {
+          "prompt": "Qual resultado retorna?\nclass Soma { int ate(int n) { if (n == 0) return 0; return n + ate(n - 1); } }\nSystem.out.println(new Soma().ate(2));",
+          "options": [
+            "2",
+            "3",
+            "6"
+          ],
+          "answer": 1
+        }
       }
     },
     {
@@ -185,6 +215,21 @@
       "feedback": {
         "correct": "Lacuna preenchida. Cada redução até 0 conta um passo. Que entrada exige três reduções?",
         "retry": "Comece em 1; cada chamada acrescenta um nível até alcançar o caso base."
+      },
+      "coaching": {
+        "title": "Contar níveis até o caso base",
+        "explanation": "passos devolve uma unidade por chamada até n chegar a zero. Para contar três reduções, começar em n igual a 3.",
+        "code": "class PassosAjuda { int passos(int n) { if (n == 0) return 0; return 1 + passos(n - 1); } }\nSystem.out.println(new PassosAjuda().passos(3));",
+        "output": "3",
+        "transfer": {
+          "prompt": "Que entrada produz quatro reduções até o caso base 0?",
+          "options": [
+            "3",
+            "4",
+            "5"
+          ],
+          "answer": 1
+        }
       }
     },
     {
@@ -215,6 +260,21 @@
       "feedback": {
         "correct": "Linha correta. O caso base precisa incluir 0 para que a chamada com n - 1 possa parar.",
         "retry": "n começa em 0 e diminui; a condição n == 1 nunca será verdadeira."
+      },
+      "coaching": {
+        "title": "Fornecer entrada que alcance a base",
+        "explanation": "contar para quando n == 1 e, caso contrário, chama contar(n - 1). A chamada com 0 segue para -1, -2... e nunca chega a 1; a recursão esgota a pilha.",
+        "code": "class ContagemAjuda { int contar(int n) { if (n <= 0) return 0; return 1 + contar(n - 1); } }\nSystem.out.println(new ContagemAjuda().contar(0));",
+        "output": "0",
+        "transfer": {
+          "prompt": "Com base n == 1 e chamada contar(n - 1), qual entrada não alcança a base?",
+          "options": [
+            "2",
+            "1",
+            "0"
+          ],
+          "answer": 2
+        }
       }
     },
     {
@@ -274,6 +334,21 @@
       "feedback": {
         "correct": "A base fatorial(1) retorna 1; as chamadas aguardando retornam 2 e depois 6.",
         "retry": "O retorno de cada nível usa o valor da chamada mais profunda: 1, depois 2×1, depois 3×2."
+      },
+      "coaching": {
+        "title": "Simular: desempilhar chamadas recursivas",
+        "explanation": "Toda recursão precisa de um caso base alcançável. Cada chamada espera a mais profunda; ao retornar, os cálculos pendentes terminam da última chamada até a primeira. No simulador, acompanhe o estado depois de cada operação; registre a estrutura antes de avançar.",
+        "code": "class Soma { int ate(int n) { if (n == 0) return 0; return n + ate(n - 1); } }\nSystem.out.println(new Soma().ate(3));",
+        "output": "6",
+        "transfer": {
+          "prompt": "Qual resultado retorna?\nclass Soma { int ate(int n) { if (n == 0) return 0; return n + ate(n - 1); } }\nSystem.out.println(new Soma().ate(2));",
+          "options": [
+            "2",
+            "3",
+            "6"
+          ],
+          "answer": 1
+        }
       }
     }
   ],

@@ -1,0 +1,301 @@
+{
+  "schemaVersion": 1,
+  "worldId": "controle",
+  "phaseId": "validacao-entrada",
+  "id": "validacao-entrada",
+  "revision": 1,
+  "position": 5,
+  "title": "Validar dados antes de decidir",
+  "objective": "Combinar if, validação de faixa e decisão de categoria numa inscrição.",
+  "estimatedSeconds": 270,
+  "xp": 30,
+  "source": {
+    "title": "Lógica e Introdução ao Java",
+    "url": "https://github.com/marian4cost/DevNotes/blob/aee6ecdca5dccc2281006e56eca7acf513737697/Fundamentos_Programação_Java.pdf#page=4",
+    "section": "Inscrição esportiva: aceite idade válida e classifique a categoria sem acessar dados inválidos.",
+    "pages": [
+      4
+    ]
+  },
+  "setup": {
+    "imports": [],
+    "body": ""
+  },
+  "cards": [
+    {
+      "title": "Faixas com if/else",
+      "text": "Teste limites com >= e <=; organize faixas sem sobreposição.",
+      "highlights": [
+        "Faixas"
+      ],
+      "code": "int idade = 16;\nif (idade < 18) System.out.println(\"juvenil\");",
+      "stdout": "juvenil"
+    },
+    {
+      "title": "Validação primeiro",
+      "text": "Rejeite valores inválidos antes de calcular ou classificar.",
+      "highlights": [
+        "Validação"
+      ],
+      "code": "int idade = 16;\nif (idade >= 0 && idade <= 120) System.out.println(\"válida\");",
+      "stdout": "válida"
+    },
+    {
+      "title": "Condições compostas",
+      "text": "&& só avalia o segundo lado se o primeiro for true; isso ajuda a proteger acessos.",
+      "highlights": [
+        "Condições"
+      ],
+      "code": "int pontos = 8;\nif (pontos >= 7) System.out.println(\"aprovado\");",
+      "stdout": "aprovado"
+    }
+  ],
+  "exercises": [
+    {
+      "id": "validacao-entrada-trace",
+      "type": "trace",
+      "skillId": "validacao-entrada",
+      "prompt": "Qual categoria é impressa para idade 16?",
+      "options": [
+        {
+          "id": "a",
+          "text": "infantil"
+        },
+        {
+          "id": "b",
+          "text": "juvenil"
+        },
+        {
+          "id": "c",
+          "text": "adulto"
+        }
+      ],
+      "answer": "b",
+      "code": "int idade = 16;\nif (idade < 13) System.out.println(\"infantil\");\nelse if (idade < 18) System.out.println(\"juvenil\");\nelse System.out.println(\"adulto\");",
+      "feedback": {
+        "correct": "A primeira condição testa abaixo de 13. Como 16 não passa, a segunda testa abaixo de 18 e seleciona juvenil. A cadeia para no primeiro ramo verdadeiro.",
+        "retry": "A primeira condição testa abaixo de 13. Como 16 não passa, a segunda testa abaixo de 18 e seleciona juvenil. A cadeia para no primeiro ramo verdadeiro."
+      },
+      "coaching": {
+        "title": "Construir faixas sem sobreposição",
+        "explanation": "A primeira condição testa abaixo de 13. Como 16 não passa, a segunda testa abaixo de 18 e seleciona juvenil. A cadeia para no primeiro ramo verdadeiro.",
+        "code": "int idade = 12;\nif (idade < 13) System.out.println(\"infantil\");\nelse if (idade < 18) System.out.println(\"juvenil\");\nelse System.out.println(\"adulto\");",
+        "output": "infantil",
+        "transfer": {
+          "prompt": "Que categoria recebe idade 18 com as condições do exemplo?",
+          "options": [
+            "infantil",
+            "juvenil",
+            "adulto"
+          ],
+          "answer": 2
+        }
+      }
+    },
+    {
+      "id": "validacao-entrada-fill",
+      "type": "fill_blank",
+      "skillId": "validacao-entrada",
+      "prompt": "Complete a condição que valida inclusive o limite superior 120.",
+      "code": "int idade = 120;\nboolean valida = idade >= 0 && idade {{valor}} 120;\nSystem.out.println(valida);",
+      "slots": [
+        "valor"
+      ],
+      "tokens": [
+        {
+          "id": "token_1",
+          "text": "<"
+        },
+        {
+          "id": "token_2",
+          "text": "<="
+        },
+        {
+          "id": "token_3",
+          "text": ">"
+        }
+      ],
+      "answer": {
+        "valor": "token_2"
+      },
+      "stdout": "true\n",
+      "feedback": {
+        "correct": "Uma idade é válida quando satisfaz simultaneamente o limite inferior e o superior. && combina essas duas condições; || aceitaria valores fora da faixa.",
+        "retry": "Uma idade é válida quando satisfaz simultaneamente o limite inferior e o superior. && combina essas duas condições; || aceitaria valores fora da faixa."
+      },
+      "coaching": {
+        "title": "Validar faixa antes de classificar",
+        "explanation": "Uma idade é válida quando satisfaz simultaneamente o limite inferior e o superior. && combina essas duas condições; || aceitaria valores fora da faixa.",
+        "code": "int idade = 0;\nSystem.out.println(idade >= 0 && idade <= 120);",
+        "output": "true",
+        "transfer": {
+          "prompt": "Qual condição rejeita tanto -1 quanto 121?",
+          "options": [
+            "n >= 0 || n <= 120",
+            "n >= 0 && n <= 120",
+            "n > 0 && n < 120"
+          ],
+          "answer": 1
+        }
+      }
+    },
+    {
+      "id": "validacao-entrada-parsons",
+      "type": "parsons",
+      "skillId": "validacao-entrada",
+      "prompt": "Ordene: valide idade, depois classifique-a e por fim imprima a categoria.",
+      "blocks": [
+        {
+          "id": "d",
+          "text": "System.out.println(categoria);"
+        },
+        {
+          "id": "c",
+          "text": "String categoria = idade < 18 ? \"juvenil\" : \"adulto\";"
+        },
+        {
+          "id": "b",
+          "text": "if (idade < 0 || idade > 120) throw new IllegalArgumentException();"
+        },
+        {
+          "id": "a",
+          "text": "int idade = 17;"
+        }
+      ],
+      "answer": [
+        "a",
+        "b",
+        "c",
+        "d"
+      ],
+      "stdout": "juvenil\n",
+      "feedback": {
+        "correct": "Primeiro rejeite fora da faixa. Só depois calcule a categoria e imprima. A ordem impede classificar dado inválido como se fosse válido.",
+        "retry": "Primeiro rejeite fora da faixa. Só depois calcule a categoria e imprima. A ordem impede classificar dado inválido como se fosse válido."
+      },
+      "coaching": {
+        "title": "Validar antes de classificar",
+        "explanation": "Primeiro rejeite fora da faixa. Só depois calcule a categoria e imprima. A ordem impede classificar dado inválido como se fosse válido.",
+        "code": "int idade = 19;\nif (idade < 0 || idade > 120) throw new IllegalArgumentException();\nString grupo = idade < 18 ? \"juvenil\" : \"adulto\";\nSystem.out.println(grupo);",
+        "output": "adulto",
+        "transfer": {
+          "prompt": "Por que a validação vem antes da classificação?",
+          "options": [
+            "Para rejeitar a idade inválida antes de usá-la",
+            "Para tornar toda idade juvenil",
+            "Para evitar a avaliação do if"
+          ],
+          "answer": 0
+        }
+      }
+    },
+    {
+      "id": "validacao-entrada-bug",
+      "type": "spot_error",
+      "skillId": "validacao-entrada",
+      "prompt": "Qual linha lança exceção para idade 130 ao escolher a faixa?",
+      "lines": [
+        {
+          "id": "a",
+          "text": "int idade = 130;"
+        },
+        {
+          "id": "b",
+          "text": "String[] faixas = {\"infantil\", \"juvenil\", \"adulto\"};"
+        },
+        {
+          "id": "c",
+          "text": "int indice = idade / 10;"
+        },
+        {
+          "id": "d",
+          "text": "System.out.println(faixas[indice]);"
+        }
+      ],
+      "answer": "d",
+      "exception": "ArrayIndexOutOfBoundsException",
+      "feedback": {
+        "correct": "130 / 10 resulta em índice 13, mas o vetor de três faixas só aceita 0, 1 e 2. A idade precisa ser validada e mapeada para faixa antes do acesso.",
+        "retry": "130 / 10 resulta em índice 13, mas o vetor de três faixas só aceita 0, 1 e 2. A idade precisa ser validada e mapeada para faixa antes do acesso."
+      },
+      "coaching": {
+        "title": "Validar domínio antes de usar o índice",
+        "explanation": "130 / 10 resulta em índice 13, mas o vetor de três faixas só aceita 0, 1 e 2. A idade precisa ser validada e mapeada para faixa antes do acesso.",
+        "code": "int idade = 130;\nif (idade < 0 || idade > 120) System.out.println(\"inválida\");\nelse System.out.println(\"válida\");",
+        "output": "inválida",
+        "transfer": {
+          "prompt": "Que linha tenta acessar fora do vetor?",
+          "options": [
+            "String[] x = {\"A\"};",
+            "int i = 0;",
+            "System.out.println(x[1]);"
+          ],
+          "answer": 2
+        }
+      }
+    },
+    {
+      "id": "validacao-entrada-trace-final",
+      "type": "trace",
+      "skillId": "validacao-entrada",
+      "prompt": "A idade 121 deve ser rejeitada antes da categoria. O que imprime?",
+      "code": "int idade = 121;\nif (idade < 0 || idade > 120) System.out.println(\"inválida\");\nelse if (idade < 18) System.out.println(\"juvenil\");\nelse System.out.println(\"adulto\");",
+      "options": [
+        {
+          "id": "a",
+          "text": "juvenil"
+        },
+        {
+          "id": "b",
+          "text": "adulto"
+        },
+        {
+          "id": "c",
+          "text": "inválida"
+        }
+      ],
+      "answer": "c",
+      "feedback": {
+        "correct": "A validação é a primeira decisão. Para 121, a condição de faixa inválida é verdadeira, então a categoria não é calculada.",
+        "retry": "A validação é a primeira decisão. Para 121, a condição de faixa inválida é verdadeira, então a categoria não é calculada."
+      },
+      "coaching": {
+        "title": "Interromper o fluxo para dado inválido",
+        "explanation": "A validação é a primeira decisão. Para 121, a condição de faixa inválida é verdadeira, então a categoria não é calculada.",
+        "code": "int idade = -1;\nif (idade < 0 || idade > 120) System.out.println(\"inválida\");\nelse System.out.println(\"válida\");",
+        "output": "inválida",
+        "transfer": {
+          "prompt": "Com idade 0 e validação inclusiva de 0 a 120, qual saída aparece?",
+          "options": [
+            "inválida",
+            "válida",
+            "juvenil"
+          ],
+          "answer": 1
+        }
+      }
+    }
+  ],
+  "pocketCard": {
+    "id": "validacao-entrada-cartao",
+    "unlockAfterPhaseId": "validacao-entrada",
+    "title": "Validar dados antes de decidir",
+    "bullets": [
+      "Teste limites com >= e <=; organize faixas sem sobreposição.",
+      "Rejeite valores inválidos antes de calcular ou classificar.",
+      "&& só avalia o segundo lado se o primeiro for true; isso ajuda a proteger acessos."
+    ],
+    "recursos_extras": [
+      {
+        "type": "article",
+        "title": "Dev.java · Learning Java",
+        "url": "https://dev.java/learn/"
+      },
+      {
+        "type": "video",
+        "title": "Curso em Vídeo · Java",
+        "url": "https://www.youtube.com/@CursoemVideo"
+      }
+    ]
+  }
+}

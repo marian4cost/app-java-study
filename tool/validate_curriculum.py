@@ -13,7 +13,8 @@ import sys
 from jsonschema import Draft202012Validator, FormatChecker
 
 ROOT = Path(__file__).resolve().parents[1]
-WORLD_PHASES = {"fundamentos": 3, "controle": 3, "poo": 3, "estaticas": 3, "ed1": 4}
+WORLD_PHASES = {"fundamentos": 5, "controle": 5, "poo": 5, "estaticas": 5, "ed1": 6}
+LEGACY_ED1 = {"pilhas", "5-2", "5-3", "5-4"}
 VARIABLE_PHASES = {"1-2", "1-3", "2-1", "2-2", "2-3", "3-1", "3-2", "4-2"}
 REFERENCE_PHASES = {"3-3"}
 ARRAY_PHASES = {"4-1", "4-3"}
@@ -260,7 +261,7 @@ def exercise_scenario(exercise):
     if kind == "parsons":
         blocks = unique_index(exercise["blocks"])
         assert len({entry["text"] for entry in blocks.values()}) == len(blocks)
-        assert set(answer) == blocks.keys() and len(answer) == len(blocks)
+        assert set(answer) == blocks.keys() and len(answer) == len(blocks), exercise["id"]
         return Scenario(label, "\n".join(blocks[key]["text"] for key in answer), exercise["stdout"])
     if kind == "fill_blank":
         code = exercise["code"]
@@ -294,10 +295,15 @@ def validate_catalog(paths, require_complete):
         exercises = unique_index(lesson["exercises"])
         kinds = Counter(item["type"] for item in exercises.values())
         assert set(kinds) >= {"trace", "parsons", "fill_blank", "spot_error"}, path
-        assert kinds["memory_sim"] == (1 if lesson["worldId"] == "ed1" else 0), path
-        assert kinds["variable_sim"] == (1 if path.stem in VARIABLE_PHASES else 0), path
-        assert kinds["reference_sim"] == (1 if path.stem in REFERENCE_PHASES else 0), path
-        assert kinds["array_sim"] == (1 if path.stem in ARRAY_PHASES else 0), path
+        if path.stem in LEGACY_ED1:
+            assert kinds["memory_sim"] == 1, path
+        for variant, phases in (
+            ("variable_sim", VARIABLE_PHASES),
+            ("reference_sim", REFERENCE_PHASES),
+            ("array_sim", ARRAY_PHASES),
+        ):
+            if path.stem in phases:
+                assert kinds[variant] == 1, path
         if path.stem in VARIABLE_PHASES | REFERENCE_PHASES | ARRAY_PHASES:
             assert len(lesson["cards"]) == 3 and "code" in card, path
         scenarios = [
@@ -305,6 +311,14 @@ def validate_catalog(paths, require_complete):
             for i, item in enumerate(lesson["cards"], 1)
         ]
         scenarios.extend(exercise_scenario(item) for item in exercises.values())
+        for item in exercises.values():
+            coaching = item.get("coaching")
+            if require_complete:
+                assert coaching and "transfer" in coaching, (path, item["id"])
+            if coaching:
+                scenarios.append(Scenario(
+                    f'{item["id"]}-revisao', coaching["code"], coaching["output"]
+                ))
         if "code" in card:
             scenarios.append(Scenario("cartao-de-bolso", card["code"], card["stdout"]))
         lessons.append((lesson, scenarios))

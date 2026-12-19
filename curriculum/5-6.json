@@ -1,0 +1,301 @@
+{
+  "schemaVersion": 1,
+  "worldId": "ed1",
+  "phaseId": "ordenacao-comparacao",
+  "id": "ordenacao-comparacao",
+  "revision": 1,
+  "position": 5,
+  "title": "Escolher estrutura e ordenar registros",
+  "objective": "Comparar custo de operação e ordenar valores com Selection Sort.",
+  "estimatedSeconds": 270,
+  "xp": 30,
+  "source": {
+    "title": "Estruturas de Dados em Java",
+    "url": "https://github.com/marian4cost/DevNotes/blob/aee6ecdca5dccc2281006e56eca7acf513737697/Estruturas_de_Dados_Java.pdf#page=8",
+    "section": "Arquivo de notas: ordene três notas e explique quando busca binária é válida.",
+    "pages": [
+      8
+    ]
+  },
+  "setup": {
+    "imports": [],
+    "body": ""
+  },
+  "cards": [
+    {
+      "title": "Selection Sort",
+      "text": "Selection Sort escolhe o menor restante e o troca para a posição atual.",
+      "highlights": [
+        "Selection"
+      ],
+      "code": "int[] a={3,1}; int t=a[0];a[0]=a[1];a[1]=t;\nSystem.out.println(a[0]+\" \"+a[1]);",
+      "stdout": "1 3"
+    },
+    {
+      "title": "Troca e invariante",
+      "text": "Após cada passagem, o prefixo inicial contém os menores valores em ordem.",
+      "highlights": [
+        "Troca"
+      ],
+      "code": "int[] a={2,1}; java.util.Arrays.sort(a); System.out.println(a[0]);",
+      "stdout": "1"
+    },
+    {
+      "title": "Pré-condição da busca binária",
+      "text": "Busca binária exige vetor ordenado e reduz o intervalo pela metade.",
+      "highlights": [
+        "Pré-condição"
+      ],
+      "code": "int[] a={1,3,5}; System.out.println(java.util.Arrays.binarySearch(a,3));",
+      "stdout": "1"
+    }
+  ],
+  "exercises": [
+    {
+      "id": "ordenacao-comparacao-trace",
+      "type": "trace",
+      "skillId": "ordenacao-comparacao",
+      "prompt": "Qual é o vetor de notas após a primeira passada do Selection Sort?",
+      "options": [
+        {
+          "id": "a",
+          "text": "[5, 7, 9]"
+        },
+        {
+          "id": "b",
+          "text": "[7, 9, 5]"
+        },
+        {
+          "id": "c",
+          "text": "[9, 7, 5]"
+        }
+      ],
+      "answer": "a",
+      "code": "int[] notas = {9, 7, 5};\nint menor = 0;\nfor (int i = 1; i < notas.length; i++) if (notas[i] < notas[menor]) menor = i;\nint temp = notas[0];\nnotas[0] = notas[menor];\nnotas[menor] = temp;\nSystem.out.println(java.util.Arrays.toString(notas));",
+      "feedback": {
+        "correct": "A primeira passada escolhe o menor elemento do vetor e troca esse elemento com a posição zero.",
+        "retry": "A primeira passada escolhe o menor elemento do vetor e troca esse elemento com a posição zero."
+      },
+      "coaching": {
+        "title": "Colocar o menor no início",
+        "explanation": "A primeira passada escolhe o menor elemento do vetor e troca esse elemento com a posição zero.",
+        "code": "int[] valores = {8, 4, 6};\nint temp = valores[0];\nvalores[0] = valores[1];\nvalores[1] = temp;\nSystem.out.println(java.util.Arrays.toString(valores));",
+        "output": "[4, 8, 6]",
+        "transfer": {
+          "prompt": "Qual estado resulta após uma única passada em {6, 5, 4, 1, 3}?",
+          "options": [
+            "[1, 3, 4, 5, 6]",
+            "[1, 5, 4, 6, 3]",
+            "[6, 1, 4, 5, 3]"
+          ],
+          "answer": 1
+        }
+      }
+    },
+    {
+      "id": "ordenacao-comparacao-fill",
+      "type": "fill_blank",
+      "skillId": "ordenacao-comparacao",
+      "prompt": "Complete a comparação para procurar o menor na parte ainda não ordenada.",
+      "code": "int[] notas = {2, 9, 3};\nint menor = 1;\nfor (int j = 2; j < notas.length; j++) {\n  if ({{valor}}) menor = j;\n}\nSystem.out.println(menor);",
+      "slots": [
+        "valor"
+      ],
+      "tokens": [
+        {
+          "id": "a",
+          "text": "notas[j] > notas[menor]"
+        },
+        {
+          "id": "b",
+          "text": "notas[j] < notas[menor]"
+        },
+        {
+          "id": "c",
+          "text": "j < menor"
+        }
+      ],
+      "answer": {
+        "valor": "b"
+      },
+      "stdout": "2\n",
+      "feedback": {
+        "correct": "Selecione o mínimo ao comparar notas[j] com notas[menor], mas guarde j para poder trocar as células.",
+        "retry": "Selecione o mínimo ao comparar notas[j] com notas[menor], mas guarde j para poder trocar as células."
+      },
+      "coaching": {
+        "title": "Comparar valores e guardar índices",
+        "explanation": "Selecione o mínimo ao comparar notas[j] com notas[menor], mas guarde j para poder trocar as células.",
+        "code": "int[] notas = {1, 8, 4};\nint iMenor = 1;\nif (notas[2] < notas[iMenor]) iMenor = 2;\nSystem.out.println(iMenor);",
+        "output": "2",
+        "transfer": {
+          "prompt": "No vetor {0, 9, 8, 4}, começando a busca do mínimo no índice 1, qual índice deve ser guardado?",
+          "options": [
+            "0",
+            "4",
+            "3"
+          ],
+          "answer": 2
+        }
+      }
+    },
+    {
+      "id": "ordenacao-comparacao-parsons",
+      "type": "parsons",
+      "skillId": "ordenacao-comparacao",
+      "prompt": "Monte a preparação de um vetor de notas para a busca binária.",
+      "blocks": [
+        {
+          "id": "b",
+          "text": "java.util.Arrays.sort(notas);"
+        },
+        {
+          "id": "d",
+          "text": "System.out.println(posicao);"
+        },
+        {
+          "id": "a",
+          "text": "int[] notas = {9, 4, 7};"
+        },
+        {
+          "id": "c",
+          "text": "int posicao = java.util.Arrays.binarySearch(notas, 7);"
+        }
+      ],
+      "answer": [
+        "a",
+        "b",
+        "c",
+        "d"
+      ],
+      "stdout": "1\n",
+      "feedback": {
+        "correct": "A busca binária elimina metade do intervalo a cada comparação. Esse descarte depende da ordem do vetor.",
+        "retry": "A busca binária elimina metade do intervalo a cada comparação. Esse descarte depende da ordem do vetor."
+      },
+      "coaching": {
+        "title": "Ordenar antes de dividir o intervalo",
+        "explanation": "A busca binária elimina metade do intervalo a cada comparação. Esse descarte depende da ordem do vetor.",
+        "code": "int[] notas = {10, 2, 7};\njava.util.Arrays.sort(notas);\nSystem.out.println(java.util.Arrays.binarySearch(notas, 10));",
+        "output": "2",
+        "transfer": {
+          "prompt": "Preciso encontrar um valor em um vetor desordenado uma única vez, sem modificar o vetor. Qual estratégia funciona diretamente?",
+          "options": [
+            "Busca linear",
+            "Busca binária no vetor atual",
+            "Consultar apenas o meio"
+          ],
+          "answer": 0
+        }
+      }
+    },
+    {
+      "id": "ordenacao-comparacao-bug",
+      "type": "spot_error",
+      "skillId": "ordenacao-comparacao",
+      "prompt": "Qual linha acessa a posição fora do vetor na busca pelo elemento central?",
+      "lines": [
+        {
+          "id": "a",
+          "text": "int[] notas = {2, 4, 6};"
+        },
+        {
+          "id": "b",
+          "text": "int inicio = notas.length, fim = notas.length;"
+        },
+        {
+          "id": "c",
+          "text": "int meio = inicio + (fim - inicio) / 2;"
+        },
+        {
+          "id": "d",
+          "text": "System.out.println(notas[meio]);"
+        }
+      ],
+      "answer": "d",
+      "exception": "ArrayIndexOutOfBoundsException",
+      "feedback": {
+        "correct": "Quando os dois limites são inclusivos, o último limite precisa ser length - 1. Calcule meio apenas dentro desse intervalo.",
+        "retry": "Quando os dois limites são inclusivos, o último limite precisa ser length - 1. Calcule meio apenas dentro desse intervalo."
+      },
+      "coaching": {
+        "title": "Definir limites válidos",
+        "explanation": "Quando os dois limites são inclusivos, o último limite precisa ser length - 1. Calcule meio apenas dentro desse intervalo.",
+        "code": "int[] notas = {4, 7, 8};\nint inicio = 0, fim = notas.length - 1;\nint meio = inicio + (fim - inicio) / 2;\nSystem.out.println(notas[meio]);",
+        "output": "7",
+        "transfer": {
+          "prompt": "Para um vetor de 8 posições, qual é o último índice válido?",
+          "options": [
+            "8",
+            "7",
+            "1"
+          ],
+          "answer": 1
+        }
+      }
+    },
+    {
+      "id": "ordenacao-comparacao-trace-final",
+      "type": "trace",
+      "skillId": "ordenacao-comparacao",
+      "prompt": "Quantas comparações são feitas nesta busca binária por 41?",
+      "code": "int[] notas = {10, 21, 36, 41, 50};\nint ini = 0, fim = notas.length - 1, comparacoes = 0;\nwhile (ini <= fim) {\n  int meio = ini + (fim - ini) / 2;\n  comparacoes++;\n  if (notas[meio] == 41) break;\n  if (notas[meio] < 41) ini = meio + 1;\n  else fim = meio - 1;\n}\nSystem.out.println(comparacoes);",
+      "options": [
+        {
+          "id": "a",
+          "text": "4"
+        },
+        {
+          "id": "b",
+          "text": "3"
+        },
+        {
+          "id": "c",
+          "text": "2"
+        }
+      ],
+      "answer": "c",
+      "feedback": {
+        "correct": "Comece pelo meio e descarte a metade incompatível. Conte uma inspeção por iteração, inclusive quando encontrar a nota.",
+        "retry": "Comece pelo meio e descarte a metade incompatível. Conte uma inspeção por iteração, inclusive quando encontrar a nota."
+      },
+      "coaching": {
+        "title": "Contar uma comparação por inspeção",
+        "explanation": "Comece pelo meio e descarte a metade incompatível. Conte uma inspeção por iteração, inclusive quando encontrar a nota.",
+        "code": "int[] notas = {1, 4, 6};\nint meio = (notas.length - 1) / 2;\nSystem.out.println(notas[meio] == 4 ? 1 : 2);",
+        "output": "1",
+        "transfer": {
+          "prompt": "Buscando 7 em {1, 3, 5, 7, 9}, com meio arredondado para baixo e limites inclusivos, quais valores são inspecionados?",
+          "options": [
+            "1, 3, 5, 7",
+            "5, 7",
+            "5, 9, 7"
+          ],
+          "answer": 1
+        }
+      }
+    }
+  ],
+  "pocketCard": {
+    "id": "ordenacao-comparacao-cartao",
+    "unlockAfterPhaseId": "ordenacao-comparacao",
+    "title": "Escolher estrutura e ordenar registros",
+    "bullets": [
+      "Selection Sort escolhe o menor restante e o troca para a posição atual.",
+      "Após cada passagem, o prefixo inicial contém os menores valores em ordem.",
+      "Busca binária exige vetor ordenado e reduz o intervalo pela metade."
+    ],
+    "recursos_extras": [
+      {
+        "type": "article",
+        "title": "Dev.java · Learning Java",
+        "url": "https://dev.java/learn/"
+      },
+      {
+        "type": "video",
+        "title": "Curso em Vídeo · Java",
+        "url": "https://www.youtube.com/@CursoemVideo"
+      }
+    ]
+  }
+}

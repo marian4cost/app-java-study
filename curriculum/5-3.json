@@ -86,6 +86,21 @@
       "feedback": {
         "correct": "Você previu a saída. A inserção no início liga o novo nó à cabeça anterior e atualiza head.",
         "retry": "O próximo valor é acessado pelo campo prox do nó atual."
+      },
+      "coaching": {
+        "title": "Religar nós encadeados",
+        "explanation": "Uma lista liga cada nó ao próximo por uma referência. Ao inserir no início, conecte o novo nó à cabeça antiga antes de atualizar head.",
+        "code": "class No { int valor; No next; No(int valor) { this.valor = valor; } }\nNo head = new No(8);\nNo n = new No(3);\nn.next = head;\nhead = n;\nSystem.out.println(head.next.valor);",
+        "output": "8",
+        "transfer": {
+          "prompt": "Qual valor imprime?\nclass No { int valor; No next; No(int valor) { this.valor = valor; } }\nNo head = new No(5);\nNo n = new No(2);\nn.next = head; head = n;\nSystem.out.println(head.valor);",
+          "options": [
+            "5",
+            "2",
+            "null"
+          ],
+          "answer": 1
+        }
       }
     },
     {
@@ -131,6 +146,21 @@
       "feedback": {
         "correct": "Sequência certa. Crie head e novo, aponte novo.next para a cabeça antiga e só depois substitua head.",
         "retry": "Primeiro conecte novo.prox ao head antigo; depois mova head para novo."
+      },
+      "coaching": {
+        "title": "Ordenar: religar nós encadeados",
+        "explanation": "Uma lista liga cada nó ao próximo por uma referência. Ao inserir no início, conecte o novo nó à cabeça antiga antes de atualizar head. Monte primeiro as dependências: uma instrução só pode usar valores e objetos já preparados.",
+        "code": "class No { int valor; No next; No(int valor) { this.valor = valor; } }\nNo head = new No(8);\nNo n = new No(3);\nn.next = head;\nhead = n;\nSystem.out.println(head.next.valor);",
+        "output": "8",
+        "transfer": {
+          "prompt": "Qual valor imprime?\nclass No { int valor; No next; No(int valor) { this.valor = valor; } }\nNo head = new No(5);\nNo n = new No(2);\nn.next = head; head = n;\nSystem.out.println(head.valor);",
+          "options": [
+            "5",
+            "2",
+            "null"
+          ],
+          "answer": 1
+        }
       }
     },
     {
@@ -163,6 +193,21 @@
       "feedback": {
         "correct": "Lacuna preenchida. Atribua o novo nó à referência next da cabeça existente.",
         "retry": "Ao procurar o último nó, avance pelo campo prox até ele valer null."
+      },
+      "coaching": {
+        "title": "Ligar o próximo nó",
+        "explanation": "head.next representa a ligação que sai da cabeça. Guardar n nessa referência faz o próximo nó ser acessível por head.next.",
+        "code": "class NoAjuda { int valor; NoAjuda next; NoAjuda(int v) { valor = v; } }\nNoAjuda head = new NoAjuda(1);\nNoAjuda n = new NoAjuda(4);\nhead.next = n;\nSystem.out.println(head.next.valor);",
+        "output": "4",
+        "transfer": {
+          "prompt": "Qual campo liga o nó atual ao próximo?",
+          "options": [
+            "valor",
+            "next",
+            "head"
+          ],
+          "answer": 1
+        }
       }
     },
     {
@@ -189,6 +234,21 @@
       "feedback": {
         "correct": "Linha correta. Um nó recém-criado tem next igual a null; procure a leitura que passa por next.",
         "retry": "O construtor deixa prox como null; não leia dado através dessa referência."
+      },
+      "coaching": {
+        "title": "Verificar next antes de percorrer",
+        "explanation": "Um nó novo começa com next igual a null. Ler head.next.valor desreferencia esse null e causa NullPointerException; teste se next existe antes de ler valor.",
+        "code": "class NoAjuda { int valor; NoAjuda next; NoAjuda(int v) { valor = v; } }\nNoAjuda head = new NoAjuda(3);\nif (head.next == null) System.out.println(\"fim\"); else System.out.println(head.next.valor);",
+        "output": "fim",
+        "transfer": {
+          "prompt": "Qual expressão tenta ler um campo através de next nulo?\nclass N { int v; N next; }\nN n = new N();",
+          "options": [
+            "n.v",
+            "n.next",
+            "n.next.v"
+          ],
+          "answer": 2
+        }
       }
     },
     {
@@ -294,6 +354,21 @@
       "feedback": {
         "correct": "O prox foi religado antes das inserções; head avançou na remoção e o cursor percorreu os nós restantes.",
         "retry": "Conecte prox antes de trocar head. startCursor aponta para head; cada avanço segue prox."
+      },
+      "coaching": {
+        "title": "Simular: religar nós encadeados",
+        "explanation": "Uma lista liga cada nó ao próximo por uma referência. Ao inserir no início, conecte o novo nó à cabeça antiga antes de atualizar head. No simulador, acompanhe o estado depois de cada operação; registre a estrutura antes de avançar.",
+        "code": "class No { int valor; No next; No(int valor) { this.valor = valor; } }\nNo head = new No(8);\nNo n = new No(3);\nn.next = head;\nhead = n;\nSystem.out.println(head.next.valor);",
+        "output": "8",
+        "transfer": {
+          "prompt": "Qual valor imprime?\nclass No { int valor; No next; No(int valor) { this.valor = valor; } }\nNo head = new No(5);\nNo n = new No(2);\nn.next = head; head = n;\nSystem.out.println(head.valor);",
+          "options": [
+            "5",
+            "2",
+            "null"
+          ],
+          "answer": 1
+        }
       }
     }
   ],

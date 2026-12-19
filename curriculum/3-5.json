@@ -1,0 +1,310 @@
+{
+  "schemaVersion": 1,
+  "worldId": "poo",
+  "phaseId": "polimorfismo-composicao",
+  "id": "polimorfismo-composicao",
+  "revision": 1,
+  "position": 5,
+  "title": "Compor objetos por comportamento",
+  "objective": "Aplicar interface e composição para calcular custos de uma excursão.",
+  "estimatedSeconds": 270,
+  "xp": 30,
+  "source": {
+    "title": "Lógica e Introdução ao Java",
+    "url": "https://github.com/marian4cost/DevNotes/blob/aee6ecdca5dccc2281006e56eca7acf513737697/Fundamentos_Programação_Java.pdf#page=4",
+    "section": "Excursão: some valores de atividades por uma interface comum sem acoplar o relatório às classes concretas.",
+    "pages": [
+      4
+    ]
+  },
+  "setup": {
+    "imports": [],
+    "body": ""
+  },
+  "cards": [
+    {
+      "title": "Interface",
+      "text": "Uma interface declara operações que classes diferentes podem implementar.",
+      "highlights": [
+        "Interface"
+      ],
+      "code": "interface Custo { double valor(); }\nclass Onibus implements Custo { public double valor(){return 10;} }\nSystem.out.println(new Onibus().valor());",
+      "stdout": "10.0"
+    },
+    {
+      "title": "Implementação",
+      "text": "Uma variável do tipo da interface pode referenciar implementações distintas.",
+      "highlights": [
+        "Implementação"
+      ],
+      "code": "interface Item { int pontos(); }\nclass Trilha implements Item { public int pontos(){return 4;} }\nItem i=new Trilha(); System.out.println(i.pontos());",
+      "stdout": "4"
+    },
+    {
+      "title": "Composição e polimorfismo",
+      "text": "Composição delega trabalho a objetos colaboradores e facilita trocar a implementação.",
+      "highlights": [
+        "Composição"
+      ],
+      "code": "class Guia { int calcular(int pontos){return pontos;} }\nSystem.out.println(new Guia().calcular(4));",
+      "stdout": "4"
+    }
+  ],
+  "exercises": [
+    {
+      "id": "polimorfismo-composicao-trace",
+      "type": "trace",
+      "skillId": "polimorfismo-composicao",
+      "prompt": "Qual valor retorna quando uma referência Custo aponta para Onibus?",
+      "options": [
+        {
+          "id": "a",
+          "text": "12.5"
+        },
+        {
+          "id": "b",
+          "text": "0.0"
+        },
+        {
+          "id": "c",
+          "text": "erro"
+        }
+      ],
+      "answer": "a",
+      "code": "interface CustoEx { double valor(); }\nclass OnibusEx implements CustoEx { public double valor(){return 12.5;} }\nCustoEx item = new OnibusEx();\nSystem.out.println(item.valor());",
+      "feedback": {
+        "correct": "A variável tem tipo da interface, mas o objeto real é OnibusEx. A chamada valor() executa a implementação da instância.",
+        "retry": "A variável tem tipo da interface, mas o objeto real é OnibusEx. A chamada valor() executa a implementação da instância."
+      },
+      "coaching": {
+        "title": "Chamar comportamento pela interface",
+        "explanation": "A variável tem tipo da interface, mas o objeto real é OnibusEx. A chamada valor() executa a implementação da instância.",
+        "code": "interface ItemEx { int pontos(); } class TrilhaEx implements ItemEx { public int pontos(){return 6;} }\nItemEx i = new TrilhaEx(); System.out.println(i.pontos());",
+        "output": "6",
+        "transfer": {
+          "prompt": "Qual implementação responde à chamada feita por uma referência de interface?",
+          "options": [
+            "A classe do objeto real",
+            "A interface sem implementação",
+            "Sempre a primeira classe declarada"
+          ],
+          "answer": 0
+        }
+      }
+    },
+    {
+      "id": "polimorfismo-composicao-fill",
+      "type": "fill_blank",
+      "skillId": "polimorfismo-composicao",
+      "prompt": "Declare que a classe fornece o contrato CustoEx.",
+      "code": "interface CustoEx { double valor(); }\nclass TrilhaFill {{valor}} CustoEx { public double valor(){return 4;} }\nCustoEx item = new TrilhaFill();\nSystem.out.println(item.valor());",
+      "slots": [
+        "valor"
+      ],
+      "tokens": [
+        {
+          "id": "token_1",
+          "text": "extends"
+        },
+        {
+          "id": "token_2",
+          "text": "implements"
+        },
+        {
+          "id": "token_3",
+          "text": "instanceof"
+        }
+      ],
+      "answer": {
+        "valor": "token_2"
+      },
+      "stdout": "4.0\n",
+      "feedback": {
+        "correct": "A classe GuiaEx implementa CustoEx, então uma variável da interface pode referenciar essa instância e chamar o método declarado.",
+        "retry": "A classe GuiaEx implementa CustoEx, então uma variável da interface pode referenciar essa instância e chamar o método declarado."
+      },
+      "coaching": {
+        "title": "Programar contra uma interface",
+        "explanation": "A classe GuiaEx implementa CustoEx, então uma variável da interface pode referenciar essa instância e chamar o método declarado.",
+        "code": "interface P { int pontos(); } class Jogo implements P {public int pontos(){return 3;}}\nP atividade = new Jogo(); System.out.println(atividade.pontos());",
+        "output": "3",
+        "transfer": {
+          "prompt": "Qual palavra declara que uma classe fornece os métodos de uma interface?",
+          "options": [
+            "extends",
+            "implements",
+            "instanceof"
+          ],
+          "answer": 1
+        }
+      }
+    },
+    {
+      "id": "polimorfismo-composicao-parsons",
+      "type": "parsons",
+      "skillId": "polimorfismo-composicao",
+      "prompt": "Ordene: declare o contrato, implemente-o, crie a atividade e some o custo pelo tipo comum.",
+      "blocks": [
+        {
+          "id": "e",
+          "text": "System.out.println(total);"
+        },
+        {
+          "id": "d",
+          "text": "double total = atividade.valor();"
+        },
+        {
+          "id": "c",
+          "text": "CustoEx atividade = new TrilhaEx();"
+        },
+        {
+          "id": "b",
+          "text": "class TrilhaEx implements CustoEx { public double valor(){return 5;} }"
+        },
+        {
+          "id": "a",
+          "text": "interface CustoEx { double valor(); }"
+        }
+      ],
+      "answer": [
+        "a",
+        "b",
+        "c",
+        "d",
+        "e"
+      ],
+      "stdout": "5.0\n",
+      "feedback": {
+        "correct": "Defina o método da interface, implemente-o, crie uma instância referida pelo tipo comum e delegue a chamada. Assim o consumidor não depende da classe concreta.",
+        "retry": "Defina o método da interface, implemente-o, crie uma instância referida pelo tipo comum e delegue a chamada. Assim o consumidor não depende da classe concreta."
+      },
+      "coaching": {
+        "title": "Compor código por contrato",
+        "explanation": "Defina o método da interface, implemente-o, crie uma instância referida pelo tipo comum e delegue a chamada. Assim o consumidor não depende da classe concreta.",
+        "code": "interface V { int custo(); } class Museu implements V {public int custo(){return 4;}}\nV v=new Museu(); System.out.println(v.custo());",
+        "output": "4",
+        "transfer": {
+          "prompt": "Qual vantagem o tipo da interface dá ao relatório?",
+          "options": [
+            "Ele pode receber implementações diferentes",
+            "Ele acessa campos privados concretos",
+            "Ele evita implementar o método"
+          ],
+          "answer": 0
+        }
+      }
+    },
+    {
+      "id": "polimorfismo-composicao-bug",
+      "type": "spot_error",
+      "skillId": "polimorfismo-composicao",
+      "prompt": "Qual linha lança ClassCastException ao tentar tratar uma Guia como Onibus?",
+      "lines": [
+        {
+          "id": "a",
+          "text": "interface CustoEx { double valor(); }"
+        },
+        {
+          "id": "b",
+          "text": "class GuiaEx implements CustoEx { public double valor(){return 6;} }"
+        },
+        {
+          "id": "c",
+          "text": "class OnibusEx implements CustoEx { public double valor(){return 10;} }"
+        },
+        {
+          "id": "d",
+          "text": "CustoEx item = new GuiaEx();"
+        },
+        {
+          "id": "e",
+          "text": "OnibusEx onibus = (OnibusEx) item;"
+        }
+      ],
+      "answer": "e",
+      "exception": "ClassCastException",
+      "feedback": {
+        "correct": "A referência pode ser usada pela interface, mas o objeto real é GuiaEx. O cast para OnibusEx falha em execução com ClassCastException.",
+        "retry": "A referência pode ser usada pela interface, mas o objeto real é GuiaEx. O cast para OnibusEx falha em execução com ClassCastException."
+      },
+      "coaching": {
+        "title": "Evitar cast para implementação incompatível",
+        "explanation": "A referência pode ser usada pela interface, mas o objeto real é GuiaEx. O cast para OnibusEx falha em execução com ClassCastException.",
+        "code": "interface CustoEx { double valor(); }\nclass GuiaEx implements CustoEx { public double valor(){return 6;} }\nCustoEx item = new GuiaEx();\nSystem.out.println(item.valor());",
+        "output": "6.0",
+        "transfer": {
+          "prompt": "Qual cast é incompatível com o objeto real X?",
+          "options": [
+            "A a = new X();",
+            "X x = (X) a;",
+            "Y y = (Y) a;"
+          ],
+          "answer": 2
+        }
+      }
+    },
+    {
+      "id": "polimorfismo-composicao-trace-final",
+      "type": "trace",
+      "skillId": "polimorfismo-composicao",
+      "prompt": "Duas implementações diferentes contribuem ao total via a interface. Qual valor sai?",
+      "code": "interface CustoEx { double valor(); }\nclass OnibusEx implements CustoEx { public double valor(){return 10;} }\nclass TrilhaEx implements CustoEx { public double valor(){return 4;} }\nCustoEx[] itens = {new OnibusEx(), new TrilhaEx()};\ndouble total=0; for(CustoEx item:itens) total += item.valor();\nSystem.out.println(total);",
+      "options": [
+        {
+          "id": "a",
+          "text": "10.0"
+        },
+        {
+          "id": "b",
+          "text": "14.0"
+        },
+        {
+          "id": "c",
+          "text": "4.0"
+        }
+      ],
+      "answer": "b",
+      "feedback": {
+        "correct": "O array guarda instâncias diferentes sob o mesmo tipo de interface. Cada chamada usa o método da classe real; a soma é 10 + 4.",
+        "retry": "O array guarda instâncias diferentes sob o mesmo tipo de interface. Cada chamada usa o método da classe real; a soma é 10 + 4."
+      },
+      "coaching": {
+        "title": "Somar implementações por comportamento comum",
+        "explanation": "O array guarda instâncias diferentes sob o mesmo tipo de interface. Cada chamada usa o método da classe real; a soma é 10 + 4.",
+        "code": "interface C { int v(); } class A implements C {public int v(){return 2;}} class B implements C {public int v(){return 5;}}\nC[] xs={new A(),new B()}; int s=0; for(C x:xs)s+=x.v(); System.out.println(s);",
+        "output": "7",
+        "transfer": {
+          "prompt": "Que total resulta de implementações que retornam 3 e 8?",
+          "options": [
+            "3",
+            "8",
+            "11"
+          ],
+          "answer": 2
+        }
+      }
+    }
+  ],
+  "pocketCard": {
+    "id": "polimorfismo-composicao-cartao",
+    "unlockAfterPhaseId": "polimorfismo-composicao",
+    "title": "Compor objetos por comportamento",
+    "bullets": [
+      "Uma interface declara operações que classes diferentes podem implementar.",
+      "Uma variável do tipo da interface pode referenciar implementações distintas.",
+      "Composição delega trabalho a objetos colaboradores e facilita trocar a implementação."
+    ],
+    "recursos_extras": [
+      {
+        "type": "article",
+        "title": "Dev.java · Learning Java",
+        "url": "https://dev.java/learn/"
+      },
+      {
+        "type": "video",
+        "title": "Curso em Vídeo · Java",
+        "url": "https://www.youtube.com/@CursoemVideo"
+      }
+    ]
+  }
+}

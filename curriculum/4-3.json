@@ -81,6 +81,21 @@
       "feedback": {
         "correct": "Você rastreou corretamente o valor impresso.",
         "retry": "A busca linear encontra 5 no índice 2 e imprime o índice."
+      },
+      "coaching": {
+        "title": "Buscar e ordenar",
+        "explanation": "Busca linear compara cada elemento com o alvo e registra o índice. Selection sort mantém o menor índice da parte não ordenada antes de trocar.",
+        "code": "int[] v = {9, 4, 7};\nint alvo = 7;\nfor (int i = 0; i < v.length; i++) if (v[i] == alvo) System.out.println(i);",
+        "output": "2",
+        "transfer": {
+          "prompt": "Qual índice a busca imprime?\nint[] v = {6, 3, 8};\nint alvo = 3;\nfor (int i = 0; i < v.length; i++) if (v[i] == alvo) System.out.println(i);",
+          "options": [
+            "0",
+            "1",
+            "3"
+          ],
+          "answer": 1
+        }
       }
     },
     {
@@ -121,6 +136,21 @@
       "feedback": {
         "correct": "A ordem forma um trecho Java executável.",
         "retry": "Compare os candidatos antes da troca; temp preserva o valor antigo de v[0]."
+      },
+      "coaching": {
+        "title": "Ordenar: buscar e ordenar",
+        "explanation": "Busca linear compara cada elemento com o alvo e registra o índice. Selection sort mantém o menor índice da parte não ordenada antes de trocar. Monte primeiro as dependências: uma instrução só pode usar valores e objetos já preparados.",
+        "code": "int[] v = {9, 4, 7};\nint alvo = 7;\nfor (int i = 0; i < v.length; i++) if (v[i] == alvo) System.out.println(i);",
+        "output": "2",
+        "transfer": {
+          "prompt": "Qual índice a busca imprime?\nint[] v = {6, 3, 8};\nint alvo = 3;\nfor (int i = 0; i < v.length; i++) if (v[i] == alvo) System.out.println(i);",
+          "options": [
+            "0",
+            "1",
+            "3"
+          ],
+          "answer": 1
+        }
       }
     },
     {
@@ -153,6 +183,21 @@
       "feedback": {
         "correct": "As lacunas completam o código com os valores esperados.",
         "retry": "Selection sort procura o valor menor que o mínimo atual."
+      },
+      "coaching": {
+        "title": "Atualizar o mínimo só para valor menor",
+        "explanation": "Selection sort substitui min quando o candidato é menor que o valor em v[min]. Aqui v[1] vale 2 e v[0] vale 5, então a comparação deve ser <.",
+        "code": "int[] v = {8, 3};\nint min = 0;\nif (v[1] < v[min]) min = 1;\nSystem.out.println(min);",
+        "output": "1",
+        "transfer": {
+          "prompt": "Qual operador atualiza min somente quando v[j] é menor?",
+          "options": [
+            ">",
+            "<",
+            "=="
+          ],
+          "answer": 1
+        }
       }
     },
     {
@@ -179,6 +224,21 @@
       "feedback": {
         "correct": "Essa linha provoca a exceção indicada em execução.",
         "retry": "meio vale 1; meio + 2 vale 3, fora dos índices 0 a 2."
+      },
+      "coaching": {
+        "title": "Manter o índice de busca dentro do vetor",
+        "explanation": "O vetor tem índices 0 a 2. meio vale 1; meio + 2 vale 3 e ultrapassa o último índice, causando ArrayIndexOutOfBoundsException.",
+        "code": "int[] v = {4, 6, 9};\nint ultimo = v.length - 1;\nSystem.out.println(v[ultimo]);",
+        "output": "9",
+        "transfer": {
+          "prompt": "Qual acesso é inválido para três elementos?",
+          "options": [
+            "v[2]",
+            "v[v.length - 1]",
+            "v[v.length]"
+          ],
+          "answer": 2
+        }
       }
     },
     {
@@ -275,7 +335,22 @@
         "correct": "Índices e valores finais conferem com as operações.",
         "retry": "Na seleção, mantenha o menor candidato da faixa e faça a troca. Na busca, descarte a metade incompatível com o alvo."
       },
-      "target": 4
+      "target": 4,
+      "coaching": {
+        "title": "Revisar: buscar e ordenar",
+        "explanation": "Busca linear compara cada elemento com o alvo e registra o índice. Selection sort mantém o menor índice da parte não ordenada antes de trocar. Esta revisão troca os valores e o contexto para você aplicar a mesma regra de novo.",
+        "code": "int[] v = {9, 4, 7};\nint alvo = 7;\nfor (int i = 0; i < v.length; i++) if (v[i] == alvo) System.out.println(i);",
+        "output": "2",
+        "transfer": {
+          "prompt": "Qual índice a busca imprime?\nint[] v = {6, 3, 8};\nint alvo = 3;\nfor (int i = 0; i < v.length; i++) if (v[i] == alvo) System.out.println(i);",
+          "options": [
+            "0",
+            "1",
+            "3"
+          ],
+          "answer": 1
+        }
+      }
     }
   ],
   "pocketCard": {

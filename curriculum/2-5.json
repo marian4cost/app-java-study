@@ -1,0 +1,305 @@
+{
+  "schemaVersion": 1,
+  "worldId": "controle",
+  "phaseId": "lacos-acumuladores",
+  "id": "lacos-acumuladores",
+  "revision": 1,
+  "position": 5,
+  "title": "Acumular totais com laços",
+  "objective": "Usar acumuladores, sentinela e controle de repetição em relatório de vendas.",
+  "estimatedSeconds": 270,
+  "xp": 30,
+  "source": {
+    "title": "Lógica e Introdução ao Java",
+    "url": "https://github.com/marian4cost/DevNotes/blob/aee6ecdca5dccc2281006e56eca7acf513737697/Fundamentos_Programação_Java.pdf#page=4",
+    "section": "Cantina: some vendas válidas até a sentinela -1 e conte quantas foram registradas.",
+    "pages": [
+      4
+    ]
+  },
+  "setup": {
+    "imports": [],
+    "body": ""
+  },
+  "cards": [
+    {
+      "title": "Acumulador e contador",
+      "text": "Inicialize total e contador antes do laço e atualize ambos por item.",
+      "highlights": [
+        "Acumulador"
+      ],
+      "code": "int total = 0;\nfor (int n : new int[]{3, 4}) total += n;\nSystem.out.println(total);",
+      "stdout": "7"
+    },
+    {
+      "title": "Sentinela",
+      "text": "Uma sentinela encerra a leitura e não deve entrar no total.",
+      "highlights": [
+        "Sentinela"
+      ],
+      "code": "int[] vendas = {5, 2}; int total = 0;\nfor (int v : vendas) total += v;\nSystem.out.println(total);",
+      "stdout": "7"
+    },
+    {
+      "title": "Laços aninhados",
+      "text": "Laços aninhados permitem percorrer dias e itens; mantenha cada índice no seu limite.",
+      "highlights": [
+        "Laços"
+      ],
+      "code": "for (int dia=1; dia<=2; dia++) System.out.print(dia);",
+      "stdout": "12"
+    }
+  ],
+  "exercises": [
+    {
+      "id": "lacos-acumuladores-trace",
+      "type": "trace",
+      "skillId": "lacos-acumuladores",
+      "prompt": "Some vendas e pare ao encontrar -1. Qual total aparece?",
+      "options": [
+        {
+          "id": "a",
+          "text": "7"
+        },
+        {
+          "id": "b",
+          "text": "8"
+        },
+        {
+          "id": "c",
+          "text": "16"
+        }
+      ],
+      "answer": "b",
+      "code": "int[] vendas = {5, 3, -1, 8};\nint total = 0;\nfor (int v : vendas) { if (v == -1) break; total += v; }\nSystem.out.println(total);",
+      "feedback": {
+        "correct": "A sentinela encerra o laço e não é uma venda. Somam-se 5 e 3; o 8 depois da sentinela não é processado.",
+        "retry": "A sentinela encerra o laço e não é uma venda. Somam-se 5 e 3; o 8 depois da sentinela não é processado."
+      },
+      "coaching": {
+        "title": "Parar na sentinela sem somá-la",
+        "explanation": "A sentinela encerra o laço e não é uma venda. Somam-se 5 e 3; o 8 depois da sentinela não é processado.",
+        "code": "int[] v = {4, 6, -1, 9};\nint s = 0;\nfor (int n : v) { if (n == -1) break; s += n; }\nSystem.out.println(s);",
+        "output": "10",
+        "transfer": {
+          "prompt": "Qual venda é excluída do total?",
+          "options": [
+            "A primeira venda",
+            "A sentinela -1",
+            "A venda posterior à sentinela"
+          ],
+          "answer": 1
+        }
+      }
+    },
+    {
+      "id": "lacos-acumuladores-fill",
+      "type": "fill_blank",
+      "skillId": "lacos-acumuladores",
+      "prompt": "Teste a sentinela antes de incluir a venda no total.",
+      "code": "int venda = -1;\nif (venda == {{valor}}) System.out.println(\"fim\");\nelse System.out.println(\"somar\");",
+      "slots": [
+        "valor"
+      ],
+      "tokens": [
+        {
+          "id": "token_1",
+          "text": "0"
+        },
+        {
+          "id": "token_2",
+          "text": "-1"
+        },
+        {
+          "id": "token_3",
+          "text": "1"
+        }
+      ],
+      "answer": {
+        "valor": "token_2"
+      },
+      "stdout": "fim\n",
+      "feedback": {
+        "correct": "Teste a sentinela antes de atualizar contador ou acumulador. Assim, -1 não entra na quantidade de vendas válidas.",
+        "retry": "Teste a sentinela antes de atualizar contador ou acumulador. Assim, -1 não entra na quantidade de vendas válidas."
+      },
+      "coaching": {
+        "title": "Contar registros válidos",
+        "explanation": "Teste a sentinela antes de atualizar contador ou acumulador. Assim, -1 não entra na quantidade de vendas válidas.",
+        "code": "int[] v = {7, -1, 4};\nint c = 0;\nfor (int n : v) { if (n == -1) break; c++; }\nSystem.out.println(c);",
+        "output": "1",
+        "transfer": {
+          "prompt": "Onde deve ficar `quantidade++`?",
+          "options": [
+            "Antes do teste de sentinela",
+            "Depois do teste, dentro do laço",
+            "Depois do laço"
+          ],
+          "answer": 1
+        }
+      }
+    },
+    {
+      "id": "lacos-acumuladores-parsons",
+      "type": "parsons",
+      "skillId": "lacos-acumuladores",
+      "prompt": "Ordene as instruções para parar em -1, acumular valores válidos e imprimir a soma.",
+      "blocks": [
+        {
+          "id": "d",
+          "text": "System.out.println(total);"
+        },
+        {
+          "id": "c",
+          "text": "for (int v : vendas) { if (v == -1) break; total += v; }"
+        },
+        {
+          "id": "b",
+          "text": "int total = 0;"
+        },
+        {
+          "id": "a",
+          "text": "int[] vendas = {3, 2, -1};"
+        }
+      ],
+      "answer": [
+        "a",
+        "b",
+        "c",
+        "d"
+      ],
+      "stdout": "5\n",
+      "feedback": {
+        "correct": "Inicialize antes do laço; dentro dele cheque sentinela antes de somar; depois que o laço termina, mostre o total.",
+        "retry": "Inicialize antes do laço; dentro dele cheque sentinela antes de somar; depois que o laço termina, mostre o total."
+      },
+      "coaching": {
+        "title": "Ordenar controle e atualização do acumulador",
+        "explanation": "Inicialize antes do laço; dentro dele cheque sentinela antes de somar; depois que o laço termina, mostre o total.",
+        "code": "int[] v = {1, 4, -1}; int s = 0; for (int n : v) { if (n == -1) break; s += n; } System.out.println(s);",
+        "output": "5",
+        "transfer": {
+          "prompt": "Qual sequência evita somar -1?",
+          "options": [
+            "Somar e depois testar",
+            "Testar e sair, senão somar",
+            "Imprimir dentro do teste"
+          ],
+          "answer": 1
+        }
+      }
+    },
+    {
+      "id": "lacos-acumuladores-bug",
+      "type": "spot_error",
+      "skillId": "lacos-acumuladores",
+      "prompt": "Qual linha causa exceção quando não há venda antes da sentinela?",
+      "lines": [
+        {
+          "id": "a",
+          "text": "int[] vendas = {-1};"
+        },
+        {
+          "id": "b",
+          "text": "int total = 0;"
+        },
+        {
+          "id": "c",
+          "text": "int quantidade = 0;"
+        },
+        {
+          "id": "d",
+          "text": "for (int v : vendas) { if (v == -1) break; total += v; quantidade++; }"
+        },
+        {
+          "id": "e",
+          "text": "System.out.println(total / quantidade);"
+        }
+      ],
+      "answer": "e",
+      "exception": "ArithmeticException",
+      "feedback": {
+        "correct": "Com a sentinela na primeira posição, quantidade continua zero. Dividir o total por zero lança ArithmeticException; verifique se houve vendas.",
+        "retry": "Com a sentinela na primeira posição, quantidade continua zero. Dividir o total por zero lança ArithmeticException; verifique se houve vendas."
+      },
+      "coaching": {
+        "title": "Tratar conjunto vazio antes de calcular média",
+        "explanation": "Com a sentinela na primeira posição, quantidade continua zero. Dividir o total por zero lança ArithmeticException; verifique se houve vendas.",
+        "code": "int total = 0;\nint quantidade = 0;\nif (quantidade > 0) System.out.println((double) total / quantidade);\nelse System.out.println(\"sem vendas\");",
+        "output": "sem vendas",
+        "transfer": {
+          "prompt": "Que situação zera o contador válido neste processamento?",
+          "options": [
+            "A sentinela vem antes de qualquer venda",
+            "Há uma venda positiva antes da sentinela",
+            "O total é atualizado"
+          ],
+          "answer": 0
+        }
+      }
+    },
+    {
+      "id": "lacos-acumuladores-trace-final",
+      "type": "trace",
+      "skillId": "lacos-acumuladores",
+      "prompt": "Há dois dias com três vendas cada. Qual total calcula o laço aninhado?",
+      "code": "int[][] vendas = {{2, 3, 4}, {1, 5, 2}};\nint total = 0;\nfor (int dia = 0; dia < vendas.length; dia++)\n  for (int item = 0; item < vendas[dia].length; item++) total += vendas[dia][item];\nSystem.out.println(total);",
+      "options": [
+        {
+          "id": "a",
+          "text": "15"
+        },
+        {
+          "id": "b",
+          "text": "17"
+        },
+        {
+          "id": "c",
+          "text": "12"
+        }
+      ],
+      "answer": "b",
+      "feedback": {
+        "correct": "O laço externo escolhe o dia e o interno visita cada venda desse dia. O acumulador persiste entre as voltas de ambos.",
+        "retry": "O laço externo escolhe o dia e o interno visita cada venda desse dia. O acumulador persiste entre as voltas de ambos."
+      },
+      "coaching": {
+        "title": "Acumular em laços aninhados",
+        "explanation": "O laço externo escolhe o dia e o interno visita cada venda desse dia. O acumulador persiste entre as voltas de ambos.",
+        "code": "int[][] x = {{1, 2}, {3, 4}}; int s = 0; for (int[] linha : x) for (int n : linha) s += n; System.out.println(s);",
+        "output": "10",
+        "transfer": {
+          "prompt": "Quantos itens são visitados numa matriz 2 por 3?",
+          "options": [
+            "3",
+            "5",
+            "6"
+          ],
+          "answer": 2
+        }
+      }
+    }
+  ],
+  "pocketCard": {
+    "id": "lacos-acumuladores-cartao",
+    "unlockAfterPhaseId": "lacos-acumuladores",
+    "title": "Acumular totais com laços",
+    "bullets": [
+      "Inicialize total e contador antes do laço e atualize ambos por item.",
+      "Uma sentinela encerra a leitura e não deve entrar no total.",
+      "Laços aninhados permitem percorrer dias e itens; mantenha cada índice no seu limite."
+    ],
+    "recursos_extras": [
+      {
+        "type": "article",
+        "title": "Dev.java · Learning Java",
+        "url": "https://dev.java/learn/"
+      },
+      {
+        "type": "video",
+        "title": "Curso em Vídeo · Java",
+        "url": "https://www.youtube.com/@CursoemVideo"
+      }
+    ]
+  }
+}

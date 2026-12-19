@@ -85,6 +85,21 @@
       "feedback": {
         "correct": "Você rastreou corretamente o valor impresso.",
         "retry": "O construtor atribui o argumento ao atributo titulo."
+      },
+      "coaching": {
+        "title": "Construir e alterar objetos",
+        "explanation": "new chama o construtor e cria uma instância. O construtor pode copiar seu parâmetro para um atributo; this.nome deixa explícito que o destino é o atributo.",
+        "code": "class Produto { String nome; Produto(String nome) { this.nome = nome; } }\nProduto p = new Produto(\"Caderno\");\nSystem.out.println(p.nome);",
+        "output": "Caderno",
+        "transfer": {
+          "prompt": "Qual texto o objeto guarda?\nclass Cor { String nome; Cor(String nome) { this.nome = nome; } }\nSystem.out.println(new Cor(\"azul\").nome);",
+          "options": [
+            "null",
+            "azul",
+            "nome"
+          ],
+          "answer": 1
+        }
       }
     },
     {
@@ -115,6 +130,21 @@
       "feedback": {
         "correct": "A ordem forma um trecho Java executável.",
         "retry": "Crie a classe e seu construtor antes de criar e usar a instância."
+      },
+      "coaching": {
+        "title": "Ordenar: construir e alterar objetos",
+        "explanation": "new chama o construtor e cria uma instância. O construtor pode copiar seu parâmetro para um atributo; this.nome deixa explícito que o destino é o atributo. Monte primeiro as dependências: uma instrução só pode usar valores e objetos já preparados.",
+        "code": "class Produto { String nome; Produto(String nome) { this.nome = nome; } }\nProduto p = new Produto(\"Caderno\");\nSystem.out.println(p.nome);",
+        "output": "Caderno",
+        "transfer": {
+          "prompt": "Qual texto o objeto guarda?\nclass Cor { String nome; Cor(String nome) { this.nome = nome; } }\nSystem.out.println(new Cor(\"azul\").nome);",
+          "options": [
+            "null",
+            "azul",
+            "nome"
+          ],
+          "answer": 1
+        }
       }
     },
     {
@@ -147,6 +177,21 @@
       "feedback": {
         "correct": "As lacunas completam o código com os valores esperados.",
         "retry": "O parâmetro nome é o valor que deve ser copiado ao atributo this.nome."
+      },
+      "coaching": {
+        "title": "Copiar parâmetro para atributo",
+        "explanation": "O construtor recebe nome no parâmetro. Atribuir esse parâmetro a this.nome guarda o valor no atributo do objeto recém-criado.",
+        "code": "class PessoaAjuda { String nome; PessoaAjuda(String nome) { this.nome = nome; } }\nSystem.out.println(new PessoaAjuda(\"Caio\").nome);",
+        "output": "Caio",
+        "transfer": {
+          "prompt": "Qual expressão guarda o parâmetro recebido no atributo?",
+          "options": [
+            "nome = this.nome",
+            "this.nome = nome",
+            "this = nome"
+          ],
+          "answer": 1
+        }
       }
     },
     {
@@ -173,6 +218,21 @@
       "feedback": {
         "correct": "Essa linha provoca a exceção indicada em execução.",
         "retry": "caixa guarda null; acessar seu atributo tenta desreferenciar ausência de objeto."
+      },
+      "coaching": {
+        "title": "Não desreferenciar null",
+        "explanation": "caixa foi atribuída a null, portanto não aponta para instância. Ler caixa.valor tenta acessar um atributo inexistente e lança NullPointerException.",
+        "code": "class CaixaAjuda { int valor; }\nCaixaAjuda caixa = null;\nif (caixa == null) System.out.println(\"sem caixa\"); else System.out.println(caixa.valor);",
+        "output": "sem caixa",
+        "transfer": {
+          "prompt": "Qual linha provoca NullPointerException?\nclass C { int x; }\nC c = null;",
+          "options": [
+            "C c = null;",
+            "System.out.println(c.x);",
+            "class C { int x; }"
+          ],
+          "answer": 1
+        }
       }
     },
     {
@@ -208,6 +268,21 @@
       "feedback": {
         "correct": "Os checkpoints mostram o valor atualizado em cada etapa.",
         "retry": "O objeto nasce com saldo 10; a segunda instrução atualiza esse mesmo atributo."
+      },
+      "coaching": {
+        "title": "Revisar: construir e alterar objetos",
+        "explanation": "new chama o construtor e cria uma instância. O construtor pode copiar seu parâmetro para um atributo; this.nome deixa explícito que o destino é o atributo. Esta revisão troca os valores e o contexto para você aplicar a mesma regra de novo.",
+        "code": "class Produto { String nome; Produto(String nome) { this.nome = nome; } }\nProduto p = new Produto(\"Caderno\");\nSystem.out.println(p.nome);",
+        "output": "Caderno",
+        "transfer": {
+          "prompt": "Qual texto o objeto guarda?\nclass Cor { String nome; Cor(String nome) { this.nome = nome; } }\nSystem.out.println(new Cor(\"azul\").nome);",
+          "options": [
+            "null",
+            "azul",
+            "nome"
+          ],
+          "answer": 1
+        }
       }
     }
   ],

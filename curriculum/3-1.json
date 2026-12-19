@@ -85,6 +85,21 @@
       "feedback": {
         "correct": "Você rastreou corretamente o valor impresso.",
         "retry": "O método multiplica o argumento 4 por 3 e retorna 12."
+      },
+      "coaching": {
+        "title": "Retornar valor de método",
+        "explanation": "O parâmetro recebe o argumento da chamada. return encerra o método e entrega o valor calculado a quem chamou.",
+        "code": "class Conversor { static int minutos(int horas) { return horas * 60; } }\nSystem.out.println(Conversor.minutos(2));",
+        "output": "120",
+        "transfer": {
+          "prompt": "Qual valor é impresso?\nclass Calc { static int triplo(int n) { return n * 3; } }\nSystem.out.println(Calc.triplo(5));",
+          "options": [
+            "8",
+            "15",
+            "5"
+          ],
+          "answer": 1
+        }
       }
     },
     {
@@ -110,6 +125,21 @@
       "feedback": {
         "correct": "A ordem forma um trecho Java executável.",
         "retry": "Defina o método antes de chamar somar; return entrega a soma."
+      },
+      "coaching": {
+        "title": "Ordenar: retornar valor de método",
+        "explanation": "O parâmetro recebe o argumento da chamada. return encerra o método e entrega o valor calculado a quem chamou. Monte primeiro as dependências: uma instrução só pode usar valores e objetos já preparados.",
+        "code": "class Conversor { static int minutos(int horas) { return horas * 60; } }\nSystem.out.println(Conversor.minutos(2));",
+        "output": "120",
+        "transfer": {
+          "prompt": "Qual valor é impresso?\nclass Calc { static int triplo(int n) { return n * 3; } }\nSystem.out.println(Calc.triplo(5));",
+          "options": [
+            "8",
+            "15",
+            "5"
+          ],
+          "answer": 1
+        }
       }
     },
     {
@@ -142,6 +172,21 @@
       "feedback": {
         "correct": "As lacunas completam o código com os valores esperados.",
         "retry": "O retorno deve multiplicar n por 2 para dobrar o argumento."
+      },
+      "coaching": {
+        "title": "Retornar o dobro",
+        "explanation": "dobro deve multiplicar o parâmetro por 2 antes de retornar. O fator fica na expressão do return e a chamada imprime o valor devolvido.",
+        "code": "class CalcAjuda { static int dobro(int n) { return n * 2; } }\nSystem.out.println(CalcAjuda.dobro(4));",
+        "output": "8",
+        "transfer": {
+          "prompt": "Que fator transforma n em seu triplo?",
+          "options": [
+            "1",
+            "2",
+            "3"
+          ],
+          "answer": 2
+        }
       }
     },
     {
@@ -168,6 +213,21 @@
       "feedback": {
         "correct": "Essa linha provoca a exceção indicada em execução.",
         "retry": "dividir recebe b=0; divisão inteira por zero lança ArithmeticException."
+      },
+      "coaching": {
+        "title": "Detectar divisor zero na chamada",
+        "explanation": "O método dividir executa divisão inteira. Com b igual a zero, a chamada causa ArithmeticException dentro da avaliação do return.",
+        "code": "class DivisorAjuda { static int dividir(int a, int b) { if (b == 0) return -1; return a / b; } }\nSystem.out.println(DivisorAjuda.dividir(8, 0));",
+        "output": "-1",
+        "transfer": {
+          "prompt": "Qual chamada lança ArithmeticException?\nclass D { static int f(int a, int b) { return a / b; } }",
+          "options": [
+            "D.f(8, 2)",
+            "D.f(8, 0)",
+            "D.f(0, 2)"
+          ],
+          "answer": 1
+        }
       }
     },
     {
@@ -203,6 +263,21 @@
       "feedback": {
         "correct": "Os checkpoints mostram o valor atualizado em cada etapa.",
         "retry": "Some os argumentos antes de atribuir a total; depois dobre esse retorno."
+      },
+      "coaching": {
+        "title": "Revisar: retornar valor de método",
+        "explanation": "O parâmetro recebe o argumento da chamada. return encerra o método e entrega o valor calculado a quem chamou. Esta revisão troca os valores e o contexto para você aplicar a mesma regra de novo.",
+        "code": "class Conversor { static int minutos(int horas) { return horas * 60; } }\nSystem.out.println(Conversor.minutos(2));",
+        "output": "120",
+        "transfer": {
+          "prompt": "Qual valor é impresso?\nclass Calc { static int triplo(int n) { return n * 3; } }\nSystem.out.println(Calc.triplo(5));",
+          "options": [
+            "8",
+            "15",
+            "5"
+          ],
+          "answer": 1
+        }
       }
     }
   ],

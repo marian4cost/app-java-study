@@ -1,0 +1,297 @@
+{
+  "schemaVersion": 1,
+  "worldId": "poo",
+  "phaseId": "encapsulamento-validacao",
+  "id": "encapsulamento-validacao",
+  "revision": 1,
+  "position": 5,
+  "title": "Proteger o estado de uma conta",
+  "objective": "Criar acesso controlado a saldo e impedir alterações inválidas.",
+  "estimatedSeconds": 270,
+  "xp": 30,
+  "source": {
+    "title": "Lógica e Introdução ao Java",
+    "url": "https://github.com/marian4cost/DevNotes/blob/aee6ecdca5dccc2281006e56eca7acf513737697/Fundamentos_Programação_Java.pdf#page=4",
+    "section": "Conta da associação: permita depósito positivo e mantenha o saldo privado.",
+    "pages": [
+      4
+    ]
+  },
+  "setup": {
+    "imports": [],
+    "body": ""
+  },
+  "cards": [
+    {
+      "title": "private e getters",
+      "text": "private restringe o acesso direto; métodos públicos definem como o estado muda.",
+      "highlights": [
+        "private"
+      ],
+      "code": "class Conta { private double saldo; double getSaldo(){return saldo;} }\nSystem.out.println(new Conta().getSaldo());",
+      "stdout": "0.0"
+    },
+    {
+      "title": "Validação no método",
+      "text": "Valide o argumento antes de atualizar o atributo.",
+      "highlights": [
+        "Validação"
+      ],
+      "code": "class Conta { private int saldo; void depositar(int v){if(v>0) saldo+=v;} int saldo(){return saldo;} }\nConta c=new Conta(); c.depositar(5); System.out.println(c.saldo());",
+      "stdout": "5"
+    },
+    {
+      "title": "Invariantes de objeto",
+      "text": "Uma invariante deve continuar verdadeira após cada operação pública.",
+      "highlights": [
+        "Invariantes"
+      ],
+      "code": "class Cofre { private int itens; void guardar(){itens++;} int total(){return itens;} }\nCofre c=new Cofre(); c.guardar(); System.out.println(c.total());",
+      "stdout": "1"
+    }
+  ],
+  "exercises": [
+    {
+      "id": "encapsulamento-validacao-trace",
+      "type": "trace",
+      "skillId": "encapsulamento-validacao",
+      "prompt": "Qual saldo aparece após depósito válido e tentativa de depósito negativo?",
+      "options": [
+        {
+          "id": "a",
+          "text": "10"
+        },
+        {
+          "id": "b",
+          "text": "0"
+        },
+        {
+          "id": "c",
+          "text": "-5"
+        }
+      ],
+      "answer": "a",
+      "code": "class ContaEx { private int saldo; void depositar(int v){ if(v <= 0) throw new IllegalArgumentException(); saldo += v; } int saldo(){return saldo;} }\nContaEx c = new ContaEx(); c.depositar(10);\nSystem.out.println(c.saldo());",
+      "feedback": {
+        "correct": "private impede alteração direta do atributo. O método público valida o valor antes de atualizar o saldo; um depósito positivo mantém a invariante.",
+        "retry": "private impede alteração direta do atributo. O método público valida o valor antes de atualizar o saldo; um depósito positivo mantém a invariante."
+      },
+      "coaching": {
+        "title": "Manter saldo por meio de operações públicas",
+        "explanation": "private impede alteração direta do atributo. O método público valida o valor antes de atualizar o saldo; um depósito positivo mantém a invariante.",
+        "code": "class CarteiraEx { private int saldo; void depositar(int v){if(v>0) saldo+=v;} int saldo(){return saldo;} }\nCarteiraEx c=new CarteiraEx(); c.depositar(6); System.out.println(c.saldo());",
+        "output": "6",
+        "transfer": {
+          "prompt": "Por que saldo deve ser private?",
+          "options": [
+            "Para obrigar alterações a passarem por métodos que validam",
+            "Para impedir qualquer leitura do saldo",
+            "Para permitir saldo negativo direto"
+          ],
+          "answer": 0
+        }
+      }
+    },
+    {
+      "id": "encapsulamento-validacao-fill",
+      "type": "fill_blank",
+      "skillId": "encapsulamento-validacao",
+      "prompt": "Rejeite valor inválido antes de alterar saldo.",
+      "code": "class ContaFill { private int saldo; void depositar(int v) { if (v {{valor}} 0) throw new IllegalArgumentException(); saldo += v; } int saldo(){return saldo;} }\nContaFill conta = new ContaFill();\nconta.depositar(5);\nSystem.out.println(conta.saldo());",
+      "slots": [
+        "valor"
+      ],
+      "tokens": [
+        {
+          "id": "token_1",
+          "text": ">"
+        },
+        {
+          "id": "token_2",
+          "text": "<="
+        },
+        {
+          "id": "token_3",
+          "text": "=="
+        }
+      ],
+      "answer": {
+        "valor": "token_2"
+      },
+      "stdout": "5\n",
+      "feedback": {
+        "correct": "Lance IllegalArgumentException para argumento inválido antes de alterar saldo. Só valores positivos chegam à atualização.",
+        "retry": "Lance IllegalArgumentException para argumento inválido antes de alterar saldo. Só valores positivos chegam à atualização."
+      },
+      "coaching": {
+        "title": "Validar argumento antes de mudar estado",
+        "explanation": "Lance IllegalArgumentException para argumento inválido antes de alterar saldo. Só valores positivos chegam à atualização.",
+        "code": "class C { private int n; void add(int v){if(v<=0) throw new IllegalArgumentException(); n+=v;} int get(){return n;} }\nC c = new C(); c.add(4); System.out.println(c.get());",
+        "output": "4",
+        "transfer": {
+          "prompt": "Qual valor deve provocar IllegalArgumentException?",
+          "options": [
+            "1",
+            "0",
+            "5"
+          ],
+          "answer": 1
+        }
+      }
+    },
+    {
+      "id": "encapsulamento-validacao-parsons",
+      "type": "parsons",
+      "skillId": "encapsulamento-validacao",
+      "prompt": "Ordene a criação, o depósito validado e a leitura de saldo.",
+      "blocks": [
+        {
+          "id": "d",
+          "text": "System.out.println(c.saldo());"
+        },
+        {
+          "id": "c",
+          "text": "c.depositar(8);"
+        },
+        {
+          "id": "b",
+          "text": "ContaEx c = new ContaEx();"
+        },
+        {
+          "id": "a",
+          "text": "class ContaEx { private int saldo; void depositar(int v){ if(v <= 0) throw new IllegalArgumentException(); saldo += v; } int saldo(){return saldo;} }"
+        }
+      ],
+      "answer": [
+        "a",
+        "b",
+        "c",
+        "d"
+      ],
+      "stdout": "8\n",
+      "feedback": {
+        "correct": "Crie a conta, chame o método que valida e atualiza o estado e só então leia o saldo pelo método público. Não acesse o campo privado.",
+        "retry": "Crie a conta, chame o método que valida e atualiza o estado e só então leia o saldo pelo método público. Não acesse o campo privado."
+      },
+      "coaching": {
+        "title": "Usar a interface pública em sequência",
+        "explanation": "Crie a conta, chame o método que valida e atualiza o estado e só então leia o saldo pelo método público. Não acesse o campo privado.",
+        "code": "class C { private int n; void add(int v){if(v>0)n+=v;} int get(){return n;} }\nC c=new C(); c.add(4); System.out.println(c.get());",
+        "output": "4",
+        "transfer": {
+          "prompt": "Qual é a ordem correta?",
+          "options": [
+            "Ler saldo, criar conta, depositar",
+            "Criar conta, depositar, ler saldo",
+            "Alterar campo privado diretamente"
+          ],
+          "answer": 1
+        }
+      }
+    },
+    {
+      "id": "encapsulamento-validacao-bug",
+      "type": "spot_error",
+      "skillId": "encapsulamento-validacao",
+      "prompt": "Qual chamada lança IllegalArgumentException e protege a invariante de saldo não negativo?",
+      "lines": [
+        {
+          "id": "a",
+          "text": "class ContaEx { private int saldo; void depositar(int v){ if(v <= 0) throw new IllegalArgumentException(); saldo += v; } }"
+        },
+        {
+          "id": "b",
+          "text": "ContaEx c = new ContaEx();"
+        },
+        {
+          "id": "c",
+          "text": "c.depositar(-3);"
+        }
+      ],
+      "answer": "c",
+      "exception": "IllegalArgumentException",
+      "feedback": {
+        "correct": "O valor negativo chega ao método depositar. A validação lança IllegalArgumentException antes de somá-lo ao saldo privado.",
+        "retry": "O valor negativo chega ao método depositar. A validação lança IllegalArgumentException antes de somá-lo ao saldo privado."
+      },
+      "coaching": {
+        "title": "Rejeitar depósito inválido na fronteira pública",
+        "explanation": "O valor negativo chega ao método depositar. A validação lança IllegalArgumentException antes de somá-lo ao saldo privado.",
+        "code": "class CofreEx { private int saldo; void guardar(int v){if(v>=0) saldo+=v;} int saldo(){return saldo;} }\nCofreEx c = new CofreEx(); c.guardar(0); System.out.println(c.saldo());",
+        "output": "0",
+        "transfer": {
+          "prompt": "Qual operação rejeita quantidade negativa?",
+          "options": [
+            "guardar(2)",
+            "guardar(0)",
+            "guardar(-1)"
+          ],
+          "answer": 2
+        }
+      }
+    },
+    {
+      "id": "encapsulamento-validacao-trace-final",
+      "type": "trace",
+      "skillId": "encapsulamento-validacao",
+      "prompt": "Quanto resta após dois depósitos válidos?",
+      "code": "class ContaEx { private int saldo; void depositar(int v){if(v>0) saldo+=v;} int saldo(){return saldo;} }\nContaEx c=new ContaEx(); c.depositar(7); c.depositar(3); System.out.println(c.saldo());",
+      "options": [
+        {
+          "id": "a",
+          "text": "10"
+        },
+        {
+          "id": "b",
+          "text": "7"
+        },
+        {
+          "id": "c",
+          "text": "3"
+        }
+      ],
+      "answer": "a",
+      "feedback": {
+        "correct": "Cada chamada válida atualiza o mesmo atributo privado. O getter lê o estado acumulado, que é 7 + 3.",
+        "retry": "Cada chamada válida atualiza o mesmo atributo privado. O getter lê o estado acumulado, que é 7 + 3."
+      },
+      "coaching": {
+        "title": "Preservar estado entre chamadas",
+        "explanation": "Cada chamada válida atualiza o mesmo atributo privado. O getter lê o estado acumulado, que é 7 + 3.",
+        "code": "class C { private int s; void d(int x){if(x>0)s+=x;} int s(){return s;} }\nC c=new C(); c.d(2); c.d(5); System.out.println(c.s());",
+        "output": "7",
+        "transfer": {
+          "prompt": "Depois de d(4) e d(6), qual é o saldo?",
+          "options": [
+            "4",
+            "6",
+            "10"
+          ],
+          "answer": 2
+        }
+      }
+    }
+  ],
+  "pocketCard": {
+    "id": "encapsulamento-validacao-cartao",
+    "unlockAfterPhaseId": "encapsulamento-validacao",
+    "title": "Proteger o estado de uma conta",
+    "bullets": [
+      "private restringe o acesso direto; métodos públicos definem como o estado muda.",
+      "Valide o argumento antes de atualizar o atributo.",
+      "Uma invariante deve continuar verdadeira após cada operação pública."
+    ],
+    "recursos_extras": [
+      {
+        "type": "article",
+        "title": "Dev.java · Learning Java",
+        "url": "https://dev.java/learn/"
+      },
+      {
+        "type": "video",
+        "title": "Curso em Vídeo · Java",
+        "url": "https://www.youtube.com/@CursoemVideo"
+      }
+    ]
+  }
+}

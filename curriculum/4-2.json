@@ -76,6 +76,21 @@
       "feedback": {
         "correct": "Você rastreou corretamente o valor impresso.",
         "retry": "A primeira posição do segundo vetor de linha é 7."
+      },
+      "coaching": {
+        "title": "Acessar matriz por coordenadas",
+        "explanation": "Matriz é um vetor de linhas. O primeiro índice escolhe a linha e o segundo escolhe a coluna; ambos começam em zero.",
+        "code": "int[][] m = {{4, 6, 8}, {1, 3, 5}};\nSystem.out.println(m[1][2]);",
+        "output": "5",
+        "transfer": {
+          "prompt": "Qual célula é impressa?\nint[][] m = {{2, 4}, {7, 9}};\nSystem.out.println(m[0][1]);",
+          "options": [
+            "2",
+            "4",
+            "7"
+          ],
+          "answer": 1
+        }
       }
     },
     {
@@ -101,6 +116,21 @@
       "feedback": {
         "correct": "A ordem forma um trecho Java executável.",
         "retry": "Declare a matriz antes de consultar a célula da linha 1 e coluna 1."
+      },
+      "coaching": {
+        "title": "Ordenar: acessar matriz por coordenadas",
+        "explanation": "Matriz é um vetor de linhas. O primeiro índice escolhe a linha e o segundo escolhe a coluna; ambos começam em zero. Monte primeiro as dependências: uma instrução só pode usar valores e objetos já preparados.",
+        "code": "int[][] m = {{4, 6, 8}, {1, 3, 5}};\nSystem.out.println(m[1][2]);",
+        "output": "5",
+        "transfer": {
+          "prompt": "Qual célula é impressa?\nint[][] m = {{2, 4}, {7, 9}};\nSystem.out.println(m[0][1]);",
+          "options": [
+            "2",
+            "4",
+            "7"
+          ],
+          "answer": 1
+        }
       }
     },
     {
@@ -139,6 +169,21 @@
       "feedback": {
         "correct": "As lacunas completam o código com os valores esperados.",
         "retry": "Os índices começam em zero: segunda linha é 1 e primeira coluna é 0."
+      },
+      "coaching": {
+        "title": "Escolher linha e coluna a partir de zero",
+        "explanation": "Os índices começam em zero: segunda linha é 1, primeira coluna é 0. A expressão m[1][0] seleciona essa célula.",
+        "code": "int[][] m = {{2, 4}, {7, 9}};\nSystem.out.println(m[1][0]);",
+        "output": "7",
+        "transfer": {
+          "prompt": "Qual par acessa a primeira linha e segunda coluna?",
+          "options": [
+            "[1][0]",
+            "[0][1]",
+            "[1][1]"
+          ],
+          "answer": 1
+        }
       }
     },
     {
@@ -165,6 +210,21 @@
       "feedback": {
         "correct": "Essa linha provoca a exceção indicada em execução.",
         "retry": "A linha tem duas colunas: seus índices vão de 0 a 1, não até 2."
+      },
+      "coaching": {
+        "title": "Validar a coluna da matriz",
+        "explanation": "A linha m[1] tem duas colunas, índices 0 e 1. A coluna 2 não existe, então m[1][2] causa ArrayIndexOutOfBoundsException.",
+        "code": "int[][] a = {{2, 4}, {6, 8}};\nSystem.out.println(a[1][1]);",
+        "output": "8",
+        "transfer": {
+          "prompt": "Qual expressão acessa a segunda coluna da segunda linha?\nint[][] a = {{2, 4}, {6, 8}};",
+          "options": [
+            "a[2][1]",
+            "a[1][2]",
+            "a[1][1]"
+          ],
+          "answer": 2
+        }
       }
     },
     {
@@ -220,6 +280,21 @@
       "feedback": {
         "correct": "Os checkpoints mostram o valor atualizado em cada etapa.",
         "retry": "Acesse [linha][coluna]; some 1, 2, 3 e 4 sem pular célula."
+      },
+      "coaching": {
+        "title": "Revisar: acessar matriz por coordenadas",
+        "explanation": "Matriz é um vetor de linhas. O primeiro índice escolhe a linha e o segundo escolhe a coluna; ambos começam em zero. Esta revisão troca os valores e o contexto para você aplicar a mesma regra de novo.",
+        "code": "int[][] m = {{4, 6, 8}, {1, 3, 5}};\nSystem.out.println(m[1][2]);",
+        "output": "5",
+        "transfer": {
+          "prompt": "Qual célula é impressa?\nint[][] m = {{2, 4}, {7, 9}};\nSystem.out.println(m[0][1]);",
+          "options": [
+            "2",
+            "4",
+            "7"
+          ],
+          "answer": 1
+        }
       }
     }
   ],

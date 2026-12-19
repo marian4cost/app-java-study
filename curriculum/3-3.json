@@ -100,6 +100,21 @@
       "feedback": {
         "correct": "Você rastreou corretamente o valor impresso.",
         "retry": "a e b apontam para a mesma Caixa; mudar por b altera o estado lido por a."
+      },
+      "coaching": {
+        "title": "Compartilhar referências",
+        "explanation": "Atribuir uma variável de objeto a outra copia a referência. As duas passam a observar a mesma instância; null não aponta para objeto algum.",
+        "code": "class Ponto { int x = 1; }\nPonto a = new Ponto();\nPonto b = a;\nb.x = 8;\nSystem.out.println(a.x);",
+        "output": "8",
+        "transfer": {
+          "prompt": "Qual valor aparece?\nclass Marcador { int n = 4; }\nMarcador x = new Marcador();\nMarcador y = x;\ny.n = 6;\nSystem.out.println(x.n);",
+          "options": [
+            "4",
+            "6",
+            "null"
+          ],
+          "answer": 1
+        }
       }
     },
     {
@@ -135,6 +150,21 @@
       "feedback": {
         "correct": "A ordem forma um trecho Java executável.",
         "retry": "Declare o tipo, crie a instância, copie a referência e então imprima."
+      },
+      "coaching": {
+        "title": "Ordenar: compartilhar referências",
+        "explanation": "Atribuir uma variável de objeto a outra copia a referência. As duas passam a observar a mesma instância; null não aponta para objeto algum. Monte primeiro as dependências: uma instrução só pode usar valores e objetos já preparados.",
+        "code": "class Ponto { int x = 1; }\nPonto a = new Ponto();\nPonto b = a;\nb.x = 8;\nSystem.out.println(a.x);",
+        "output": "8",
+        "transfer": {
+          "prompt": "Qual valor aparece?\nclass Marcador { int n = 4; }\nMarcador x = new Marcador();\nMarcador y = x;\ny.n = 6;\nSystem.out.println(x.n);",
+          "options": [
+            "4",
+            "6",
+            "null"
+          ],
+          "answer": 1
+        }
       }
     },
     {
@@ -167,6 +197,21 @@
       "feedback": {
         "correct": "As lacunas completam o código com os valores esperados.",
         "retry": "Para criar um alias, atribua a referência já existente a b."
+      },
+      "coaching": {
+        "title": "Criar um alias de referência",
+        "explanation": "Atribuir a referência a a para b faz ambos apontarem para a mesma instância; não cria uma cópia separada do objeto.",
+        "code": "class CaixaAjuda { int valor = 8; }\nCaixaAjuda a = new CaixaAjuda();\nCaixaAjuda b = a;\nSystem.out.println(b.valor);",
+        "output": "8",
+        "transfer": {
+          "prompt": "Qual atribuição faz x e y apontarem à mesma instância?",
+          "options": [
+            "y = new CaixaAjuda();",
+            "y = x;",
+            "y = null;"
+          ],
+          "answer": 1
+        }
       }
     },
     {
@@ -193,6 +238,21 @@
       "feedback": {
         "correct": "Essa linha provoca a exceção indicada em execução.",
         "retry": "a contém null; acessar valor desreferencia uma ausência de objeto."
+      },
+      "coaching": {
+        "title": "Evitar acesso por referência nula",
+        "explanation": "a vale null, então não existe objeto cujo campo valor possa ser lido. Essa desreferência lança NullPointerException.",
+        "code": "class CaixaAjuda { int valor; }\nCaixaAjuda a = null;\nif (a != null) System.out.println(a.valor); else System.out.println(\"sem objeto\");",
+        "output": "sem objeto",
+        "transfer": {
+          "prompt": "Qual acesso falha?\nclass P { int n; }\nP p = null;",
+          "options": [
+            "System.out.println(p);",
+            "p = new P();",
+            "System.out.println(p.n);"
+          ],
+          "answer": 2
+        }
       }
     },
     {
@@ -238,6 +298,21 @@
       "feedback": {
         "correct": "Você acompanhou os aliases e a referência nula sem acessar um objeto ausente.",
         "retry": "Atribuir b = a compartilha a referência; null não possui id para desreferenciar."
+      },
+      "coaching": {
+        "title": "Revisar: compartilhar referências",
+        "explanation": "Atribuir uma variável de objeto a outra copia a referência. As duas passam a observar a mesma instância; null não aponta para objeto algum. Esta revisão troca os valores e o contexto para você aplicar a mesma regra de novo.",
+        "code": "class Ponto { int x = 1; }\nPonto a = new Ponto();\nPonto b = a;\nb.x = 8;\nSystem.out.println(a.x);",
+        "output": "8",
+        "transfer": {
+          "prompt": "Qual valor aparece?\nclass Marcador { int n = 4; }\nMarcador x = new Marcador();\nMarcador y = x;\ny.n = 6;\nSystem.out.println(x.n);",
+          "options": [
+            "4",
+            "6",
+            "null"
+          ],
+          "answer": 1
+        }
       }
     }
   ],

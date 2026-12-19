@@ -88,6 +88,21 @@
       "feedback": {
         "correct": "O 8 sai primeiro. O 3 passa a ser o topo.",
         "retry": "Comece pelo último valor empilhado e acompanhe o que sobra."
+      },
+      "coaching": {
+        "title": "Manter LIFO na pilha",
+        "explanation": "Pilha é LIFO: push coloca no topo, peek consulta sem alterar a pilha e pop remove o topo. Uma remoção bem-sucedida revela o item anterior.",
+        "code": "pilha.push(4);\npilha.push(9);\nSystem.out.println(pilha.pop());\nSystem.out.println(pilha.peek());",
+        "output": "9\n4",
+        "transfer": {
+          "prompt": "Depois destas operações, o que imprime?\npilha.push(1);\npilha.push(5);\nSystem.out.println(pilha.pop());\nSystem.out.println(pilha.peek());",
+          "options": [
+            "1\n5",
+            "5\n1",
+            "5\n5"
+          ],
+          "answer": 1
+        }
       }
     },
     {
@@ -123,6 +138,21 @@
       "feedback": {
         "correct": "O 7 saiu e o 2 ficou no topo.",
         "retry": "Monte a sequência na ordem em que cada ação precisa acontecer."
+      },
+      "coaching": {
+        "title": "Ordenar: manter lifo na pilha",
+        "explanation": "Pilha é LIFO: push coloca no topo, peek consulta sem alterar a pilha e pop remove o topo. Uma remoção bem-sucedida revela o item anterior. Monte primeiro as dependências: uma instrução só pode usar valores e objetos já preparados.",
+        "code": "pilha.push(4);\npilha.push(9);\nSystem.out.println(pilha.pop());\nSystem.out.println(pilha.peek());",
+        "output": "9\n4",
+        "transfer": {
+          "prompt": "Depois destas operações, o que imprime?\npilha.push(1);\npilha.push(5);\nSystem.out.println(pilha.pop());\nSystem.out.println(pilha.peek());",
+          "options": [
+            "1\n5",
+            "5\n1",
+            "5\n5"
+          ],
+          "answer": 1
+        }
       }
     },
     {
@@ -157,6 +187,21 @@
       "feedback": {
         "correct": "peek() lê o 5. pop() remove o 5.",
         "retry": "Qual método deixa o elemento no lugar depois de ler?"
+      },
+      "coaching": {
+        "title": "Completar: manter lifo na pilha",
+        "explanation": "Pilha é LIFO: push coloca no topo, peek consulta sem alterar a pilha e pop remove o topo. Uma remoção bem-sucedida revela o item anterior. Substitua cada lacuna pelo token que preserva essa regra e confira o resultado.",
+        "code": "pilha.push(4);\npilha.push(9);\nSystem.out.println(pilha.pop());\nSystem.out.println(pilha.peek());",
+        "output": "9\n4",
+        "transfer": {
+          "prompt": "Depois destas operações, o que imprime?\npilha.push(1);\npilha.push(5);\nSystem.out.println(pilha.pop());\nSystem.out.println(pilha.peek());",
+          "options": [
+            "1\n5",
+            "5\n1",
+            "5\n5"
+          ],
+          "answer": 1
+        }
       }
     },
     {
@@ -187,6 +232,21 @@
       "feedback": {
         "correct": "A primeira remoção esvazia a pilha; peek() retorna null e a segunda pop() lança NoSuchElementException.",
         "retry": "Conte os itens: após a primeira pop() não resta elemento para a segunda remoção."
+      },
+      "coaching": {
+        "title": "Diagnosticar: manter lifo na pilha",
+        "explanation": "Pilha é LIFO: push coloca no topo, peek consulta sem alterar a pilha e pop remove o topo. Uma remoção bem-sucedida revela o item anterior. Para localizar a falha, acompanhe o valor ou índice exato no instante da operação.",
+        "code": "pilha.push(4);\npilha.push(9);\nSystem.out.println(pilha.pop());\nSystem.out.println(pilha.peek());",
+        "output": "9\n4",
+        "transfer": {
+          "prompt": "Depois destas operações, o que imprime?\npilha.push(1);\npilha.push(5);\nSystem.out.println(pilha.pop());\nSystem.out.println(pilha.peek());",
+          "options": [
+            "1\n5",
+            "5\n1",
+            "5\n5"
+          ],
+          "answer": 1
+        }
       }
     },
     {
@@ -245,6 +305,21 @@
       "feedback": {
         "correct": "Você consultou e removeu o 30. O 20 agora está no topo.",
         "retry": "Reinicie e confira a ordem das operações. Consultar o topo mantém a pilha intacta."
+      },
+      "coaching": {
+        "title": "Simular: manter lifo na pilha",
+        "explanation": "Pilha é LIFO: push coloca no topo, peek consulta sem alterar a pilha e pop remove o topo. Uma remoção bem-sucedida revela o item anterior. No simulador, acompanhe o estado depois de cada operação; registre a estrutura antes de avançar.",
+        "code": "pilha.push(4);\npilha.push(9);\nSystem.out.println(pilha.pop());\nSystem.out.println(pilha.peek());",
+        "output": "9\n4",
+        "transfer": {
+          "prompt": "Depois destas operações, o que imprime?\npilha.push(1);\npilha.push(5);\nSystem.out.println(pilha.pop());\nSystem.out.println(pilha.peek());",
+          "options": [
+            "1\n5",
+            "5\n1",
+            "5\n5"
+          ],
+          "answer": 1
+        }
       }
     }
   ],

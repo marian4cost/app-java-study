@@ -83,6 +83,21 @@
       "feedback": {
         "correct": "Você previu a saída. O contador começa em 0 e o teste i < 3 exclui o 3.",
         "retry": "Cada linha passa por colunas 1, 2 e 3; continue só pula a coluna 2."
+      },
+      "coaching": {
+        "title": "Controlar o for",
+        "explanation": "O for inicializa o contador uma vez, testa a condição antes da volta e atualiza no fim. Com i < limite, o limite não é processado.",
+        "code": "for (int i = 2; i < 5; i++) System.out.print(i);",
+        "output": "234",
+        "transfer": {
+          "prompt": "Qual saída produz este laço?\nfor (int i = 1; i <= 3; i++) System.out.print(i);",
+          "options": [
+            "123",
+            "012",
+            "1234"
+          ],
+          "answer": 0
+        }
       }
     },
     {
@@ -113,6 +128,21 @@
       "feedback": {
         "correct": "Sequência certa. Abra o for antes de usar i. A linha final fecha o bloco.",
         "retry": "No segundo for, i=0, 1 e 2 somam; break impede processar i=3."
+      },
+      "coaching": {
+        "title": "Ordenar: controlar o for",
+        "explanation": "O for inicializa o contador uma vez, testa a condição antes da volta e atualiza no fim. Com i < limite, o limite não é processado. Monte primeiro as dependências: uma instrução só pode usar valores e objetos já preparados.",
+        "code": "for (int i = 2; i < 5; i++) System.out.print(i);",
+        "output": "234",
+        "transfer": {
+          "prompt": "Qual saída produz este laço?\nfor (int i = 1; i <= 3; i++) System.out.print(i);",
+          "options": [
+            "123",
+            "012",
+            "1234"
+          ],
+          "answer": 0
+        }
       }
     },
     {
@@ -145,6 +175,21 @@
       "feedback": {
         "correct": "Lacuna preenchida. O último valor impresso é o limite usado em i <= fim.",
         "retry": "O último valor impresso é o limite usado em i <= fim."
+      },
+      "coaching": {
+        "title": "Incluir o limite com <=",
+        "explanation": "Como a condição é i <= fim e o contador começa em 1, fim também será impresso. Para imprimir 1, 2 e 3, escolha fim igual a 3.",
+        "code": "for (int i = 1; i <= 3; i++) System.out.print(i);",
+        "output": "123",
+        "transfer": {
+          "prompt": "Qual valor de fim imprime 2, 3 e 4?\nfor (int i = 2; i <= fim; i++) System.out.print(i);",
+          "options": [
+            "3",
+            "4",
+            "5"
+          ],
+          "answer": 1
+        }
       }
     },
     {
@@ -175,6 +220,21 @@
       "feedback": {
         "correct": "Linha correta. O maior índice válido é length - 1. Onde o acesso estoura quando i chega a length?",
         "retry": "O maior índice válido é length - 1. Onde o acesso estoura quando i chega a length?"
+      },
+      "coaching": {
+        "title": "Parar antes de length",
+        "explanation": "O último índice é length - 1. A condição i <= length deixa o laço chegar ao próprio length, e a leitura do vetor então lança ArrayIndexOutOfBoundsException.",
+        "code": "int[] dados = {3, 8};\nfor (int i = 0; i < dados.length; i++) System.out.println(dados[i]);",
+        "output": "3\n8",
+        "transfer": {
+          "prompt": "Para um vetor de três itens, qual última condição mantém o índice válido?",
+          "options": [
+            "i <= dados.length",
+            "i < dados.length",
+            "i < dados.length - 1"
+          ],
+          "answer": 1
+        }
       }
     },
     {
@@ -210,6 +270,21 @@
       "feedback": {
         "correct": "Boa leitura do estado: cada checkpoint mostra o valor após a instrução indicada.",
         "retry": "No segundo for, i=0, 1 e 2 somam; break impede processar i=3."
+      },
+      "coaching": {
+        "title": "Controlar o for",
+        "explanation": "O for inicializa o contador uma vez, testa a condição antes da volta e atualiza no fim. Com i < limite, o limite não é processado.",
+        "code": "for (int i = 2; i < 5; i++) System.out.print(i);",
+        "output": "234",
+        "transfer": {
+          "prompt": "Qual saída produz este laço?\nfor (int i = 1; i <= 3; i++) System.out.print(i);",
+          "options": [
+            "123",
+            "012",
+            "1234"
+          ],
+          "answer": 0
+        }
       }
     }
   ],

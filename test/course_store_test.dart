@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:java_gamificado/course_store.dart';
 import 'package:java_gamificado/lesson_content.dart';
+import 'package:java_gamificado/progress_backup_service.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
 import 'course_fixture.dart';
@@ -358,6 +359,65 @@ void main() {
         expect(updated.xp, 100);
       },
     );
+
+    test('migra 16 fases sem perder acesso nem prova histórica no backup', () async {
+      final oldPaths = [
+        for (var world = 1; world <= 4; world++)
+          for (var phase = 1; phase <= 3; phase++)
+            'curriculum/$world-$phase.json',
+        'pilhas.json',
+        'curriculum/5-2.json',
+        'curriculum/5-3.json',
+        'curriculum/5-4.json',
+      ];
+      final newPaths = [
+        for (var world = 1; world <= 4; world++)
+          for (var phase = 1; phase <= 5; phase++)
+            'curriculum/$world-$phase.json',
+        'pilhas.json',
+        for (var phase = 2; phase <= 6; phase++)
+          'curriculum/5-$phase.json',
+      ];
+      final oldCatalog = oldPaths.map(loadLesson).toList();
+      final newCatalog = newPaths.map(loadLesson).toList();
+      final old = await CourseStore.open(
+        factory: factory,
+        path: path,
+        lessons: oldCatalog,
+      );
+      for (final lesson in oldCatalog.take(3)) {
+        await old.complete(lesson);
+      }
+      await old.passProficiency('fundamentos');
+      final xp = old.xp;
+      await old.close();
+
+      final updated = await CourseStore.open(
+        factory: factory,
+        path: path,
+        lessons: newCatalog,
+      );
+      addTearDown(updated.close);
+      expect(updated.xp, xp);
+      expect(updated.isUnlocked(newCatalog[3].id), isTrue);
+      expect(updated.isUnlocked(newCatalog[5].id), isTrue);
+      expect(updated.isUnlocked(newCatalog[6].id), isFalse);
+      expect(updated.proficientWorlds, ['fundamentos']);
+
+      final backup = await ProgressBackupService(updated).exportJson();
+      final restored = await CourseStore.open(
+        factory: factory,
+        path: '${directory.path}/restored.db',
+        lessons: newCatalog,
+      );
+      addTearDown(restored.close);
+      final service = ProgressBackupService(restored);
+      await service.restore(service.previewJson(backup));
+      expect(restored.proficientWorlds, ['fundamentos']);
+      expect(restored.isUnlocked(newCatalog[5].id), isTrue);
+      expect(restored.isUnlocked(newCatalog[6].id), isFalse);
+      expect(restored.xp, xp);
+    });
 
     test(
       'reset explícito preserva meta e Playground e impede reimportar XP',

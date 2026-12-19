@@ -83,6 +83,21 @@
       "feedback": {
         "correct": "Você previu a saída. Descubra o resto de 8 por 3 e depois compare 4 com 4.",
         "retry": "Scanner lê o texto da entrada como 18; nextInt guarda esse inteiro."
+      },
+      "coaching": {
+        "title": "Calcular resto e comparação",
+        "explanation": "% devolve o resto da divisão inteira: 11 dividido por 4 deixa resto 3. Depois, >= compara os valores e imprime true quando o esquerdo é maior ou igual.",
+        "code": "System.out.println(11 % 4);\nSystem.out.println(6 >= 7);",
+        "output": "3\nfalse",
+        "transfer": {
+          "prompt": "O que imprime?\nSystem.out.println(14 % 5);\nSystem.out.println(8 >= 8);",
+          "options": [
+            "4\nfalse",
+            "4\ntrue",
+            "2\ntrue"
+          ],
+          "answer": 2
+        }
       }
     },
     {
@@ -113,6 +128,21 @@
       "feedback": {
         "correct": "Sequência certa. Crie o Scanner antes de chamar nextInt().",
         "retry": "% devolve o resto, não o quociente: 18 = 3 × 5 + 3."
+      },
+      "coaching": {
+        "title": "Ler inteiro com Scanner",
+        "explanation": "Crie o Scanner antes da leitura. nextInt() consome o inteiro disponível, e a variável pode ser usada para imprimir o dobro.",
+        "code": "java.util.Scanner leitor = new java.util.Scanner(\"7\");\nint idadeLida = leitor.nextInt();\nSystem.out.println(idadeLida * 2);",
+        "output": "14",
+        "transfer": {
+          "prompt": "Com entrada 9, qual é o valor lido e impresso em dobro?",
+          "options": [
+            "9",
+            "18",
+            "\"18\""
+          ],
+          "answer": 1
+        }
       }
     },
     {
@@ -145,6 +175,21 @@
       "feedback": {
         "correct": "Lacuna preenchida. Use % para obter o resto, como em 9 dividido por 4.",
         "retry": "18 é maior que 10, então a comparação produz true."
+      },
+      "coaching": {
+        "title": "Usar % para obter o resto",
+        "explanation": "O operador % calcula o resto e não o quociente. Em 10 % 4, dois grupos de quatro deixam resto 2.",
+        "code": "int resto = 10 % 4;\nSystem.out.println(resto);",
+        "output": "2",
+        "transfer": {
+          "prompt": "Qual operador faz `17 ___ 5` resultar em 2?",
+          "options": [
+            "/",
+            "%",
+            "*"
+          ],
+          "answer": 1
+        }
       }
     },
     {
@@ -171,6 +216,21 @@
       "feedback": {
         "correct": "Linha correta. Verifique o divisor que chegou pela entrada antes de calcular.",
         "retry": "Com &&, ambas precisam ser true: verifique maior e resto == 3."
+      },
+      "coaching": {
+        "title": "Proteger a divisão de entrada zero",
+        "explanation": "O valor de entrada pode ser zero. Inicializar total não é o problema; a divisão falha se entrada continuar zero quando a expressão for executada.",
+        "code": "int divisor = 0;\nif (divisor == 0) System.out.println(\"entrada inválida\");\nelse System.out.println(15 / divisor);",
+        "output": "entrada inválida",
+        "transfer": {
+          "prompt": "Qual chamada falha quando divisor vale 0?\nint divisor = 0;\nSystem.out.println(15 / divisor);",
+          "options": [
+            "System.out.println(15);",
+            "int divisor = 0;",
+            "System.out.println(15 / divisor);"
+          ],
+          "answer": 2
+        }
       }
     },
     {
@@ -226,6 +286,21 @@
       "feedback": {
         "correct": "Boa leitura do estado: cada checkpoint mostra o valor após a instrução indicada.",
         "retry": "Com &&, ambas precisam ser true: verifique maior e resto == 3."
+      },
+      "coaching": {
+        "title": "Rastrear operadores e booleanos",
+        "explanation": "nextInt lê o inteiro; % guarda o resto. A comparação n > 10 gera boolean e && só vale true se ela e resto == 3 forem verdadeiras.",
+        "code": "int n = 13;\nint resto = n % 5;\nboolean maior = n > 10;\nboolean pode = maior && resto == 3;\nSystem.out.println(resto);\nSystem.out.println(maior);\nSystem.out.println(pode);",
+        "output": "3\ntrue\ntrue",
+        "transfer": {
+          "prompt": "Qual sequência resulta quando n vale 9?\nint resto = 9 % 4;\nboolean maior = 9 > 10;\nSystem.out.println(resto);\nSystem.out.println(maior && resto == 1);",
+          "options": [
+            "1\nfalse",
+            "1\ntrue",
+            "2\ntrue"
+          ],
+          "answer": 1
+        }
       }
     }
   ],

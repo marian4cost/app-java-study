@@ -60,6 +60,9 @@ class CourseFixture implements CourseStore {
   @override
   List<String> get placedWorlds => List.unmodifiable(_placedWorlds);
 
+  @override
+  List<String> get legacyAccessWorlds => const [];
+
   final _proficientWorlds = <String>{};
 
   @override

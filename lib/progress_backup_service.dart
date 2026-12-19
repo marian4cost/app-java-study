@@ -127,11 +127,13 @@ class ProgressBackupService {
     final reviews = data['reviewItems'];
     final placementPasses = data['placementPasses'] ?? const <dynamic>[];
     final proficiencyPasses = data['proficiencyPasses'] ?? const <dynamic>[];
+    final legacyAccessWorlds = data['legacyAccessWorlds'] ?? const <dynamic>[];
     if (state is! Map<String, dynamic> ||
         progress is! List<dynamic> ||
         reviews is! List<dynamic> ||
         placementPasses is! List<dynamic> ||
         proficiencyPasses is! List<dynamic> ||
+        legacyAccessWorlds is! List<dynamic> ||
         !_hasKeys(state, {
           'xp',
           'day',
@@ -165,6 +167,14 @@ class ProgressBackupService {
           !worldIds.contains(worldId) ||
           !passedWorlds.add(worldId)) {
         throw const FormatException('O backup contém nivelamentos inválidos.');
+      }
+    }
+    final accessWorlds = <String>{};
+    for (final worldId in legacyAccessWorlds) {
+      if (worldId is! String ||
+          !worldIds.contains(worldId) ||
+          !accessWorlds.add(worldId)) {
+        throw const FormatException('O backup contém acessos inválidos.');
       }
     }
     final progressIds = <String>{};
@@ -240,7 +250,16 @@ class ProgressBackupService {
       }
       if (draft is String) _validateDraft(draft, draftLesson);
     }
-    if (progressIds.length != lessonsById.length) {
+    final legacyIds = _legacyCatalogIds();
+    final historicalProofIds = legacyIds.length == 16
+        ? legacyIds
+        : lessonsById.keys.toSet();
+    final isLegacyCatalog =
+        legacyIds.length == 16 &&
+        progressIds.length == 16 &&
+        progressIds.containsAll(legacyIds) &&
+        legacyIds.containsAll(progressIds);
+    if (progressIds.length != lessonsById.length && !isLegacyCatalog) {
       throw const FormatException(
         'O catálogo do backup não corresponde a este app.',
       );
@@ -258,6 +277,7 @@ class ProgressBackupService {
           store.lessons.any(
             (lesson) =>
                 lesson.worldId == worldId &&
+              historicalProofIds.contains(lesson.id) &&
                 !completedLessons.contains(lesson.id),
           )) {
         throw const FormatException('O backup contém provas finais inválidas.');
@@ -306,6 +326,26 @@ class ProgressBackupService {
       _nonNegative(raw['lastAttemptDay'], 'data da questão');
     }
     return state;
+  }
+
+  Set<String> _legacyCatalogIds() {
+    final ids = <String>{};
+    final worldIds = store.lessons.map((lesson) => lesson.worldId).toSet();
+    for (final worldId in worldIds) {
+      final worldLessons = store.lessons
+          .where((lesson) => lesson.worldId == worldId)
+          .toList();
+      final phases = worldLessons
+          .map((lesson) => lesson.phaseId)
+          .toSet()
+          .toList();
+      for (final lesson in worldLessons) {
+        if (phases.indexOf(lesson.phaseId) < phases.length - 2) {
+          ids.add(lesson.id);
+        }
+      }
+    }
+    return ids;
   }
 
   static void _validateDraft(String encoded, LessonContent lesson) {

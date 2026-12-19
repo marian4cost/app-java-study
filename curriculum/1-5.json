@@ -1,0 +1,297 @@
+{
+  "schemaVersion": 1,
+  "worldId": "fundamentos",
+  "phaseId": "conversoes-constantes",
+  "id": "conversoes-constantes",
+  "revision": 1,
+  "position": 5,
+  "title": "Converter com segurança",
+  "objective": "Aplicar conversões numéricas, constantes e precedência em um cálculo de orçamento.",
+  "estimatedSeconds": 270,
+  "xp": 30,
+  "source": {
+    "title": "Lógica e Introdução ao Java",
+    "url": "https://github.com/marian4cost/DevNotes/blob/aee6ecdca5dccc2281006e56eca7acf513737697/Fundamentos_Programação_Java.pdf#page=4",
+    "section": "Feira escolar: calcule o custo de materiais, preservando centavos e evitando divisão inteira.",
+    "pages": [
+      4
+    ]
+  },
+  "setup": {
+    "imports": [],
+    "body": ""
+  },
+  "cards": [
+    {
+      "title": "Constantes final",
+      "text": "Uma variável final recebe seu valor uma única vez; use-a para taxas fixas.",
+      "highlights": [
+        "Constantes"
+      ],
+      "code": "final double TAXA = 1.5;\nSystem.out.println(TAXA);",
+      "stdout": "1.5"
+    },
+    {
+      "title": "Divisão inteira e real",
+      "text": "int / int descarta a parte decimal; converta um operando para double quando necessário.",
+      "highlights": [
+        "Divisão"
+      ],
+      "code": "System.out.println(7 / 2.0);",
+      "stdout": "3.5"
+    },
+    {
+      "title": "Casting e precedência",
+      "text": "Casting explícito permite conversão numérica; parênteses tornam a precedência clara.",
+      "highlights": [
+        "Casting"
+      ],
+      "code": "System.out.println((double) 7 / 2);",
+      "stdout": "3.5"
+    }
+  ],
+  "exercises": [
+    {
+      "id": "conversoes-constantes-trace",
+      "type": "trace",
+      "skillId": "conversoes-constantes",
+      "prompt": "Qual valor o cálculo preserva ao dividir o custo por dois?",
+      "options": [
+        {
+          "id": "a",
+          "text": "3"
+        },
+        {
+          "id": "b",
+          "text": "3.5"
+        },
+        {
+          "id": "c",
+          "text": "3.0"
+        }
+      ],
+      "answer": "b",
+      "code": "int custo = 7;\ndouble porPessoa = custo / 2.0;\nSystem.out.println(porPessoa);",
+      "feedback": {
+        "correct": "Quando ambos os operandos são int, Java descarta a fração. Fazer um dos operandos double, como 2.0, mantém os centavos.",
+        "retry": "Quando ambos os operandos são int, Java descarta a fração. Fazer um dos operandos double, como 2.0, mantém os centavos."
+      },
+      "coaching": {
+        "title": "Evitar divisão inteira em valores monetários",
+        "explanation": "Quando ambos os operandos são int, Java descarta a fração. Fazer um dos operandos double, como 2.0, mantém os centavos.",
+        "code": "int total = 9;\nSystem.out.println(total / 2.0);",
+        "output": "4.5",
+        "transfer": {
+          "prompt": "Qual resultado mantém a fração? `9` e `2` são inteiros.",
+          "options": [
+            "9 / 2",
+            "(double) 9 / 2",
+            "(int) (9.0 / 2)"
+          ],
+          "answer": 1
+        }
+      }
+    },
+    {
+      "id": "conversoes-constantes-fill",
+      "type": "fill_blank",
+      "skillId": "conversoes-constantes",
+      "prompt": "Converta antes da divisão para preservar os centavos.",
+      "code": "int centavos = 950;\ndouble unidades = 4;\ndouble porUnidade = (double) centavos / {{valor}};\nSystem.out.println(porUnidade);",
+      "slots": [
+        "valor"
+      ],
+      "tokens": [
+        {
+          "id": "token_1",
+          "text": "unidades"
+        },
+        {
+          "id": "token_2",
+          "text": "(int) unidades"
+        },
+        {
+          "id": "token_3",
+          "text": "(int) (centavos / unidades)"
+        }
+      ],
+      "answer": {
+        "valor": "token_1"
+      },
+      "stdout": "237.5\n",
+      "feedback": {
+        "correct": "Casting para double antes da divisão muda a operação para divisão real. Converter depois de `centavos / unidades` não recupera a fração já descartada.",
+        "retry": "Casting para double antes da divisão muda a operação para divisão real. Converter depois de `centavos / unidades` não recupera a fração já descartada."
+      },
+      "coaching": {
+        "title": "Converter antes de dividir",
+        "explanation": "Casting para double antes da divisão muda a operação para divisão real. Converter depois de `centavos / unidades` não recupera a fração já descartada.",
+        "code": "int valor = 5;\nSystem.out.println((double) valor / 2);",
+        "output": "2.5",
+        "transfer": {
+          "prompt": "Qual expressão converte antes de dividir 5 por 2?",
+          "options": [
+            "(double) (5 / 2)",
+            "(double) 5 / 2",
+            "(int) 5 / 2.0"
+          ],
+          "answer": 1
+        }
+      }
+    },
+    {
+      "id": "conversoes-constantes-parsons",
+      "type": "parsons",
+      "skillId": "conversoes-constantes",
+      "prompt": "Ordene: calcule a média real de três preços, definindo uma taxa fixa.",
+      "blocks": [
+        {
+          "id": "d",
+          "text": "System.out.println(media);"
+        },
+        {
+          "id": "c",
+          "text": "double media = (double) somaCentavos / 3 * TAXA;"
+        },
+        {
+          "id": "b",
+          "text": "int somaCentavos = 960;"
+        },
+        {
+          "id": "a",
+          "text": "final double TAXA = 1.25;"
+        }
+      ],
+      "answer": [
+        "a",
+        "b",
+        "c",
+        "d"
+      ],
+      "stdout": "400.0\n",
+      "feedback": {
+        "correct": "Declare a constante uma vez, prepare o total, faça casting antes da divisão e só então multiplique pela taxa. Parênteses deixam explícita a ordem desejada.",
+        "retry": "Declare a constante uma vez, prepare o total, faça casting antes da divisão e só então multiplique pela taxa. Parênteses deixam explícita a ordem desejada."
+      },
+      "coaching": {
+        "title": "Fixar taxa e preservar precisão",
+        "explanation": "Declare a constante uma vez, prepare o total, faça casting antes da divisão e só então multiplique pela taxa. Parênteses deixam explícita a ordem desejada.",
+        "code": "final double TAXA = 1.25;\nint somaCentavos = 960;\ndouble media = (double) somaCentavos / 3 * TAXA;\nSystem.out.println(media);",
+        "output": "400.0",
+        "transfer": {
+          "prompt": "Qual conversão permite que 5 / 2 produza 2.5?",
+          "options": [
+            "Converter depois de dividir",
+            "Converter um operando antes de dividir",
+            "Converter o resultado para int"
+          ],
+          "answer": 1
+        }
+      }
+    },
+    {
+      "id": "conversoes-constantes-bug",
+      "type": "spot_error",
+      "skillId": "conversoes-constantes",
+      "prompt": "Qual linha causa exceção ao tentar calcular custo médio sem unidades?",
+      "lines": [
+        {
+          "id": "a",
+          "text": "int custo = 1200;"
+        },
+        {
+          "id": "b",
+          "text": "int unidades = 0;"
+        },
+        {
+          "id": "c",
+          "text": "System.out.println(custo / unidades);"
+        }
+      ],
+      "answer": "c",
+      "exception": "ArithmeticException",
+      "feedback": {
+        "correct": "Uma quantidade zero não pode ser divisor. A divisão inteira por zero lança ArithmeticException; verifique unidades antes de calcular preço unitário.",
+        "retry": "Uma quantidade zero não pode ser divisor. A divisão inteira por zero lança ArithmeticException; verifique unidades antes de calcular preço unitário."
+      },
+      "coaching": {
+        "title": "Validar o divisor antes de calcular a média",
+        "explanation": "Uma quantidade zero não pode ser divisor. A divisão inteira por zero lança ArithmeticException; verifique unidades antes de calcular preço unitário.",
+        "code": "int custo = 1200;\nint unidades = 4;\nSystem.out.println((double) custo / unidades);",
+        "output": "300.0",
+        "transfer": {
+          "prompt": "Qual expressão lança ArithmeticException quando n é 0?",
+          "options": [
+            "double x = 5 / 2.0",
+            "int x = 5 / n",
+            "double x = 5.0 / n"
+          ],
+          "answer": 1
+        }
+      }
+    },
+    {
+      "id": "conversoes-constantes-trace-final",
+      "type": "trace",
+      "skillId": "conversoes-constantes",
+      "prompt": "Quanto vale o orçamento depois da conversão e da precedência?",
+      "code": "final double TAXA = 1.5;\nint unidades = 3;\ndouble custo = unidades * TAXA + 0.5;\nSystem.out.println(custo);",
+      "options": [
+        {
+          "id": "a",
+          "text": "5.0"
+        },
+        {
+          "id": "b",
+          "text": "6.0"
+        },
+        {
+          "id": "c",
+          "text": "4.5"
+        }
+      ],
+      "answer": "a",
+      "feedback": {
+        "correct": "final impede reatribuição à taxa. Multiplicação ocorre antes da soma: 3 × 1.5 + 0.5 resulta em 5.0.",
+        "retry": "final impede reatribuição à taxa. Multiplicação ocorre antes da soma: 3 × 1.5 + 0.5 resulta em 5.0."
+      },
+      "coaching": {
+        "title": "Aplicar precedência e constante",
+        "explanation": "final impede reatribuição à taxa. Multiplicação ocorre antes da soma: 3 × 1.5 + 0.5 resulta em 5.0.",
+        "code": "final double TAXA = 2.0;\nint n = 2;\nSystem.out.println(n * TAXA + 1);",
+        "output": "5.0",
+        "transfer": {
+          "prompt": "Com taxa 2.0 e n=3, quanto vale n * TAXA + 1?",
+          "options": [
+            "7.0",
+            "8.0",
+            "6.0"
+          ],
+          "answer": 0
+        }
+      }
+    }
+  ],
+  "pocketCard": {
+    "id": "conversoes-constantes-cartao",
+    "unlockAfterPhaseId": "conversoes-constantes",
+    "title": "Converter com segurança",
+    "bullets": [
+      "Uma variável final recebe seu valor uma única vez; use-a para taxas fixas.",
+      "int / int descarta a parte decimal; converta um operando para double quando necessário.",
+      "Casting explícito permite conversão numérica; parênteses tornam a precedência clara."
+    ],
+    "recursos_extras": [
+      {
+        "type": "article",
+        "title": "Dev.java · Learning Java",
+        "url": "https://dev.java/learn/"
+      },
+      {
+        "type": "video",
+        "title": "Curso em Vídeo · Java",
+        "url": "https://www.youtube.com/@CursoemVideo"
+      }
+    ]
+  }
+}

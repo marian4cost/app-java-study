@@ -77,6 +77,21 @@
       "feedback": {
         "correct": "Você previu a saída. Some 3 ao valor que pontos já guarda.",
         "retry": "Confira a soma após +=: idade recebe o valor antigo mais 2."
+      },
+      "coaching": {
+        "title": "Atualizar com +=",
+        "explanation": "Em `pontos += 3`, Java soma 3 ao valor que já estava em pontos e guarda a soma na própria variável. Não concatena porque pontos é int.",
+        "code": "int moedas = 6;\nmoedas += 4;\nSystem.out.println(moedas);",
+        "output": "10",
+        "transfer": {
+          "prompt": "Qual valor é impresso?\nint itens = 8;\nitens += 5;\nSystem.out.println(itens);",
+          "options": [
+            "85",
+            "13",
+            "8"
+          ],
+          "answer": 1
+        }
       }
     },
     {
@@ -107,6 +122,21 @@
       "feedback": {
         "correct": "Sequência certa. Declare nome e guarde Bia nele antes de imprimir.",
         "retry": "Leia o resultado de 4.5 * 2 como double."
+      },
+      "coaching": {
+        "title": "Declarar e imprimir String",
+        "explanation": "Declare a variável String antes de usá-la. Atribua o literal com aspas duplas e então passe o nome da variável a println.",
+        "code": "String cidade = \"Recife\";\nSystem.out.println(cidade);",
+        "output": "Recife",
+        "transfer": {
+          "prompt": "Qual linha imprime a variável cidade depois de `String cidade = \"Natal\";`?",
+          "options": [
+            "System.out.println(\"cidade\");",
+            "System.out.println(cidade);",
+            "System.out.println(Natal);"
+          ],
+          "answer": 1
+        }
       }
     },
     {
@@ -139,6 +169,21 @@
       "feedback": {
         "correct": "Lacuna preenchida. Escolha um inteiro que represente o valor 20.",
         "retry": "Atualize idade antes de avaliar idade > 18."
+      },
+      "coaching": {
+        "title": "Inicializar um int",
+        "explanation": "Uma variável int aceita um número inteiro. O literal 20 é guardado em idade e depois pode ser impresso.",
+        "code": "int nivel = 12;\nSystem.out.println(nivel);",
+        "output": "12",
+        "transfer": {
+          "prompt": "Complete a inicialização para guardar 35: `int tentativas = ___;`",
+          "options": [
+            "35.0",
+            "\"35\"",
+            "35"
+          ],
+          "answer": 2
+        }
       }
     },
     {
@@ -165,6 +210,21 @@
       "feedback": {
         "correct": "Linha correta. Siga a inicialização de numero. Qual expressão usa esse valor como divisor?",
         "retry": "char usa aspas simples e imprime só o caractere."
+      },
+      "coaching": {
+        "title": "Evitar divisor zero",
+        "explanation": "numero começa com zero. A declaração não lança exceção; a divisão na chamada de println tenta usar esse zero como divisor e causa ArithmeticException.",
+        "code": "int numero = 0;\nint total = 7;\nif (numero != 0) System.out.println(total / numero);\nelse System.out.println(\"divisor inválido\");",
+        "output": "divisor inválido",
+        "transfer": {
+          "prompt": "Qual expressão causa ArithmeticException?\nint base = 0;\nSystem.out.println(7 / base);",
+          "options": [
+            "int base = 0;",
+            "System.out.println(7 / base);",
+            "System.out.println(7);"
+          ],
+          "answer": 1
+        }
       }
     },
     {
@@ -230,6 +290,21 @@
       "feedback": {
         "correct": "Boa leitura do estado: cada checkpoint mostra o valor após a instrução indicada.",
         "retry": "String preserva o texto Lia, sem as aspas."
+      },
+      "coaching": {
+        "title": "Acompanhar valores de tipos diferentes",
+        "explanation": "+= atualiza idade para 22; 4.5 * 2 é double 9.0; a comparação produz boolean; char usa aspas simples e String aspas duplas. Cada println mostra o valor sem as aspas.",
+        "code": "int ano = 2020;\nano += 1;\ndouble metade = 5.0 / 2;\nboolean futuro = ano > 2020;\nchar letra = 'M';\nString nome = \"Nina\";\nSystem.out.println(ano);\nSystem.out.println(metade);\nSystem.out.println(futuro);\nSystem.out.println(letra);\nSystem.out.println(nome);",
+        "output": "2021\n2.5\ntrue\nM\nNina",
+        "transfer": {
+          "prompt": "Qual sequência aparece?\nint x = 4;\nx += 2;\nboolean ok = x == 6;\nchar c = 'R';\nString s = \"Rio\";\nSystem.out.println(x);\nSystem.out.println(ok);\nSystem.out.println(c);\nSystem.out.println(s);",
+          "options": [
+            "6\ntrue\nR\nRio",
+            "4\nfalse\nR\n\"Rio\"",
+            "6\nfalse\nRio\nR"
+          ],
+          "answer": 0
+        }
       }
     }
   ],

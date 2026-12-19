@@ -12,7 +12,7 @@ class CourseStore {
   late final List<LessonContent> _lessons;
   List<LessonContent> get lessons => _lessons;
 
-  static const _schemaVersion = 5;
+  static const _schemaVersion = 6;
   static const _stateId = 1;
 
   static Future<CourseStore> open({
@@ -47,12 +47,60 @@ class CourseStore {
           if (oldVersion < 5) {
             await _createProficiencyTable(db);
           }
+          if (oldVersion < 6) await _createLegacyAccessTable(db);
         },
       ),
     );
     final store = CourseStore._(database);
     try {
+      final previouslySeededWorlds = await database.query(
+        'worlds',
+        columns: ['id'],
+        orderBy: 'position',
+      );
+      final previousCatalog = previouslySeededWorlds.isEmpty
+          ? <Map<String, Object?>>[]
+          : await database.rawQuery('''
+              SELECT lessons.id, phases.world_id
+              FROM lessons
+              JOIN phases ON phases.id = lessons.phase_id
+              JOIN worlds ON worlds.id = phases.world_id
+              ORDER BY worlds.position, phases.position, lessons.position
+            ''');
+      final previousCompletions = (await database.query(
+        'user_progress',
+        columns: ['lesson_id'],
+        where: 'completed = 1',
+      )).map((row) => row['lesson_id'] as String).toSet();
       await store._seedCatalog(orderedLessons);
+      if (previousCatalog.isNotEmpty) {
+        final currentFirstWorld = orderedLessons.first.worldId;
+        final candidateWorlds = <String>{
+          previouslySeededWorlds.first['id'] as String,
+        };
+        final priorLessonIds = <String>[];
+        var previousWorldId = previousCatalog.first['world_id'] as String;
+        for (final row in previousCatalog) {
+          final worldId = row['world_id'] as String;
+          if (worldId != previousWorldId) {
+            if (priorLessonIds.every(previousCompletions.contains)) {
+              candidateWorlds.add(worldId);
+            }
+            previousWorldId = worldId;
+          }
+          priorLessonIds.add(row['id'] as String);
+        }
+        for (final worldId in candidateWorlds) {
+          if (worldId != currentFirstWorld &&
+              orderedLessons.any((lesson) => lesson.worldId == worldId)) {
+            await database.insert(
+              'legacy_access',
+              {'world_id': worldId},
+              conflictAlgorithm: ConflictAlgorithm.ignore,
+            );
+          }
+        }
+      }
       final catalog = await database.rawQuery('''
         SELECT lessons.id, lessons.payload FROM lessons
         JOIN phases ON phases.id = lessons.phase_id
@@ -145,6 +193,7 @@ class CourseStore {
     await _createReviewTable(db);
     await _createPlacementTable(db);
     await _createProficiencyTable(db);
+    await _createLegacyAccessTable(db);
     await db.insert('user_state', {'id': _stateId});
   }
 
@@ -159,6 +208,13 @@ class CourseStore {
   static Future<void> _createProficiencyTable(DatabaseExecutor db) =>
       db.execute('''
       CREATE TABLE IF NOT EXISTS proficiency_passes (
+        world_id TEXT PRIMARY KEY REFERENCES worlds(id)
+      )
+    ''');
+
+  static Future<void> _createLegacyAccessTable(DatabaseExecutor db) =>
+      db.execute('''
+      CREATE TABLE IF NOT EXISTS legacy_access (
         world_id TEXT PRIMARY KEY REFERENCES worlds(id)
       )
     ''');
@@ -516,15 +572,20 @@ class CourseStore {
     );
     // The pilot shipped with the first ED1 lesson already available.
     // Keep learners who completed it able to continue in that world.
-    final firstPrerequisite = isComplete(lessons[firstInWorld].id)
+    final firstPrerequisite = isComplete(lessons[firstInWorld].id) &&
+            !_legacyAccess.contains(worldId)
         ? firstInWorld
         : 0;
+    if (index == firstInWorld && _legacyAccess.contains(worldId)) return true;
     return lessons
         .getRange(firstPrerequisite, index)
         .every(
           (lesson) => isComplete(lesson.id) || _isWorldWaived(lesson.worldId),
         );
   }
+
+  final Set<String> _legacyAccess = {};
+  List<String> get legacyAccessWorlds => List.unmodifiable(_legacyAccess);
 
   final Set<String> _placedWorlds = {};
   List<String> get placedWorlds => List.unmodifiable(_placedWorlds);
@@ -607,6 +668,10 @@ class CourseStore {
     _proficientWorlds
       ..clear()
       ..addAll(proficiency.map((row) => row['world_id'] as String));
+    final legacy = await _database.query('legacy_access');
+    _legacyAccess
+      ..clear()
+      ..addAll(legacy.map((row) => row['world_id'] as String));
   }
 
   int get completedPhases {
@@ -888,6 +953,7 @@ class CourseStore {
       await txn.delete('review_items');
       await txn.delete('placement_passes');
       await txn.delete('proficiency_passes');
+      await txn.delete('legacy_access');
       await txn.update('user_progress', {
         'completed': 0,
         'xp_awarded': 0,
@@ -976,6 +1042,13 @@ class CourseStore {
         'placementPasses': [
           for (final row in placementPasses) row['target_world_id'],
         ],
+        'legacyAccessWorlds': [
+          for (final row in await txn.query(
+            'legacy_access',
+            orderBy: 'world_id',
+          ))
+            row['world_id'],
+        ],
       };
     });
   }
@@ -994,6 +1067,12 @@ class CourseStore {
         );
       }
     }
+    final legacyCatalog = _isLegacyBackup(progressIds);
+    if (progressIds.length != lessonIds.length && !legacyCatalog) {
+      throw const FormatException(
+        'O catálogo do backup não corresponde a este app.',
+      );
+    }
     final reviewKeys = <String>{};
     for (final item in reviews.cast<Map<String, dynamic>>()) {
       final lessonId = item['lessonId'] as String;
@@ -1008,17 +1087,32 @@ class CourseStore {
     }
     final placementPasses = data['placementPasses'] as List<dynamic>? ?? [];
     final proficiencyPasses = data['proficiencyPasses'] as List<dynamic>? ?? [];
+    final legacyAccessWorlds =
+        data['legacyAccessWorlds'] as List<dynamic>? ??
+        _inferLegacyAccess(progress);
     final validWorlds = lessons.map((lesson) => lesson.worldId).toSet();
     if (placementPasses.any(
       (worldId) => worldId is! String || !validWorlds.contains(worldId),
     )) {
       throw const FormatException('O backup contém nivelamentos inválidos.');
     }
+    if (legacyAccessWorlds.any(
+      (worldId) =>
+          worldId is! String ||
+          !validWorlds.contains(worldId) ||
+          legacyAccessWorlds.where((item) => item == worldId).length > 1,
+    )) {
+      throw const FormatException('O backup contém acessos inválidos.');
+    }
 
     final completed = {
       for (final row in progress.cast<Map<String, dynamic>>())
         if (row['completed'] == 1) row['lessonId'],
     };
+    final historicalProofIds = _legacyPhaseIds();
+    final proofLessonIds = historicalProofIds.length == 16
+        ? historicalProofIds
+        : lessonIds;
     final uniquePasses = <String>{};
     if (proficiencyPasses.any(
       (worldId) =>
@@ -1027,7 +1121,9 @@ class CourseStore {
           !uniquePasses.add(worldId) ||
           lessons.any(
             (lesson) =>
-                lesson.worldId == worldId && !completed.contains(lesson.id),
+                lesson.worldId == worldId &&
+                proofLessonIds.contains(lesson.id) &&
+                !completed.contains(lesson.id),
           ),
     )) {
       throw const FormatException('O backup contém provas finais inválidas.');
@@ -1037,6 +1133,7 @@ class CourseStore {
       await txn.delete('review_items');
       await txn.delete('placement_passes');
       await txn.delete('proficiency_passes');
+      await txn.delete('legacy_access');
       await txn.update('user_progress', {
         'completed': 0,
         'xp_awarded': 0,
@@ -1077,6 +1174,9 @@ class CourseStore {
       for (final worldId in proficiencyPasses.cast<String>()) {
         await txn.insert('proficiency_passes', {'world_id': worldId});
       }
+      for (final worldId in legacyAccessWorlds.cast<String>()) {
+        await txn.insert('legacy_access', {'world_id': worldId});
+      }
       await txn.update(
         'user_state',
         {
@@ -1097,6 +1197,50 @@ class CourseStore {
     await _refreshProgress();
     await _refreshPlacementPasses();
     await _refreshReviewItems();
+  }
+
+  List<dynamic> _inferLegacyAccess(List<dynamic> progress) {
+    final suppliedIds = <String>{
+      for (final row in progress.cast<Map<String, dynamic>>())
+        row['lessonId'] as String,
+    };
+    final completed = <String>{
+      for (final row in progress.cast<Map<String, dynamic>>())
+        if (row['completed'] == 1) row['lessonId'] as String,
+    };
+    final legacyIds = _legacyPhaseIds();
+    if (!_isLegacyBackup(suppliedIds)) return const [];
+    for (final lesson in _lessons) {
+      if (legacyIds.contains(lesson.id) && !completed.contains(lesson.id)) {
+        return [lesson.worldId];
+      }
+    }
+    return const [];
+  }
+
+  bool _isLegacyBackup(Set<String> ids) {
+    final legacyIds = _legacyPhaseIds();
+    return legacyIds.length == 16 &&
+        ids.length == 16 &&
+        ids.containsAll(legacyIds) &&
+        legacyIds.containsAll(ids);
+  }
+
+  Set<String> _legacyPhaseIds() {
+    final legacyIds = <String>{};
+    for (final worldId in _lessons.map((lesson) => lesson.worldId).toSet()) {
+      final phases = _lessons
+          .where((lesson) => lesson.worldId == worldId)
+          .map((lesson) => lesson.phaseId)
+          .toSet()
+          .toList();
+      for (final lesson in _lessons.where((item) => item.worldId == worldId)) {
+        if (phases.indexOf(lesson.phaseId) < phases.length - 2) {
+          legacyIds.add(lesson.id);
+        }
+      }
+    }
+    return legacyIds;
   }
 
   Future<void> close() => _database.close();

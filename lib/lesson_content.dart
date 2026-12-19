@@ -16,11 +16,19 @@ class LessonContent {
     final manifest = await AssetManifest.loadFromAssetBundle(rootBundle);
     final assets = {
       for (final path in manifest.listAssets())
-        if (RegExp(r'^curriculum/[1-5]-[1-4]\.json$').hasMatch(path))
+        if (RegExp(r'^curriculum/[1-5]-[1-9][0-9]*\.json$').hasMatch(path))
           path: path,
       'curriculum/5-1.json': 'pilhas.json',
     };
-    final sorted = assets.keys.toList()..sort();
+    final sorted = assets.keys.toList()
+      ..sort((a, b) {
+        final left = a.split('/').last.split(RegExp(r'[-.]'));
+        final right = b.split('/').last.split(RegExp(r'[-.]'));
+        final world = left.first.compareTo(right.first);
+        return world == 0
+            ? int.parse(left[1]).compareTo(int.parse(right[1]))
+            : world;
+      });
     return Future.wait(
       sorted.map(
         (key) async =>
@@ -89,9 +97,54 @@ class Exercise {
   String get prompt => data['prompt'] as String;
   String get code => data['code'] as String;
   Json get scene => data['scene'] as Json;
+  Json? get coaching => data['coaching'] as Json?;
   Json get feedback => data['feedback'] as Json;
   List<Json> entries(String key) => (data[key] as List).cast<Json>();
   List<String> get slots => (data['slots'] as List).cast<String>();
+
+  String? diagnosis(Object? response) {
+    switch (type) {
+      case ExerciseType.trace:
+        final choice = entries(
+          'options',
+        ).where((option) => option['id'] == response).firstOrNull;
+        return choice == null
+            ? null
+            : 'Você previu “${choice['text']}”. Acompanhe a execução no exemplo.';
+      case ExerciseType.spotError:
+        final line = entries(
+          'lines',
+        ).indexWhere((line) => line['id'] == response);
+        return line < 0
+            ? null
+            : 'Você marcou a linha ${line + 1}. Compare a preparação dos dados com a operação que falha.';
+      case ExerciseType.fillBlank:
+        if (response is! Map) return null;
+        final expected = data['answer'] as Map;
+        for (final (index, slot) in slots.indexed) {
+          if (expected[slot] == response[slot]) continue;
+          final token = entries(
+            'tokens',
+          ).where((item) => item['id'] == response[slot]).firstOrNull;
+          if (token == null) return null;
+          return 'Na lacuna ${index + 1}, o token escolhido foi “${token['text']}”. Veja que papel ele precisa cumprir.';
+        }
+        return null;
+      case ExerciseType.variables:
+      case ExerciseType.references:
+        if (response is! List) return null;
+        final expected = data['answer'] as List;
+        for (var i = 0; i < response.length && i < expected.length; i++) {
+          if (response[i] == expected[i]) continue;
+          final variable = entries('steps')[i]['variable'];
+          return 'Na etapa ${i + 1}, você marcou ${response[i]} para $variable. '
+              'O valor correto era ${expected[i]}.';
+        }
+        return null;
+      default:
+        return null;
+    }
+  }
 
   bool canVerify(Object? response) => switch (type) {
     ExerciseType.trace || ExerciseType.spotError => response is String,

@@ -1,0 +1,293 @@
+{
+  "schemaVersion": 1,
+  "worldId": "fundamentos",
+  "phaseId": "formatacao-saida",
+  "id": "formatacao-saida",
+  "revision": 1,
+  "position": 5,
+  "title": "Formatar o recibo da biblioteca",
+  "objective": "Montar uma saída legível com concatenação, escape e printf.",
+  "estimatedSeconds": 270,
+  "xp": 30,
+  "source": {
+    "title": "Lógica e Introdução ao Java",
+    "url": "https://github.com/marian4cost/DevNotes/blob/aee6ecdca5dccc2281006e56eca7acf513737697/Fundamentos_Programação_Java.pdf#page=4",
+    "section": "Biblioteca: imprima título, exemplar e multa calculada para o recibo de devolução.",
+    "pages": [
+      4
+    ]
+  },
+  "setup": {
+    "imports": [],
+    "body": ""
+  },
+  "cards": [
+    {
+      "title": "Concatenação",
+      "text": "O operador + combina texto e valores; converta o valor de forma legível ao montar uma linha.",
+      "highlights": [
+        "Concatenação"
+      ],
+      "code": "String titulo = \"Java\";\nSystem.out.println(\"Livro: \" + titulo);",
+      "stdout": "Livro: Java"
+    },
+    {
+      "title": "Escape e quebra de linha",
+      "text": "Use \\\" e \\n para incluir aspas e nova linha dentro de uma String.",
+      "highlights": [
+        "Escape"
+      ],
+      "code": "System.out.println(\"\\\"Devolvido\\\"\\nObrigado!\");",
+      "stdout": "\"Devolvido\"\nObrigado!"
+    },
+    {
+      "title": "printf e formatação",
+      "text": "printf aplica especificadores como %s e %.2f na ordem dos argumentos.",
+      "highlights": [
+        "printf"
+      ],
+      "code": "System.out.printf(\"Multa: R$ %.2f%n\", 2.5);",
+      "stdout": "Multa: R$ 2.50"
+    }
+  ],
+  "exercises": [
+    {
+      "id": "formatacao-saida-trace",
+      "type": "trace",
+      "skillId": "formatacao-saida",
+      "prompt": "Qual recibo aparece? Acompanhe concatenação e printf na ordem das chamadas.",
+      "options": [
+        {
+          "id": "a",
+          "text": "Java #12"
+        },
+        {
+          "id": "b",
+          "text": "Java12"
+        },
+        {
+          "id": "c",
+          "text": "12 # Java"
+        }
+      ],
+      "answer": "a",
+      "code": "String titulo = \"Java\";\nint exemplar = 12;\nSystem.out.printf(\"%s #%d%n\", titulo, exemplar);",
+      "feedback": {
+        "correct": "+ converte o valor em texto ao concatenar. printf usa cada especificador com o argumento correspondente; %d recebe int e %s recebe String.",
+        "retry": "+ converte o valor em texto ao concatenar. printf usa cada especificador com o argumento correspondente; %d recebe int e %s recebe String."
+      },
+      "coaching": {
+        "title": "Concatenar texto e formatar números",
+        "explanation": "+ converte o valor em texto ao concatenar. printf usa cada especificador com o argumento correspondente; %d recebe int e %s recebe String.",
+        "code": "String livro = \"Lua\";\nint codigo = 7;\nSystem.out.printf(\"%s: %d%n\", livro, codigo);",
+        "output": "Lua: 7",
+        "transfer": {
+          "prompt": "Para imprimir título e exemplar, associe %s ao título e %d ao inteiro.",
+          "options": [
+            "%d aceita String e %s aceita int",
+            "%s aceita texto e %d aceita int",
+            "printf ignora os argumentos"
+          ],
+          "answer": 1
+        }
+      }
+    },
+    {
+      "id": "formatacao-saida-fill",
+      "type": "fill_blank",
+      "skillId": "formatacao-saida",
+      "prompt": "Complete o recibo com o especificador correto para o número do exemplar.",
+      "code": "String titulo = \"Java\";\nint exemplar = 12;\nSystem.out.printf(\"Livro: %s #%{{valor}}%n\", titulo, exemplar);",
+      "slots": [
+        "valor"
+      ],
+      "tokens": [
+        {
+          "id": "token_1",
+          "text": "d"
+        },
+        {
+          "id": "token_2",
+          "text": "s"
+        },
+        {
+          "id": "token_3",
+          "text": "f"
+        }
+      ],
+      "answer": {
+        "valor": "token_1"
+      },
+      "stdout": "Livro: Java #12\n",
+      "feedback": {
+        "correct": "Escape \\\" para exibir aspas, use \\n para a nova linha e formate o double com %.2f.",
+        "retry": "Escape \\\" para exibir aspas, use \\n para a nova linha e formate o double com %.2f."
+      },
+      "coaching": {
+        "title": "Escapar e formatar o recibo",
+        "explanation": "Dentro de uma String, \\\" exibe aspas sem encerrar o literal e \\n quebra a linha. %.2f formata o valor double com duas casas; os argumentos seguem a ordem de %s e %.2f.",
+        "code": "String titulo = \"Sol\";\nSystem.out.printf(\"\\\"%s\\\"%nR$ %.2f%n\", titulo, 2.0);",
+        "output": "\"Sol\"\nR$ 2.00",
+        "transfer": {
+          "prompt": "Para exibir nome e custo 6.25 numa linha e depois uma quebra, qual formato funciona?",
+          "options": [
+            "\"%s %d%n\"",
+            "\"%s %.2f%n\"",
+            "\"%.2f %s\""
+          ],
+          "answer": 1
+        }
+      }
+    },
+    {
+      "id": "formatacao-saida-parsons",
+      "type": "parsons",
+      "skillId": "formatacao-saida",
+      "prompt": "Ordene as linhas: calcule multa por dia atrasado e imprima o recibo com duas casas decimais.",
+      "blocks": [
+        {
+          "id": "d",
+          "text": "System.out.printf(\"Multa: R$ %.2f%n\", multa);"
+        },
+        {
+          "id": "c",
+          "text": "double multa = dias * porDia;"
+        },
+        {
+          "id": "b",
+          "text": "double porDia = 1.25;"
+        },
+        {
+          "id": "a",
+          "text": "int dias = 3;"
+        }
+      ],
+      "answer": [
+        "a",
+        "b",
+        "c",
+        "d"
+      ],
+      "stdout": "Multa: R$ 3.75\n",
+      "feedback": {
+        "correct": "Calcule os valores antes de passá-los a printf. Use %.2f para a multa; imprimir antes do cálculo usaria um valor ainda não definido.",
+        "retry": "Calcule os valores antes de passá-los a printf. Use %.2f para a multa; imprimir antes do cálculo usaria um valor ainda não definido."
+      },
+      "coaching": {
+        "title": "Montar um recibo em ordem",
+        "explanation": "Calcule os valores antes de passá-los a printf. Use %.2f para a multa; imprimir antes do cálculo usaria um valor ainda não definido.",
+        "code": "int dias = 2;\ndouble taxa = 0.75;\ndouble multa = dias * taxa;\nSystem.out.printf(\"R$ %.2f%n\", multa);",
+        "output": "R$ 1.50",
+        "transfer": {
+          "prompt": "Uma mensagem precisa exibir nome String e quantidade int. Qual chamada combina os especificadores?",
+          "options": [
+            "printf(\"%d %s\", nome, quantidade)",
+            "printf(\"%s %d\", nome, quantidade)",
+            "println(\"%s %d\", nome, quantidade)"
+          ],
+          "answer": 1
+        }
+      }
+    },
+    {
+      "id": "formatacao-saida-bug",
+      "type": "spot_error",
+      "skillId": "formatacao-saida",
+      "prompt": "Qual linha lança exceção ao formatar o recibo?",
+      "lines": [
+        {
+          "id": "a",
+          "text": "String titulo = \"Java\";"
+        },
+        {
+          "id": "b",
+          "text": "System.out.printf(\"Livro: %d%n\", titulo);"
+        }
+      ],
+      "answer": "b",
+      "exception": "IllegalFormatConversionException",
+      "feedback": {
+        "correct": "%d exige um valor inteiro. Passar uma String a %d lança IllegalFormatConversionException; use %s para texto.",
+        "retry": "%d exige um valor inteiro. Passar uma String a %d lança IllegalFormatConversionException; use %s para texto."
+      },
+      "coaching": {
+        "title": "Fazer cada especificador combinar com seu valor",
+        "explanation": "%d exige um valor inteiro. Passar uma String a %d lança IllegalFormatConversionException; use %s para texto.",
+        "code": "String titulo = \"Java\";\nSystem.out.printf(\"Livro: %s%n\", titulo);",
+        "output": "Livro: Java",
+        "transfer": {
+          "prompt": "Qual especificador imprime corretamente uma String?",
+          "options": [
+            "%f",
+            "%d",
+            "%s"
+          ],
+          "answer": 2
+        }
+      }
+    },
+    {
+      "id": "formatacao-saida-trace-final",
+      "type": "trace",
+      "skillId": "formatacao-saida",
+      "prompt": "O que o relatório imprime após incluir aspas e uma nova linha?",
+      "code": "String titulo = \"Devolvido\";\nSystem.out.println(\"\\\"\" + titulo + \"\\\"\\nObrigado!\");",
+      "options": [
+        {
+          "id": "a",
+          "text": "\"Devolvido\"\nObrigado!"
+        },
+        {
+          "id": "b",
+          "text": "\\\"Devolvido\\\" Obrigado!"
+        },
+        {
+          "id": "c",
+          "text": "Devolvido Obrigado!"
+        }
+      ],
+      "answer": "a",
+      "feedback": {
+        "correct": "\\\" insere aspas dentro do texto e \\n inicia uma nova linha. A barra invertida controla a String e não aparece no console.",
+        "retry": "\\\" insere aspas dentro do texto e \\n inicia uma nova linha. A barra invertida controla a String e não aparece no console."
+      },
+      "coaching": {
+        "title": "Escapar aspas sem imprimir a barra",
+        "explanation": "\\\" insere aspas dentro do texto e \\n inicia uma nova linha. A barra invertida controla a String e não aparece no console.",
+        "code": "System.out.println(\"\\\"OK\\\"\\nFim\");",
+        "output": "\"OK\"\nFim",
+        "transfer": {
+          "prompt": "Qual formato coloca aspas no título e quebra linha depois de X?",
+          "options": [
+            "\"X\\n\"",
+            "\"\\\"X\\\"\\n\"",
+            "\"\\\\\\\"X\\\\\\\"\\\\n\""
+          ],
+          "answer": 1
+        }
+      }
+    }
+  ],
+  "pocketCard": {
+    "id": "formatacao-saida-cartao",
+    "unlockAfterPhaseId": "formatacao-saida",
+    "title": "Formatar o recibo da biblioteca",
+    "bullets": [
+      "O operador + combina texto e valores; converta o valor de forma legível ao montar uma linha.",
+      "Use \\\" e \\n para incluir aspas e nova linha dentro de uma String.",
+      "printf aplica especificadores como %s e %.2f na ordem dos argumentos."
+    ],
+    "recursos_extras": [
+      {
+        "type": "article",
+        "title": "Dev.java · Learning Java",
+        "url": "https://dev.java/learn/"
+      },
+      {
+        "type": "video",
+        "title": "Curso em Vídeo · Java",
+        "url": "https://www.youtube.com/@CursoemVideo"
+      }
+    ]
+  }
+}

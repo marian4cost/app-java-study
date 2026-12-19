@@ -79,6 +79,21 @@
       "feedback": {
         "correct": "Você previu a saída. Teste n % 2 == 0. O ternário escolhe a opção antes do : quando a condição é verdadeira.",
         "retry": "Como nota é 8, teste se 8 >= 7 antes de escolher o ramo."
+      },
+      "coaching": {
+        "title": "Escolher um ramo",
+        "explanation": "if executa seu ramo quando a condição é verdadeira; else cobre o caso falso. Em um ternário, a expressão antes de : corresponde a true.",
+        "code": "int nota = 6;\nif (nota >= 7) System.out.println(\"passou\");\nelse System.out.println(\"tente\");",
+        "output": "tente",
+        "transfer": {
+          "prompt": "O que imprime para nota 9?\nint nota = 9;\nSystem.out.println(nota >= 7 ? \"sim\" : \"não\");",
+          "options": [
+            "não",
+            "sim",
+            "9"
+          ],
+          "answer": 1
+        }
       }
     },
     {
@@ -109,6 +124,21 @@
       "feedback": {
         "correct": "Sequência certa. Declare saldo primeiro. Depois associe o else ao if.",
         "retry": "No ternário, condição true escolhe a expressão à esquerda dos dois-pontos."
+      },
+      "coaching": {
+        "title": "Ordenar: escolher um ramo",
+        "explanation": "if executa seu ramo quando a condição é verdadeira; else cobre o caso falso. Em um ternário, a expressão antes de : corresponde a true. Monte primeiro as dependências: uma instrução só pode usar valores e objetos já preparados.",
+        "code": "int nota = 6;\nif (nota >= 7) System.out.println(\"passou\");\nelse System.out.println(\"tente\");",
+        "output": "tente",
+        "transfer": {
+          "prompt": "O que imprime para nota 9?\nint nota = 9;\nSystem.out.println(nota >= 7 ? \"sim\" : \"não\");",
+          "options": [
+            "não",
+            "sim",
+            "9"
+          ],
+          "answer": 1
+        }
       }
     },
     {
@@ -141,6 +171,21 @@
       "feedback": {
         "correct": "Lacuna preenchida. A condição deve permitir que 5 passe. Observe que > é estrito.",
         "retry": "dia vale 2: siga case 2 e pare no break, sem cair no default."
+      },
+      "coaching": {
+        "title": "Escolher um limite estrito",
+        "explanation": "A condição usa >, então 5 precisa ser maior que o limite para entrar no if. Um limite 4 deixa a condição verdadeira.",
+        "code": "int valor = 5;\nint limite = 4;\nif (valor > limite) System.out.println(\"passou\");",
+        "output": "passou",
+        "transfer": {
+          "prompt": "Para que valor 8 passe em `valor > limite`, qual limite serve?",
+          "options": [
+            "8",
+            "9",
+            "7"
+          ],
+          "answer": 2
+        }
       }
     },
     {
@@ -171,6 +216,21 @@
       "feedback": {
         "correct": "Linha correta. Leia a condição antes de entrar no ramo. Qual instrução usa um índice fora do vetor?",
         "retry": "Leia a condição antes de entrar no ramo. Qual instrução usa um índice fora do vetor?"
+      },
+      "coaching": {
+        "title": "Validar índice antes do acesso",
+        "explanation": "O vetor tem tamanho 2, logo só aceita índices 0 e 1. A condição length == 2 é verdadeira, mas não torna o índice 2 válido; a leitura lança ArrayIndexOutOfBoundsException.",
+        "code": "int[] a = {3, 6, 9};\nint indice = a.length;\nif (indice >= 0 && indice < a.length) System.out.println(a[indice]);\nelse System.out.println(\"índice inválido\");",
+        "output": "índice inválido",
+        "transfer": {
+          "prompt": "Qual expressão acessa fora dos limites?\nint[] a = {3, 6, 9};\nSystem.out.println(a[a.length]);",
+          "options": [
+            "a[0]",
+            "a[a.length - 1]",
+            "a[a.length]"
+          ],
+          "answer": 2
+        }
       }
     },
     {
@@ -216,6 +276,21 @@
       "feedback": {
         "correct": "Boa leitura do estado: cada checkpoint mostra o valor após a instrução indicada.",
         "retry": "dia vale 2: siga case 2 e pare no break, sem cair no default."
+      },
+      "coaching": {
+        "title": "Escolher um ramo",
+        "explanation": "if executa seu ramo quando a condição é verdadeira; else cobre o caso falso. Em um ternário, a expressão antes de : corresponde a true.",
+        "code": "int nota = 6;\nif (nota >= 7) System.out.println(\"passou\");\nelse System.out.println(\"tente\");",
+        "output": "tente",
+        "transfer": {
+          "prompt": "O que imprime para nota 9?\nint nota = 9;\nSystem.out.println(nota >= 7 ? \"sim\" : \"não\");",
+          "options": [
+            "não",
+            "sim",
+            "9"
+          ],
+          "answer": 1
+        }
       }
     }
   ],

@@ -1,0 +1,297 @@
+{
+  "schemaVersion": 1,
+  "worldId": "estaticas",
+  "phaseId": "estatisticas-vetores",
+  "id": "estatisticas-vetores",
+  "revision": 1,
+  "position": 5,
+  "title": "Resumir dados de um vetor",
+  "objective": "Calcular mínimo, máximo e média com uma única travessia.",
+  "estimatedSeconds": 270,
+  "xp": 30,
+  "source": {
+    "title": "Algoritmos e Estruturas de Dados",
+    "url": "https://github.com/marian4cost/DevNotes/blob/aee6ecdca5dccc2281006e56eca7acf513737697/Estruturas_de_Dados_Java.pdf#page=8",
+    "section": "Clima da semana: obtenha menor, maior e média das temperaturas registradas.",
+    "pages": [
+      8
+    ]
+  },
+  "setup": {
+    "imports": [],
+    "body": ""
+  },
+  "cards": [
+    {
+      "title": "Inicialização do mínimo",
+      "text": "Inicialize extremos com o primeiro elemento se o vetor não está vazio.",
+      "highlights": [
+        "Inicialização"
+      ],
+      "code": "int[] t={18,22}; int min=t[0];\nfor(int v:t) if(v<min) min=v;\nSystem.out.println(min);",
+      "stdout": "18"
+    },
+    {
+      "title": "Atualização de extremos",
+      "text": "Compare cada valor e atualize mínimo e máximo quando necessário.",
+      "highlights": [
+        "Atualização"
+      ],
+      "code": "int[] t={18,22}; int max=t[0];\nfor(int v:t) if(v>max) max=v;\nSystem.out.println(max);",
+      "stdout": "22"
+    },
+    {
+      "title": "Média e conversão",
+      "text": "Converta para double antes da divisão para preservar frações.",
+      "highlights": [
+        "Média"
+      ],
+      "code": "int soma=5; System.out.println((double)soma/2);",
+      "stdout": "2.5"
+    }
+  ],
+  "exercises": [
+    {
+      "id": "estatisticas-vetores-trace",
+      "type": "trace",
+      "skillId": "estatisticas-vetores",
+      "prompt": "Todas as temperaturas são negativas. Qual é a maior?",
+      "options": [
+        {
+          "id": "a",
+          "text": "0"
+        },
+        {
+          "id": "b",
+          "text": "-8"
+        },
+        {
+          "id": "c",
+          "text": "-2"
+        }
+      ],
+      "answer": "c",
+      "code": "int[] t = {-5, -8, -2};\nint maior = t[0];\nfor (int v : t) if (v > maior) maior = v;\nSystem.out.println(maior);",
+      "feedback": {
+        "correct": "Use o primeiro item como candidato. Começar o máximo em zero dá um resultado inventado se todos os números forem negativos.",
+        "retry": "Use o primeiro item como candidato. Começar o máximo em zero dá um resultado inventado se todos os números forem negativos."
+      },
+      "coaching": {
+        "title": "Inicializar extremos com um valor real",
+        "explanation": "Use o primeiro item como candidato. Começar o máximo em zero dá um resultado inventado se todos os números forem negativos.",
+        "code": "int[] dados = {-7, -1};\nint maior = dados[0];\nfor (int v : dados) if (v > maior) maior = v;\nSystem.out.println(maior);",
+        "output": "-1",
+        "transfer": {
+          "prompt": "Se inicializar o máximo em 0 e percorrer {-10, -3} atualizando só quando v > máximo, qual valor incorreto ficará guardado?",
+          "options": [
+            "0",
+            "-10",
+            "-3"
+          ],
+          "answer": 0
+        }
+      }
+    },
+    {
+      "id": "estatisticas-vetores-fill",
+      "type": "fill_blank",
+      "skillId": "estatisticas-vetores",
+      "prompt": "Complete a expressão para que a média preserve a parte decimal.",
+      "code": "int soma = 43;\nint leituras = 2;\nSystem.out.println({{valor}});",
+      "slots": [
+        "valor"
+      ],
+      "tokens": [
+        {
+          "id": "a",
+          "text": "(double) (soma / leituras)"
+        },
+        {
+          "id": "b",
+          "text": "soma / leituras"
+        },
+        {
+          "id": "c",
+          "text": "(double) soma / leituras"
+        }
+      ],
+      "answer": {
+        "valor": "c"
+      },
+      "stdout": "21.5\n",
+      "feedback": {
+        "correct": "A conversão precisa ocorrer em um operando antes da divisão. Converter depois não recupera a fração descartada.",
+        "retry": "A conversão precisa ocorrer em um operando antes da divisão. Converter depois não recupera a fração descartada."
+      },
+      "coaching": {
+        "title": "Converter antes da divisão",
+        "explanation": "A conversão precisa ocorrer em um operando antes da divisão. Converter depois não recupera a fração descartada.",
+        "code": "System.out.println((double) 9 / 2);\nSystem.out.println((double) (9 / 2));",
+        "output": "4.5\n4.0",
+        "transfer": {
+          "prompt": "Em Java, qual é a saída de (double) (17 / 4)?",
+          "options": [
+            "4.25",
+            "4.0",
+            "17.0"
+          ],
+          "answer": 1
+        }
+      }
+    },
+    {
+      "id": "estatisticas-vetores-parsons",
+      "type": "parsons",
+      "skillId": "estatisticas-vetores",
+      "prompt": "Monte o cálculo da soma das três temperaturas antes de imprimir.",
+      "blocks": [
+        {
+          "id": "b",
+          "text": "int soma = 0;"
+        },
+        {
+          "id": "d",
+          "text": "System.out.println(soma);"
+        },
+        {
+          "id": "a",
+          "text": "int[] amostra = {17, 20, 22};"
+        },
+        {
+          "id": "c",
+          "text": "for (int medida : amostra) soma += medida;"
+        }
+      ],
+      "answer": [
+        "a",
+        "b",
+        "c",
+        "d"
+      ],
+      "stdout": "59\n",
+      "feedback": {
+        "correct": "Crie uma única variável antes do laço. A cada volta, some a leitura atual ao total acumulado.",
+        "retry": "Crie uma única variável antes do laço. A cada volta, some a leitura atual ao total acumulado."
+      },
+      "coaching": {
+        "title": "Acumular em um laço",
+        "explanation": "Crie uma única variável antes do laço. A cada volta, some a leitura atual ao total acumulado.",
+        "code": "int soma = 0;\nfor (int v : new int[]{4, -2, 5}) soma += v;\nSystem.out.println(soma);",
+        "output": "7",
+        "transfer": {
+          "prompt": "Qual total resulta ao iniciar a soma em 0 e percorrer os valores {7, -1, 2}?",
+          "options": [
+            "9",
+            "2",
+            "8"
+          ],
+          "answer": 2
+        }
+      }
+    },
+    {
+      "id": "estatisticas-vetores-bug",
+      "type": "spot_error",
+      "skillId": "estatisticas-vetores",
+      "prompt": "O sensor veio sem leituras. Qual linha tenta consultar o primeiro elemento?",
+      "lines": [
+        {
+          "id": "a",
+          "text": "int[] medidas = {};"
+        },
+        {
+          "id": "b",
+          "text": "int minimo = medidas[0];"
+        },
+        {
+          "id": "c",
+          "text": "System.out.println(minimo);"
+        }
+      ],
+      "answer": "b",
+      "exception": "ArrayIndexOutOfBoundsException",
+      "feedback": {
+        "correct": "A posição zero existe só quando length > 0. Trate ausência de dados antes de iniciar os extremos.",
+        "retry": "A posição zero existe só quando length > 0. Trate ausência de dados antes de iniciar os extremos."
+      },
+      "coaching": {
+        "title": "Tratar amostra vazia",
+        "explanation": "A posição zero existe só quando length > 0. Trate ausência de dados antes de iniciar os extremos.",
+        "code": "int[] amostra = {};\nif (amostra.length == 0) System.out.println(\"Sem leituras\");\nelse System.out.println(amostra[0]);",
+        "output": "Sem leituras",
+        "transfer": {
+          "prompt": "Qual condição permite usar amostra[0] sem erro de índice, dado que amostra é um vetor válido?",
+          "options": [
+            "amostra.length > 0",
+            "amostra.length >= 0",
+            "amostra.length < 0"
+          ],
+          "answer": 0
+        }
+      }
+    },
+    {
+      "id": "estatisticas-vetores-trace-final",
+      "type": "trace",
+      "skillId": "estatisticas-vetores",
+      "prompt": "Quais são os extremos da amostra quando há temperaturas repetidas?",
+      "code": "int[] amostra = {6, 6, 1, 8, 8};\nint min = amostra[0], max = min;\nfor (int v : amostra) {\n  if (v < min) min = v;\n  if (v > max) max = v;\n}\nSystem.out.println(min + \" \" + max);",
+      "options": [
+        {
+          "id": "a",
+          "text": "6 8"
+        },
+        {
+          "id": "b",
+          "text": "1 8"
+        },
+        {
+          "id": "c",
+          "text": "1 6"
+        }
+      ],
+      "answer": "b",
+      "feedback": {
+        "correct": "Compare a leitura com cada extremo. Valores iguais não precisam alterar o resultado.",
+        "retry": "Compare a leitura com cada extremo. Valores iguais não precisam alterar o resultado."
+      },
+      "coaching": {
+        "title": "Atualizar mínimo e máximo",
+        "explanation": "Compare a leitura com cada extremo. Valores iguais não precisam alterar o resultado.",
+        "code": "int min = 5, max = 5;\nfor (int v : new int[]{5, 5, 2}) {\n  if (v < min) min = v;\n  if (v > max) max = v;\n}\nSystem.out.println(min + \" \" + max);",
+        "output": "2 5",
+        "transfer": {
+          "prompt": "Ao percorrer {3, 3, 3}, quais são o mínimo e o máximo?",
+          "options": [
+            "3 e 3",
+            "0 e 3",
+            "3 e 0"
+          ],
+          "answer": 0
+        }
+      }
+    }
+  ],
+  "pocketCard": {
+    "id": "estatisticas-vetores-cartao",
+    "unlockAfterPhaseId": "estatisticas-vetores",
+    "title": "Resumir dados de um vetor",
+    "bullets": [
+      "Inicialize extremos com o primeiro elemento se o vetor não está vazio.",
+      "Compare cada valor e atualize mínimo e máximo quando necessário.",
+      "Converta para double antes da divisão para preservar frações."
+    ],
+    "recursos_extras": [
+      {
+        "type": "article",
+        "title": "Dev.java · Learning Java",
+        "url": "https://dev.java/learn/"
+      },
+      {
+        "type": "video",
+        "title": "Curso em Vídeo · Java",
+        "url": "https://www.youtube.com/@CursoemVideo"
+      }
+    ]
+  }
+}

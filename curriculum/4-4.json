@@ -1,0 +1,297 @@
+{
+  "schemaVersion": 1,
+  "worldId": "estaticas",
+  "phaseId": "busca-em-vetor",
+  "id": "busca-em-vetor",
+  "revision": 1,
+  "position": 5,
+  "title": "Localizar dados sem perder o índice",
+  "objective": "Implementar busca linear e devolver posição ou marcador de ausência.",
+  "estimatedSeconds": 270,
+  "xp": 30,
+  "source": {
+    "title": "Algoritmos e Estruturas de Dados",
+    "url": "https://github.com/marian4cost/DevNotes/blob/aee6ecdca5dccc2281006e56eca7acf513737697/Estruturas_de_Dados_Java.pdf#page=8",
+    "section": "Acervo escolar: localize o código de um livro e informe seu índice; retorne -1 quando não houver.",
+    "pages": [
+      8
+    ]
+  },
+  "setup": {
+    "imports": [],
+    "body": ""
+  },
+  "cards": [
+    {
+      "title": "Busca linear",
+      "text": "Percorra do índice zero ao length - 1 comparando cada valor com o alvo.",
+      "highlights": [
+        "Busca"
+      ],
+      "code": "int[] a={8,3}; int alvo=3;\nfor(int i=0;i<a.length;i++) if(a[i]==alvo) System.out.println(i);",
+      "stdout": "1"
+    },
+    {
+      "title": "Índice encontrado",
+      "text": "Retorne a posição quando encontrar; posição difere do valor armazenado.",
+      "highlights": [
+        "Índice"
+      ],
+      "code": "int[] a={8,3}; int pos=-1;\nfor(int i=0;i<a.length;i++) if(a[i]==8) pos=i;\nSystem.out.println(pos);",
+      "stdout": "0"
+    },
+    {
+      "title": "Caso ausente",
+      "text": "Se o laço terminar sem igualdade, use um marcador combinado como -1.",
+      "highlights": [
+        "Caso"
+      ],
+      "code": "int[] a={2,4}; int pos=-1;\nfor(int v:a) if(v==7) pos=1;\nSystem.out.println(pos);",
+      "stdout": "-1"
+    }
+  ],
+  "exercises": [
+    {
+      "id": "busca-em-vetor-trace",
+      "type": "trace",
+      "skillId": "busca-em-vetor",
+      "prompt": "O código do livro é 24. Qual índice será exibido?",
+      "options": [
+        {
+          "id": "a",
+          "text": "24"
+        },
+        {
+          "id": "b",
+          "text": "1"
+        },
+        {
+          "id": "c",
+          "text": "2"
+        }
+      ],
+      "answer": "b",
+      "code": "int[] codigos = {51, 24, 18};\nfor (int i = 0; i < codigos.length; i++) {\n  if (codigos[i] == 24) System.out.println(i);\n}",
+      "feedback": {
+        "correct": "A condição compara o conteúdo. Para informar a posição, imprima i.",
+        "retry": "A condição compara o conteúdo. Para informar a posição, imprima i."
+      },
+      "coaching": {
+        "title": "Índice e conteúdo",
+        "explanation": "A condição compara o conteúdo. Para informar a posição, imprima i.",
+        "code": "int[] livros = {7, 11, 4};\nfor (int i = 0; i < livros.length; i++) {\n  if (livros[i] == 4) System.out.println(i);\n}",
+        "output": "2",
+        "transfer": {
+          "prompt": "Que índice indica o código 42 no vetor {42, 8, 12}?",
+          "options": [
+            "42",
+            "1",
+            "0"
+          ],
+          "answer": 2
+        }
+      }
+    },
+    {
+      "id": "busca-em-vetor-fill",
+      "type": "fill_blank",
+      "skillId": "busca-em-vetor",
+      "prompt": "Complete a atribuição para registrar a posição do código 5.",
+      "code": "int[] ids = {2, 7, 5};\nint posicao = -1;\nfor (int i = 0; i < ids.length; i++) {\n  if (ids[i] == 5) posicao = {{valor}};\n}\nSystem.out.println(posicao);",
+      "slots": [
+        "valor"
+      ],
+      "tokens": [
+        {
+          "id": "a",
+          "text": "ids[i]"
+        },
+        {
+          "id": "b",
+          "text": "i"
+        },
+        {
+          "id": "c",
+          "text": "i + 1"
+        }
+      ],
+      "answer": {
+        "valor": "b"
+      },
+      "stdout": "2\n",
+      "feedback": {
+        "correct": "Na hora da igualdade, guarde i. Assim o resultado aponta para a célula que contém o valor.",
+        "retry": "Na hora da igualdade, guarde i. Assim o resultado aponta para a célula que contém o valor."
+      },
+      "coaching": {
+        "title": "Guardar o índice encontrado",
+        "explanation": "Na hora da igualdade, guarde i. Assim o resultado aponta para a célula que contém o valor.",
+        "code": "int[] itens = {21, 50};\nint indice = -1;\nif (itens[1] == 50) indice = 1;\nSystem.out.println(indice);",
+        "output": "1",
+        "transfer": {
+          "prompt": "Se i vale 2 e lista[i] vale 76, qual expressão guarda a posição encontrada?",
+          "options": [
+            "i",
+            "lista[i]",
+            "i + 1"
+          ],
+          "answer": 0
+        }
+      }
+    },
+    {
+      "id": "busca-em-vetor-parsons",
+      "type": "parsons",
+      "skillId": "busca-em-vetor",
+      "prompt": "Monte uma busca que imprima -1 quando o código 8 estiver ausente.",
+      "blocks": [
+        {
+          "id": "b",
+          "text": "int indice = -1;"
+        },
+        {
+          "id": "d",
+          "text": "System.out.println(indice);"
+        },
+        {
+          "id": "a",
+          "text": "int[] acervo = {21, 3, 44};"
+        },
+        {
+          "id": "c",
+          "text": "for (int i = 0; i < acervo.length; i++) if (acervo[i] == 8) indice = i;"
+        }
+      ],
+      "answer": [
+        "a",
+        "b",
+        "c",
+        "d"
+      ],
+      "stdout": "-1\n",
+      "feedback": {
+        "correct": "Inicialize a posição com -1. A busca só substitui o marcador ao encontrar igualdade.",
+        "retry": "Inicialize a posição com -1. A busca só substitui o marcador ao encontrar igualdade."
+      },
+      "coaching": {
+        "title": "Usar um marcador de ausência",
+        "explanation": "Inicialize a posição com -1. A busca só substitui o marcador ao encontrar igualdade.",
+        "code": "int[] registros = {30, 90};\nint encontrado = -1;\nfor (int i = 0; i < registros.length; i++) if (registros[i] == 5) encontrado = i;\nSystem.out.println(encontrado);",
+        "output": "-1",
+        "transfer": {
+          "prompt": "Com int[] valores = {} e posição inicial -1, o que devolve uma busca por 3?",
+          "options": [
+            "0",
+            "3",
+            "-1"
+          ],
+          "answer": 2
+        }
+      }
+    },
+    {
+      "id": "busca-em-vetor-bug",
+      "type": "spot_error",
+      "skillId": "busca-em-vetor",
+      "prompt": "A busca devolveu -1. Qual linha tenta usar essa posição como índice?",
+      "lines": [
+        {
+          "id": "a",
+          "text": "int[] codigos = {4, 6};"
+        },
+        {
+          "id": "b",
+          "text": "int indice = -1;"
+        },
+        {
+          "id": "c",
+          "text": "System.out.println(codigos[indice]);"
+        }
+      ],
+      "answer": "c",
+      "exception": "ArrayIndexOutOfBoundsException",
+      "feedback": {
+        "correct": "O marcador -1 informa ausência. Só consulte o vetor quando a posição estiver entre 0 e length - 1.",
+        "retry": "O marcador -1 informa ausência. Só consulte o vetor quando a posição estiver entre 0 e length - 1."
+      },
+      "coaching": {
+        "title": "Conferir o resultado antes de acessar",
+        "explanation": "O marcador -1 informa ausência. Só consulte o vetor quando a posição estiver entre 0 e length - 1.",
+        "code": "int[] itens = {2};\nint encontrado = -1;\nif (encontrado >= 0 && encontrado < itens.length) System.out.println(itens[encontrado]);\nelse System.out.println(\"Ausente\");",
+        "output": "Ausente",
+        "transfer": {
+          "prompt": "Qual teste aceita um índice encontrado e exclui tanto -1 quanto length?",
+          "options": [
+            "i <= itens.length",
+            "i >= 0 && i < itens.length",
+            "i != 0"
+          ],
+          "answer": 1
+        }
+      }
+    },
+    {
+      "id": "busca-em-vetor-trace-final",
+      "type": "trace",
+      "skillId": "busca-em-vetor",
+      "prompt": "Há duas cópias do mesmo código. Que posição esta busca guarda?",
+      "code": "int[] cod = {70, 11, 11};\nint pos = -1;\nfor (int i = 0; i < cod.length; i++) {\n  if (cod[i] == 11) { pos = i; break; }\n}\nSystem.out.println(pos);",
+      "options": [
+        {
+          "id": "a",
+          "text": "1"
+        },
+        {
+          "id": "b",
+          "text": "2"
+        },
+        {
+          "id": "c",
+          "text": "11"
+        }
+      ],
+      "answer": "a",
+      "feedback": {
+        "correct": "break encerra o laço após a primeira igualdade. Sem ele, novas igualdades podem sobrescrever a posição.",
+        "retry": "break encerra o laço após a primeira igualdade. Sem ele, novas igualdades podem sobrescrever a posição."
+      },
+      "coaching": {
+        "title": "Parar na primeira ocorrência",
+        "explanation": "break encerra o laço após a primeira igualdade. Sem ele, novas igualdades podem sobrescrever a posição.",
+        "code": "int[] numeros = {9, 9, 7};\nfor (int i = 0; i < numeros.length; i++) {\n  if (numeros[i] == 9) { System.out.println(i); break; }\n}",
+        "output": "0",
+        "transfer": {
+          "prompt": "Buscando 5 em {4, 5, 5, 5}, que índice resulta se a cada igualdade você sobrescrever a posição e não sair do laço?",
+          "options": [
+            "1",
+            "3",
+            "4"
+          ],
+          "answer": 1
+        }
+      }
+    }
+  ],
+  "pocketCard": {
+    "id": "busca-em-vetor-cartao",
+    "unlockAfterPhaseId": "busca-em-vetor",
+    "title": "Localizar dados sem perder o índice",
+    "bullets": [
+      "Percorra do índice zero ao length - 1 comparando cada valor com o alvo.",
+      "Retorne a posição quando encontrar; posição difere do valor armazenado.",
+      "Se o laço terminar sem igualdade, use um marcador combinado como -1."
+    ],
+    "recursos_extras": [
+      {
+        "type": "article",
+        "title": "Dev.java · Learning Java",
+        "url": "https://dev.java/learn/"
+      },
+      {
+        "type": "video",
+        "title": "Curso em Vídeo · Java",
+        "url": "https://www.youtube.com/@CursoemVideo"
+      }
+    ]
+  }
+}

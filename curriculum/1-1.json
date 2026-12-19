@@ -81,6 +81,21 @@
       "feedback": {
         "correct": "Você previu a saída. Calcule 2 + 3 antes de ler o console.",
         "retry": "Calcule 2 + 3 antes de ler o console."
+      },
+      "coaching": {
+        "title": "Ler a expressão antes de imprimir",
+        "explanation": "Java avalia a expressão entre parênteses antes de chamar println. Como valor e literal são inteiros, + soma os números; ele não junta texto.",
+        "code": "int pontos = 3;\nSystem.out.println(pontos + 4);",
+        "output": "7",
+        "transfer": {
+          "prompt": "Qual valor aparece?\nint vidas = 5;\nSystem.out.println(vidas + 2);",
+          "options": [
+            "52",
+            "7",
+            "3"
+          ],
+          "answer": 1
+        }
       }
     },
     {
@@ -111,6 +126,21 @@
       "feedback": {
         "correct": "Sequência certa. O comentário explica a primeira mensagem. Depois, imprima Oi e Java nessa ordem.",
         "retry": "O comentário explica a primeira mensagem. Depois, imprima Oi e Java nessa ordem."
+      },
+      "coaching": {
+        "title": "Executar instruções em ordem",
+        "explanation": "O comentário com // não executa. As duas chamadas println executam de cima para baixo e cada uma termina a linha.",
+        "code": "// mensagem inicial\nSystem.out.println(\"Oi\");\nSystem.out.println(\"Java\");",
+        "output": "Oi\nJava",
+        "transfer": {
+          "prompt": "Qual é a saída?\nSystem.out.println(\"Sol\");\nSystem.out.println(\"Lua\");",
+          "options": [
+            "Lua\nSol",
+            "SolLua",
+            "Sol\nLua"
+          ],
+          "answer": 2
+        }
       }
     },
     {
@@ -143,6 +173,21 @@
       "feedback": {
         "correct": "Lacuna preenchida. Para imprimir Oi, escolha o texto entre aspas duplas.",
         "retry": "Para imprimir Oi, escolha o texto entre aspas duplas."
+      },
+      "coaching": {
+        "title": "Formar um literal String",
+        "explanation": "Um texto literal Java começa e termina com aspas duplas. Essas aspas marcam o texto; elas não aparecem na saída.",
+        "code": "System.out.println(\"Olá\");",
+        "output": "Olá",
+        "transfer": {
+          "prompt": "Que token imprime a palavra Tchau?",
+          "options": [
+            "Tchau",
+            "\"Tchau\"",
+            "'Tchau'"
+          ],
+          "answer": 1
+        }
       }
     },
     {
@@ -169,6 +214,21 @@
       "feedback": {
         "correct": "Linha correta. Qual linha tenta dividir um inteiro por zero?",
         "retry": "Qual linha tenta dividir um inteiro por zero?"
+      },
+      "coaching": {
+        "title": "Divisão inteira por zero",
+        "explanation": "A linha divisor = 0 apenas prepara o valor. ArithmeticException acontece quando a expressão executa a divisão inteira cujo divisor é zero.",
+        "code": "int divisor = 0;\nif (divisor != 0) System.out.println(9 / divisor);\nelse System.out.println(\"divisão inválida\");",
+        "output": "divisão inválida",
+        "transfer": {
+          "prompt": "Qual operação lança ArithmeticException?\nint d = 0;\nSystem.out.println(12 / d);",
+          "options": [
+            "12",
+            "ArithmeticException",
+            "0"
+          ],
+          "answer": 1
+        }
       }
     },
     {
@@ -195,6 +255,21 @@
       "feedback": {
         "correct": "Você previu a saída. println exibe o texto que está entre aspas duplas.",
         "retry": "println exibe o texto que está entre aspas duplas."
+      },
+      "coaching": {
+        "title": "Imprimir outra mensagem",
+        "explanation": "println mostra o texto literal entre aspas e encerra a linha. O conteúdo desta revisão é outro para aplicar a mesma regra.",
+        "code": "System.out.println(\"Olá, turma!\");",
+        "output": "Olá, turma!",
+        "transfer": {
+          "prompt": "O que aparece no console?\nSystem.out.println(\"Até amanhã\");",
+          "options": [
+            "\"Até amanhã\"",
+            "Até amanhã",
+            "null"
+          ],
+          "answer": 1
+        }
       }
     }
   ],
