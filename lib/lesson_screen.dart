@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 
 import 'coffee_lives.dart';
 import 'course_store.dart';
+import 'exercise_recovery.dart';
 import 'exercise_view.dart';
 import 'lesson_content.dart';
 import 'theme.dart';
@@ -34,6 +35,7 @@ class _LessonScreenState extends State<LessonScreen> {
   static const _startingLives = 5;
   int _lives = _startingLives;
   bool _lifeDialogOpen = false;
+  bool _recoveryOpen = false;
   bool _reviewOnly = false;
   bool _previewingTheory = false;
 
@@ -65,7 +67,7 @@ class _LessonScreenState extends State<LessonScreen> {
     if (_practicing) _correct = draft['correct'] as bool?;
     _lives =
         widget.store.lives(_lesson) ?? draft['lives'] as int? ?? _startingLives;
-    if (_lives == 0) {
+    if (_lives == 0 && _correct != false) {
       WidgetsBinding.instance.addPostFrameCallback((_) => _showLifeDialog());
     }
   }
@@ -161,37 +163,48 @@ class _LessonScreenState extends State<LessonScreen> {
     } finally {
       if (mounted) setState(() => _busy = false);
     }
-    if (!correct && _lives == 0 && mounted) await _showLifeDialog();
   }
 
-  Future<void> _advanceExercise() async {
-    if (_busy || _correct == null) return;
+  Future<void> _reviewError() async {
+    if (_recoveryOpen || _busy || _correct != false) return;
+    _recoveryOpen = true;
+    final exercise = _exercise;
+    // A draft may hold a lesson snapshot saved before coaching was introduced.
+    final published = widget.store.lessons
+        .where((item) => item.id == _lesson.id)
+        .firstOrNull
+        ?.exercises
+        .where((item) => item.data['id'] == exercise.data['id'])
+        .firstOrNull;
+    try {
+      final recovered = await openExerciseRecovery(
+        context,
+        lesson: _lesson,
+        exercise: exercise,
+        coaching: published?.coaching,
+        diagnosis: exercise.diagnosis(_response),
+      );
+      if (!mounted || recovered == null) return;
+      if (_lives == 0) {
+        await _showLifeDialog();
+      } else {
+        await _advanceExercise(recovered: recovered);
+      }
+    } finally {
+      _recoveryOpen = false;
+    }
+  }
+
+  Future<void> _advanceExercise({bool recovered = false}) async {
+    if (_busy || _correct == null || _lives == 0) return;
     final missed = [..._missed];
     var position = _position;
     if (_reviewing) {
-      if (_correct == true) {
-        missed.removeAt(0);
-      } else {
-        missed.add(missed.removeAt(0));
-      }
+      final retry = missed.removeAt(0);
+      if (_correct == false && !recovered) missed.add(retry);
     } else {
+      if (recovered) missed.remove(_index);
       position++;
-    }
-
-    if (_correct == false && _lives == 0) return;
-
-    if (_correct == false) {
-      _moveToTop();
-      setState(() {
-        _position = position;
-        _missed
-          ..clear()
-          ..addAll(missed);
-        _correct = null;
-        _response = null;
-      });
-      await _saveDraft();
-      return;
     }
 
     if (position == _count && missed.isEmpty) {
@@ -342,7 +355,7 @@ class _LessonScreenState extends State<LessonScreen> {
 
   Widget _buildProgress() {
     final value = _practicing
-        ? (_position - _missed.length) / _count
+        ? ((_position - _missed.length) / _count).clamp(0.0, 1.0)
         : _reviewOnly
         ? (_card + 1) / _lesson.cards.length
         : 0.0;
@@ -373,9 +386,7 @@ class _LessonScreenState extends State<LessonScreen> {
                 Container(height: 8, color: context.border),
                 Container(
                   height: 8,
-                  width: (box.maxWidth * value)
-                      .clamp(8, box.maxWidth)
-                      .toDouble(),
+                  width: box.maxWidth * value,
                   decoration: BoxDecoration(
                     gradient: LinearGradient(
                       colors: [context.mint, context.amber],
@@ -601,64 +612,16 @@ class _LessonScreenState extends State<LessonScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Wrap(
-          crossAxisAlignment: WrapCrossAlignment.center,
-          spacing: 8,
-          runSpacing: 6,
-          children: [
-            OutlinedButton(
-              onPressed: _busy
-                  ? null
-                  : () {
-                      _moveToTop();
-                      setState(() => _previewingTheory = true);
-                    },
-              child: const Text('Aprender'),
-            ),
-            Text(
-              'Praticar · ${_index + 1} de $_count',
-              style: TextStyle(
-                color: context.mint,
-                fontWeight: FontWeight.w700,
-              ),
-            ),
-          ],
+        ExerciseHeading(
+          label: _reviewing ? 'HABILIDADES A REFORÇAR' : exercise.type.label,
+          prompt: exercise.prompt,
+          reference: _busy || _correct != null
+              ? null
+              : () {
+                  _moveToTop();
+                  setState(() => _previewingTheory = true);
+                },
         ),
-        const SizedBox(height: 14),
-        Container(
-          padding: const EdgeInsets.fromLTRB(16, 14, 16, 16),
-          decoration: BoxDecoration(
-            color: context.surface,
-            borderRadius: BorderRadius.circular(18),
-            border: Border.all(color: context.border),
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Text(
-                _reviewing ? 'HABILIDADES A REFORÇAR' : exercise.type.label,
-                style: TextStyle(
-                  color: context.mint,
-                  fontWeight: FontWeight.w800,
-                  fontSize: 12,
-                  letterSpacing: .5,
-                ),
-              ),
-              const SizedBox(height: 7),
-              Semantics(
-                header: true,
-                child: Text(
-                  exercise.prompt,
-                  style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                    fontWeight: FontWeight.w900,
-                    height: 1.12,
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ),
-        const SizedBox(height: 16),
         ExerciseView(
           key: ValueKey((_position, _index)),
           exercise: exercise,
@@ -691,6 +654,9 @@ class _LessonScreenState extends State<LessonScreen> {
                 : 'Ir aos exercícios'
           : 'Próximo';
       action = _advanceTheory;
+    } else if (correct == false) {
+      label = 'Revisar meu erro';
+      action = _busy ? null : _reviewError;
     } else if (_lives == 0) {
       label = 'Recuperar cafés';
       action = _busy ? null : _showLifeDialog;
@@ -715,29 +681,12 @@ class _LessonScreenState extends State<LessonScreen> {
             if (!_showingTheory && correct != null)
               Padding(
                 padding: const EdgeInsets.only(bottom: 9),
-                child: Semantics(
-                  liveRegion: true,
-                  child: Row(
-                    children: [
-                      Icon(
-                        correct
-                            ? Icons.emoji_events_outlined
-                            : Icons.info_outline,
-                        color: correct ? context.mint : context.errorColor,
-                      ),
-                      const SizedBox(width: 8),
-                      Expanded(
-                        child: Text(
-                          '${correct ? 'Correto!' : 'Revise a resposta.'} ${_exercise.feedback[correct ? 'correct' : 'retry']}'
-                          '${correct ? '\n${widget.store.xp} XP acumulados' : ''}',
-                          style: TextStyle(
-                            color: correct ? context.mint : context.errorColor,
-                            fontSize: 14,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
+                child: ExerciseFeedback(
+                  correct: correct,
+                  xp: correct ? widget.store.xp : null,
+                  detail: correct
+                      ? null
+                      : 'Veja a regra em um exemplo resolvido.',
                 ),
               ),
             FilledButton(onPressed: action, child: Text(label)),

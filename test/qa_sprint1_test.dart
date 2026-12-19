@@ -134,6 +134,6 @@ void main() {
 
     expect(course.lives(lesson), 4);
     expect(find.bySemanticsLabel('Cafés restantes: 4 de 5'), findsOneWidget);
-    expect(find.textContaining('Revise a resposta.'), findsOneWidget);
+    expect(find.text('Vamos revisar o conceito'), findsOneWidget);
   });
 }

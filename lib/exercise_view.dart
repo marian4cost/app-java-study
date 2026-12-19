@@ -40,7 +40,7 @@ class CodePanel extends StatelessWidget {
                   text: span.$2,
                   style: span.$1.isOdd
                       ? const TextStyle(
-                          color: codeForeground,
+                          color: Color(0xFFD0BCFF),
                           fontWeight: FontWeight.w700,
                         )
                       : null,
@@ -95,8 +95,9 @@ class _ExerciseViewState extends State<ExerciseView> {
         children: [
           CodePanel(code: exercise.code),
           const SizedBox(height: 12),
-          for (final option in exercise.entries('options'))
+          for (final (index, option) in exercise.entries('options').indexed)
             _Choice(
+              marker: String.fromCharCode(65 + index),
               label: option['text'] as String,
               selected: widget.response == option['id'],
               onTap: enabled ? () => widget.onChanged(option['id']) : null,
@@ -669,9 +670,16 @@ class _ExerciseViewState extends State<ExerciseView> {
           alignment: PlaceholderAlignment.middle,
           child: ActionChip(
             label: Text(label ?? 'lacuna ${slots.indexOf(slot) + 1}'),
-            backgroundColor: slot == active
+            labelStyle: TextStyle(
+              color: label == null ? context.muted : context.ink,
+              fontFamily: 'monospace',
+            ),
+            backgroundColor: slot == active || label != null
                 ? context.accentSurface
                 : context.surface,
+            disabledColor: label == null
+                ? context.surface
+                : context.accentSurface,
             side: BorderSide(
               color: slot == active ? context.mint : context.border,
             ),
@@ -720,7 +728,14 @@ class _ExerciseViewState extends State<ExerciseView> {
             for (final token in tokens)
               ActionChip(
                 label: Text(token['text'] as String),
+                labelStyle: TextStyle(
+                  fontFamily: 'monospace',
+                  color: slotValues.containsValue(token['id'])
+                      ? context.muted
+                      : context.ink,
+                ),
                 backgroundColor: context.surface,
+                disabledColor: context.surface,
                 side: BorderSide(color: context.border),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(9),
@@ -1647,10 +1662,12 @@ class _ArrayCell extends StatelessWidget {
 class _Choice extends StatelessWidget {
   const _Choice({
     required this.label,
+    this.marker,
     required this.selected,
     required this.onTap,
   });
   final String label;
+  final String? marker;
   final bool selected;
   final VoidCallback? onTap;
 
@@ -1673,12 +1690,34 @@ class _Choice extends StatelessWidget {
             foregroundColor: context.ink,
             disabledForegroundColor: context.muted,
             shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(14),
+              borderRadius: BorderRadius.circular(10),
             ),
           ),
-          child: Text(
-            label,
-            style: const TextStyle(fontFamily: 'monospace', height: 1.2),
+          child: Row(
+            children: [
+              if (marker != null) ...[
+                ExcludeSemantics(
+                  child: Text(
+                    marker!,
+                    style: TextStyle(
+                      color: selected ? context.mint : context.muted,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 12),
+              ],
+              Expanded(
+                child: Text(
+                  label,
+                  style: const TextStyle(fontFamily: 'monospace', height: 1.2),
+                ),
+              ),
+              if (selected) ...[
+                const SizedBox(width: 8),
+                Icon(Icons.check_circle_outline, size: 19, color: context.mint),
+              ],
+            ],
           ),
         ),
       ),

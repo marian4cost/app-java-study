@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 
 import 'coffee_lives.dart';
 import 'course_store.dart';
+import 'exercise_recovery.dart';
 import 'exercise_view.dart';
 import 'lesson_content.dart';
 import 'theme.dart';
@@ -129,6 +130,28 @@ class _PlacementScreenState extends State<PlacementScreen> {
     }
   }
 
+  Future<void> _reviewError() async {
+    if (_busy || _correct != false) return;
+    final item = _current;
+    setState(() => _busy = true);
+    try {
+      final reviewed = await openExerciseRecovery(
+        context,
+        lesson: item.lesson,
+        exercise: item.exercise,
+        diagnosis: item.exercise.diagnosis(_response),
+      );
+      if (!mounted || reviewed == null || _failed) return;
+      // The assessment still requires a correct response to its own question.
+      setState(() {
+        _correct = null;
+        _response = null;
+      });
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
   Future<void> _continue() async {
     if (_busy || _correct != true || _lives <= 0) return;
     if (_index + 1 < _questions.length) {
@@ -241,67 +264,26 @@ class _PlacementScreenState extends State<PlacementScreen> {
             ],
           ),
         ),
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 20),
-          child: Container(
-            width: double.infinity,
-            padding: const EdgeInsets.all(18),
-            decoration: BoxDecoration(
-              color: colors.surface,
-              borderRadius: BorderRadius.circular(20),
-              border: Border.all(color: colors.outline),
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    Icon(
-                      Icons.auto_stories_outlined,
-                      size: 17,
-                      color: context.amber,
-                    ),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: Text(
-                        'MUNDO ${worldNumber ?? item.lesson.worldId} · ${item.lesson.title}',
-                        style: TextStyle(
-                          color: context.amber,
-                          fontSize: 12,
-                          fontWeight: FontWeight.w800,
-                          letterSpacing: .35,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 10),
-                Text(
-                  item.exercise.prompt,
-                  style: Theme.of(
-                    context,
-                  ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800),
-                ),
-              ],
-            ),
-          ),
-        ),
         Expanded(
-          child: SingleChildScrollView(
+          child: ListView(
             key: ValueKey('placement.question.$_index'),
             padding: const EdgeInsets.symmetric(horizontal: 20),
-            child: ExerciseView(
-              key: ValueKey(
-                '${item.lesson.id}/${item.exercise.data['id']}/placement',
+            children: [
+              ExerciseHeading(
+                label:
+                    'Mundo ${worldNumber ?? item.lesson.worldId} · ${item.lesson.title}',
+                prompt: item.exercise.prompt,
               ),
-              exercise: item.exercise,
-              response: _response,
-              enabled: !_busy && _correct != true && !_failed,
-              onChanged: (value) => setState(() {
-                _response = value;
-                _correct = null;
-              }),
-            ),
+              ExerciseView(
+                key: ValueKey(
+                  '${item.lesson.id}/${item.exercise.data['id']}/placement',
+                ),
+                exercise: item.exercise,
+                response: _response,
+                enabled: !_busy && _correct == null,
+                onChanged: (value) => setState(() => _response = value),
+              ),
+            ],
           ),
         ),
         _buildFooter(item.exercise),
@@ -315,6 +297,8 @@ class _PlacementScreenState extends State<PlacementScreen> {
         ? _index + 1 == _questions.length
               ? 'Concluir prova'
               : 'Próxima questão'
+        : _correct == false
+        ? 'Revisar meu erro'
         : 'Verificar';
     final canVerify =
         _correct == null && exercise.canVerify(_response) && !_busy;
@@ -331,28 +315,12 @@ class _PlacementScreenState extends State<PlacementScreen> {
             if (_correct != null)
               Padding(
                 padding: const EdgeInsets.only(bottom: 9),
-                child: Semantics(
-                  liveRegion: true,
-                  child: Row(
-                    children: [
-                      Icon(
-                        _correct!
-                            ? Icons.emoji_events_outlined
-                            : Icons.info_outline,
-                        color: _correct! ? context.mint : colors.error,
-                      ),
-                      const SizedBox(width: 8),
-                      Expanded(
-                        child: Text(
-                          '${_correct! ? 'Correto!' : 'Um café a menos.'} ${exercise.feedback[_correct! ? 'correct' : 'retry']}'
-                          '${_correct! ? '\n${widget.store.xp} XP acumulados' : ''}',
-                          style: TextStyle(
-                            color: _correct! ? context.mint : colors.error,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
+                child: ExerciseFeedback(
+                  correct: _correct!,
+                  detail: _correct!
+                      ? null
+                      : 'Um café a menos. Estude o exemplo antes de tentar de novo.',
+                  xp: _correct! ? widget.store.xp : null,
                 ),
               ),
             FilledButton(
@@ -361,8 +329,8 @@ class _PlacementScreenState extends State<PlacementScreen> {
                   ? null
                   : _correct == true
                   ? _continue
-                  : _failed
-                  ? null
+                  : _correct == false
+                  ? _reviewError
                   : canVerify
                   ? _verify
                   : null,
@@ -395,6 +363,7 @@ class _PlacementScreenState extends State<PlacementScreen> {
     buttonText: 'Voltar à trilha',
     secondaryButtonText: 'Tentar novamente',
     onSecondaryPressed: _restart,
+    showReview: true,
   );
 
   Widget _buildEmpty() => _resultPanel(
@@ -413,6 +382,7 @@ class _PlacementScreenState extends State<PlacementScreen> {
     required String buttonText,
     String? secondaryButtonText,
     VoidCallback? onSecondaryPressed,
+    bool showReview = false,
   }) => Padding(
     padding: const EdgeInsets.all(24),
     child: Center(
@@ -469,6 +439,11 @@ class _PlacementScreenState extends State<PlacementScreen> {
               onPressed: () => Navigator.pop(context, _finished),
               child: Text(buttonText),
             ),
+            if (showReview)
+              TextButton(
+                onPressed: _busy ? null : _reviewError,
+                child: const Text('Revisar meu erro'),
+              ),
             if (secondaryButtonText != null) ...[
               const SizedBox(height: 8),
               TextButton(

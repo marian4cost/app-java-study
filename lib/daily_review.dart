@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import 'course_store.dart';
+import 'exercise_recovery.dart';
 import 'exercise_view.dart';
 import 'theme.dart';
 
@@ -46,6 +47,27 @@ class _DailyReviewScreenState extends State<DailyReviewScreen> {
       _correct = correct;
       _busy = false;
     });
+  }
+
+  Future<void> _reviewError() async {
+    if (_busy || _correct != false) return;
+    final item = _current;
+    setState(() => _busy = true);
+    try {
+      final recovered = await openExerciseRecovery(
+        context,
+        lesson: item.lesson,
+        exercise: item.exercise,
+        diagnosis: item.exercise.diagnosis(_response),
+      );
+      if (!mounted || recovered == null) return;
+      setState(() {
+        _correct = recovered ? true : null;
+        _response = null;
+      });
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
   }
 
   Future<void> _continue() async {
@@ -140,34 +162,26 @@ class _DailyReviewScreenState extends State<DailyReviewScreen> {
                   minHeight: 7,
                 ),
               ),
-              const SizedBox(height: 14),
-              Text(
-                item.lesson.title,
-                style: TextStyle(color: context.muted, fontSize: 13),
-              ),
-              const SizedBox(height: 5),
-              Text(
-                item.exercise.prompt,
-                style: Theme.of(
-                  context,
-                ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800),
-              ),
             ],
           ),
         ),
         Expanded(
-          child: SingleChildScrollView(
+          child: ListView(
+            key: ValueKey(_index),
             padding: const EdgeInsets.symmetric(horizontal: 20),
-            child: ExerciseView(
-              key: ValueKey('${item.lesson.id}/${item.exercise.data['id']}'),
-              exercise: item.exercise,
-              response: _response,
-              enabled: (_correct == null || _correct == false) && !_busy,
-              onChanged: (value) => setState(() {
-                _response = value;
-                _correct = null;
-              }),
-            ),
+            children: [
+              ExerciseHeading(
+                label: item.lesson.title,
+                prompt: item.exercise.prompt,
+              ),
+              ExerciseView(
+                key: ValueKey('${item.lesson.id}/${item.exercise.data['id']}'),
+                exercise: item.exercise,
+                response: _response,
+                enabled: _correct == null && !_busy,
+                onChanged: (value) => setState(() => _response = value),
+              ),
+            ],
           ),
         ),
         _buildFooter(item),
@@ -181,6 +195,8 @@ class _DailyReviewScreenState extends State<DailyReviewScreen> {
         ? _index + 1 == _items.length
               ? 'Concluir revisão'
               : 'Próxima questão'
+        : correct == false
+        ? 'Revisar meu erro'
         : 'Verificar';
     final canVerify =
         correct == null && item.exercise.canVerify(_response) && !_busy;
@@ -197,27 +213,12 @@ class _DailyReviewScreenState extends State<DailyReviewScreen> {
             if (correct != null)
               Padding(
                 padding: const EdgeInsets.only(bottom: 9),
-                child: Semantics(
-                  liveRegion: true,
-                  child: Row(
-                    children: [
-                      Icon(
-                        correct
-                            ? Icons.check_circle_outline
-                            : Icons.info_outline,
-                        color: correct ? context.mint : context.errorColor,
-                      ),
-                      const SizedBox(width: 8),
-                      Expanded(
-                        child: Text(
-                          '${correct ? 'Correto!' : 'Tente novamente.'} ${item.exercise.feedback[correct ? 'correct' : 'retry']}',
-                          style: TextStyle(
-                            color: correct ? context.mint : context.errorColor,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
+                child: ExerciseFeedback(
+                  correct: correct,
+                  detail: correct
+                      ? null
+                      : 'Estude o exemplo antes de prosseguir.',
+                  xp: correct ? widget.store.xp : null,
                 ),
               ),
             FilledButton(
@@ -225,6 +226,8 @@ class _DailyReviewScreenState extends State<DailyReviewScreen> {
                   ? null
                   : correct == true
                   ? _continue
+                  : correct == false
+                  ? _reviewError
                   : canVerify
                   ? _verify
                   : null,

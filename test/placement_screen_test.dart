@@ -5,6 +5,7 @@ import 'package:java_gamificado/lesson_content.dart';
 import 'package:java_gamificado/placement_screen.dart';
 
 import 'course_fixture.dart';
+import 'guided_review_fixture.dart';
 
 void main() {
   final anatomy = loadLesson('curriculum/1-1.json');
@@ -131,6 +132,11 @@ void main() {
         findsOneWidget,
         reason: 'A resposta errada ${attempt + 1} deve descontar uma vida.',
       );
+      if (attempt < 4) {
+        await completeGuidance(tester, exercise);
+        expect(find.text('1/8'), findsOneWidget);
+        expect(find.text('Verificar'), findsOneWidget);
+      }
     }
 
     expect(find.text('Seus cafés acabaram'), findsOneWidget);

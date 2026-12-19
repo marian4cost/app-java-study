@@ -113,13 +113,18 @@ class _TrailState extends State<Trail> {
     }
   }
 
-  LessonContent? get _nextLesson => _store.lessons
-      .where(
-        (lesson) =>
-            !_store.isComplete(lesson.id) &&
-            !_store.isPlacementWaived(lesson.id),
-      )
-      .firstOrNull;
+  LessonContent? get _nextLesson {
+    final pending = _store.lessons.where(
+      (lesson) =>
+          !_store.isComplete(lesson.id) &&
+          !_store.isPlacementWaived(lesson.id) &&
+          _store.isUnlocked(lesson.id),
+    );
+    return pending
+            .where((lesson) => _store.draft(lesson) != null)
+            .firstOrNull ??
+        pending.firstOrNull;
+  }
 
   Iterable<LessonContent> _phases(String world) =>
       _store.lessons.where((lesson) => lesson.worldId == world);
@@ -735,7 +740,8 @@ class _TrailState extends State<Trail> {
                 ),
               ),
           ],
-          if (_store.isWorldComplete(world))
+          if (_store.isWorldComplete(world) ||
+              _store.proficientWorlds.contains(world))
             _assessmentNode(world, proficiency: true),
         ],
       ),

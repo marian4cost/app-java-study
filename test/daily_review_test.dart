@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:java_gamificado/daily_review.dart';
 
 import 'course_fixture.dart';
+import 'guided_review_fixture.dart';
 
 void main() {
   testWidgets('retries a missed review item and claims its daily XP', (
@@ -12,7 +13,6 @@ void main() {
     final exercise = lesson.exercises.first;
     final course = CourseFixture([lesson]);
     await course.recordReviewAttempt(lesson, exercise, correct: false);
-    final right = exercise.data['answer'] as String;
     await tester.pumpWidget(
       MaterialApp(home: DailyReviewScreen(store: course)),
     );
@@ -22,16 +22,9 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Verificar'));
     await tester.pumpAndSettle();
-    expect(find.textContaining('Tente novamente.'), findsOneWidget);
-    final rightIndex = exercise
-        .entries('options')
-        .indexWhere((option) => option['id'] == right);
-    await tester.tap(find.byType(OutlinedButton).at(rightIndex));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Verificar'));
-    await tester.pumpAndSettle();
-
-    expect(find.textContaining('Correto!'), findsOneWidget);
+    expect(find.text('Vamos revisar o conceito'), findsOneWidget);
+    await completeGuidance(tester, exercise);
+    expect(find.text('Resposta correta'), findsOneWidget);
     await tester.tap(find.text('Concluir revisão'));
     await tester.pumpAndSettle();
 

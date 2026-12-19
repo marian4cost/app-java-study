@@ -8,6 +8,7 @@ import 'package:java_gamificado/main.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'course_fixture.dart';
+import 'guided_review_fixture.dart';
 
 void main() {
   final lesson = loadLesson('pilhas.json');
@@ -161,7 +162,7 @@ void main() {
 
     Future<void> verify() async {
       await tap('Verificar');
-      expect(find.textContaining('Correto!'), findsOneWidget);
+      expect(find.text('Resposta correta'), findsOneWidget);
       await tap('Continuar');
     }
 
@@ -178,9 +179,10 @@ void main() {
 
     await tap('3\n8');
     await tap('Verificar');
-    expect(find.textContaining('Revise a resposta.'), findsOneWidget);
+    expect(find.text('Vamos revisar o conceito'), findsOneWidget);
     expect(progress.lives(lesson), 4);
-    await tap('Continuar');
+    await completeGuidance(tester, lesson.exercises.first);
+    expect(progress.lives(lesson), 4);
 
     await tap('pilha.push(2);');
     await tap('Aprender');
@@ -216,10 +218,7 @@ void main() {
     expect(find.text('20'), findsOneWidget);
     await verify();
 
-    expect(find.text('HABILIDADES A REFORÇAR'), findsOneWidget);
-    await tap('8\n3');
-    await verify();
-
+    expect(find.text('HABILIDADES A REFORÇAR'), findsNothing);
     expect(find.text('Lição concluída!'), findsOneWidget);
     expect(progress.xp, 25);
     expect(progress.streak, 1);
@@ -268,6 +267,8 @@ void main() {
     await tap('Retomar lição');
     await tap('3\n8');
     await tap('Verificar');
+    expect(find.text('Revisar meu erro'), findsOneWidget);
+    await completeGuidance(tester, lesson.exercises.first);
     expect(find.text('Seus cafés acabaram!'), findsOneWidget);
     expect(course.lives(lesson), 0);
     final draft = jsonDecode(course.draft(lesson)!) as Json;
