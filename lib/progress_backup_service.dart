@@ -128,12 +128,14 @@ class ProgressBackupService {
     final placementPasses = data['placementPasses'] ?? const <dynamic>[];
     final proficiencyPasses = data['proficiencyPasses'] ?? const <dynamic>[];
     final legacyAccessWorlds = data['legacyAccessWorlds'] ?? const <dynamic>[];
+    final projects = data['projects'] ?? const <dynamic>[];
     if (state is! Map<String, dynamic> ||
         progress is! List<dynamic> ||
         reviews is! List<dynamic> ||
         placementPasses is! List<dynamic> ||
         proficiencyPasses is! List<dynamic> ||
         legacyAccessWorlds is! List<dynamic> ||
+        projects is! List<dynamic> ||
         !_hasKeys(state, {
           'xp',
           'day',
@@ -269,6 +271,35 @@ class ProgressBackupService {
       for (final row in progress.cast<Map<String, dynamic>>())
         if (row['completed'] == 1) row['lessonId'],
     };
+    final projectWorlds = <String>{};
+    for (final raw in projects) {
+      if (raw is! Map<String, dynamic> ||
+          !_hasKeys(raw, {'worldId', 'code', 'completed'})) {
+        throw const FormatException(
+          'Um projeto do backup tem formato inválido.',
+        );
+      }
+      final worldId = raw['worldId'];
+      final code = raw['code'];
+      final completed = raw['completed'];
+      if (worldId is! String ||
+          !worldIds.contains(worldId) ||
+          !projectWorlds.add(worldId) ||
+          code is! String ||
+          code.runes.length > 32768 ||
+          completed is! int ||
+          !{0, 1}.contains(completed)) {
+        throw const FormatException('O backup contém projetos inválidos.');
+      }
+      if (completed == 1 &&
+          store.lessons.any(
+            (lesson) =>
+                lesson.worldId == worldId &&
+                !completedLessons.contains(lesson.id),
+          )) {
+        throw const FormatException('O backup conclui um projeto incompleto.');
+      }
+    }
     final provedWorlds = <String>{};
     for (final worldId in proficiencyPasses) {
       if (worldId is! String ||
@@ -277,7 +308,7 @@ class ProgressBackupService {
           store.lessons.any(
             (lesson) =>
                 lesson.worldId == worldId &&
-              historicalProofIds.contains(lesson.id) &&
+                historicalProofIds.contains(lesson.id) &&
                 !completedLessons.contains(lesson.id),
           )) {
         throw const FormatException('O backup contém provas finais inválidas.');
@@ -358,6 +389,7 @@ class ProgressBackupService {
     final frame = draft['frameIndex'] ?? 0;
     final missed = draft['missed'] ?? const <Object>[];
     final practicing = draft['practicing'] ?? false;
+    final guided = draft['guided'];
     final correct = draft['correct'];
     final count = lesson.exercises.length;
     if (card is! int ||
@@ -371,6 +403,7 @@ class ProgressBackupService {
         missed is! List ||
         missed.any((index) => index is! int || index < 0 || index >= count) ||
         practicing is! bool ||
+        (guided != null && guided is! bool) ||
         (correct != null && correct is! bool) ||
         (position == count && missed.isEmpty && practicing)) {
       throw const FormatException('O rascunho contém uma etapa inválida.');

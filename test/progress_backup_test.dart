@@ -37,7 +37,11 @@ void main() {
       await original.complete(lessons.first);
       await original.setDailyGoal(25);
       await original.setPlayground('class Main {}');
-      await original.saveDraft(lessons[1], '{"card":1}', lives: 3);
+      await original.saveDraft(
+        lessons[1],
+        '{"card":1,"guided":true}',
+        lives: 3,
+      );
       await original.recordReviewAttempt(
         lessons.first,
         lessons.first.exercises.first,
@@ -71,7 +75,7 @@ void main() {
       expect(restored.xp, original.xp);
       expect(restored.dailyGoal, 25);
       expect(restored.playground, 'class Main {}');
-      expect(restored.draft(lessons[1]), '{"card":1}');
+      expect(restored.draft(lessons[1]), '{"card":1,"guided":true}');
       expect(restored.lives(lessons[1]), 3);
       expect(restored.isComplete(lessons.first.id), isTrue);
       expect(restored.dailyReview, hasLength(4));
@@ -131,6 +135,26 @@ void main() {
       expect(restored.isComplete('pilhas-lifo'), isFalse);
     },
   );
+
+  test('backup round trips project code and trophy without XP', () async {
+    final original = await openStore('project-source');
+    addTearDown(original.close);
+    await original.complete(lessons[0]);
+    await original.complete(lessons[1]);
+    final xp = original.xp;
+    await original.saveProjectCode('ed1', 'class Main {}');
+    await original.completeProject('ed1');
+    final backup = await ProgressBackupService(original).exportJson();
+
+    final restored = await openStore('project-target');
+    addTearDown(restored.close);
+    final service = ProgressBackupService(restored);
+    await service.restore(service.previewJson(backup));
+    expect(restored.projectCode('ed1'), 'class Main {}');
+    expect(restored.isProjectComplete('ed1'), isTrue);
+    expect(restored.xp, xp);
+  });
+
   test('QA-07 reverte toda a importação se uma gravação falhar', () async {
     final source = await openStore('source');
     addTearDown(source.close);

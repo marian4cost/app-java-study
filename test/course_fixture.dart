@@ -21,6 +21,8 @@ class CourseFixture implements CourseStore {
       throw UnimplementedError();
 
   final _completed = <String>{};
+  final _projectCodes = <String, String>{};
+  final _completedProjects = <String>{};
   final _draft = <String, String?>{};
   final _lives = <String, int>{};
   final _reviewItems = <String, ReviewItem>{};
@@ -72,6 +74,25 @@ class CourseFixture implements CourseStore {
   bool isWorldComplete(String worldId) {
     final world = lessons.where((lesson) => lesson.worldId == worldId);
     return world.isNotEmpty && world.every((lesson) => isComplete(lesson.id));
+  }
+
+  @override
+  String? projectCode(String worldId) => _projectCodes[worldId];
+
+  @override
+  bool isProjectComplete(String worldId) =>
+      _completedProjects.contains(worldId);
+
+  @override
+  Future<void> saveProjectCode(String worldId, String code) async {
+    if (code.runes.length > 32768) throw const FormatException();
+    _projectCodes[worldId] = code;
+  }
+
+  @override
+  Future<void> completeProject(String worldId) async {
+    if (!isWorldComplete(worldId)) throw StateError('World is incomplete');
+    _completedProjects.add(worldId);
   }
 
   @override
@@ -217,6 +238,8 @@ class CourseFixture implements CourseStore {
     _completed.clear();
     _placedWorlds.clear();
     _proficientWorlds.clear();
+    _projectCodes.clear();
+    _completedProjects.clear();
     _draft.clear();
     _lives.clear();
   }

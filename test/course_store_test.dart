@@ -74,6 +74,108 @@ void main() {
     });
 
     test(
+      'project code and completion persist, back up, and reset independently',
+      () async {
+        final store = await CourseStore.open(
+          factory: factory,
+          path: path,
+          lessons: lessons,
+        );
+
+        expect(store.projectCode('ed1'), isNull);
+        expect(store.isProjectComplete('ed1'), isFalse);
+        await expectLater(store.completeProject('ed1'), throwsStateError);
+        await store.saveProjectCode('ed1', 'public class Main {}');
+        await expectLater(
+          store.saveProjectCode('ed1', List.filled(32769, 'x').join()),
+          throwsFormatException,
+        );
+        await store.complete(lessons[0]);
+        await store.complete(lessons[1]);
+        await Future.wait([
+          store.completeProject('ed1'),
+          store.completeProject('ed1'),
+        ]);
+        expect(store.isProjectComplete('ed1'), isTrue);
+        await store.saveProjectCode('ed1', 'class Main { int x = 2; }');
+        expect(store.isProjectComplete('ed1'), isTrue);
+
+        final saved = await store.readBackupData();
+        expect(saved['projects'], [
+          {
+            'worldId': 'ed1',
+            'code': 'class Main { int x = 2; }',
+            'completed': 1,
+          },
+        ]);
+        await store.close();
+
+        final reopened = await CourseStore.open(
+          factory: factory,
+          path: path,
+          lessons: lessons,
+        );
+        addTearDown(reopened.close);
+        expect(reopened.projectCode('ed1'), 'class Main { int x = 2; }');
+        expect(reopened.isProjectComplete('ed1'), isTrue);
+        await reopened.resetProgress();
+        expect(reopened.projectCode('ed1'), isNull);
+        expect(reopened.isProjectComplete('ed1'), isFalse);
+      },
+    );
+
+    test('restores legacy backup data without project fields', () async {
+      final source = await CourseStore.open(
+        factory: factory,
+        path: path,
+        lessons: lessons,
+      );
+      addTearDown(source.close);
+      final legacyBackup = await source.readBackupData();
+      legacyBackup.remove('projects');
+
+      final target = await CourseStore.open(
+        factory: factory,
+        path: '${directory.path}/legacy.db',
+        lessons: lessons,
+      );
+      addTearDown(target.close);
+      await target.restoreBackupData(legacyBackup);
+      expect(target.projectCode('ed1'), isNull);
+      expect(target.isProjectComplete('ed1'), isFalse);
+    });
+
+    test('adds project storage when upgrading SQLite v6', () async {
+      final store = await CourseStore.open(
+        factory: factory,
+        path: path,
+        lessons: lessons,
+      );
+      await store.complete(lessons.first);
+      final savedXp = store.xp;
+      await store.close();
+
+      final v6 = await factory.openDatabase(
+        path,
+        options: OpenDatabaseOptions(singleInstance: false),
+      );
+      await v6.execute('DROP TABLE projects');
+      await v6.setVersion(6);
+      await v6.close();
+
+      final upgraded = await CourseStore.open(
+        factory: factory,
+        path: path,
+        lessons: lessons,
+      );
+      addTearDown(upgraded.close);
+      expect(upgraded.xp, savedXp);
+      expect(upgraded.isComplete(lessons.first.id), isTrue);
+      expect(upgraded.projectCode('ed1'), isNull);
+      expect(upgraded.isProjectComplete('ed1'), isFalse);
+    });
+
+    test(
       'legacy Pilhas completion unlocks Filas with earlier worlds pending',
       () async {
         final catalog = [lessons[2], lessons[0], lessons[1]];
@@ -360,64 +462,66 @@ void main() {
       },
     );
 
-    test('migra 16 fases sem perder acesso nem prova histórica no backup', () async {
-      final oldPaths = [
-        for (var world = 1; world <= 4; world++)
-          for (var phase = 1; phase <= 3; phase++)
-            'curriculum/$world-$phase.json',
-        'pilhas.json',
-        'curriculum/5-2.json',
-        'curriculum/5-3.json',
-        'curriculum/5-4.json',
-      ];
-      final newPaths = [
-        for (var world = 1; world <= 4; world++)
-          for (var phase = 1; phase <= 5; phase++)
-            'curriculum/$world-$phase.json',
-        'pilhas.json',
-        for (var phase = 2; phase <= 6; phase++)
-          'curriculum/5-$phase.json',
-      ];
-      final oldCatalog = oldPaths.map(loadLesson).toList();
-      final newCatalog = newPaths.map(loadLesson).toList();
-      final old = await CourseStore.open(
-        factory: factory,
-        path: path,
-        lessons: oldCatalog,
-      );
-      for (final lesson in oldCatalog.take(3)) {
-        await old.complete(lesson);
-      }
-      await old.passProficiency('fundamentos');
-      final xp = old.xp;
-      await old.close();
+    test(
+      'migra 16 fases sem perder acesso nem prova histórica no backup',
+      () async {
+        final oldPaths = [
+          for (var world = 1; world <= 4; world++)
+            for (var phase = 1; phase <= 3; phase++)
+              'curriculum/$world-$phase.json',
+          'pilhas.json',
+          'curriculum/5-2.json',
+          'curriculum/5-3.json',
+          'curriculum/5-4.json',
+        ];
+        final newPaths = [
+          for (var world = 1; world <= 4; world++)
+            for (var phase = 1; phase <= 5; phase++)
+              'curriculum/$world-$phase.json',
+          'pilhas.json',
+          for (var phase = 2; phase <= 6; phase++) 'curriculum/5-$phase.json',
+        ];
+        final oldCatalog = oldPaths.map(loadLesson).toList();
+        final newCatalog = newPaths.map(loadLesson).toList();
+        final old = await CourseStore.open(
+          factory: factory,
+          path: path,
+          lessons: oldCatalog,
+        );
+        for (final lesson in oldCatalog.take(3)) {
+          await old.complete(lesson);
+        }
+        await old.passProficiency('fundamentos');
+        final xp = old.xp;
+        await old.close();
 
-      final updated = await CourseStore.open(
-        factory: factory,
-        path: path,
-        lessons: newCatalog,
-      );
-      addTearDown(updated.close);
-      expect(updated.xp, xp);
-      expect(updated.isUnlocked(newCatalog[3].id), isTrue);
-      expect(updated.isUnlocked(newCatalog[5].id), isTrue);
-      expect(updated.isUnlocked(newCatalog[6].id), isFalse);
-      expect(updated.proficientWorlds, ['fundamentos']);
+        final updated = await CourseStore.open(
+          factory: factory,
+          path: path,
+          lessons: newCatalog,
+        );
+        addTearDown(updated.close);
+        expect(updated.xp, xp);
+        expect(updated.isUnlocked(newCatalog[3].id), isTrue);
+        expect(updated.isUnlocked(newCatalog[5].id), isTrue);
+        expect(updated.isUnlocked(newCatalog[6].id), isFalse);
+        expect(updated.proficientWorlds, ['fundamentos']);
 
-      final backup = await ProgressBackupService(updated).exportJson();
-      final restored = await CourseStore.open(
-        factory: factory,
-        path: '${directory.path}/restored.db',
-        lessons: newCatalog,
-      );
-      addTearDown(restored.close);
-      final service = ProgressBackupService(restored);
-      await service.restore(service.previewJson(backup));
-      expect(restored.proficientWorlds, ['fundamentos']);
-      expect(restored.isUnlocked(newCatalog[5].id), isTrue);
-      expect(restored.isUnlocked(newCatalog[6].id), isFalse);
-      expect(restored.xp, xp);
-    });
+        final backup = await ProgressBackupService(updated).exportJson();
+        final restored = await CourseStore.open(
+          factory: factory,
+          path: '${directory.path}/restored.db',
+          lessons: newCatalog,
+        );
+        addTearDown(restored.close);
+        final service = ProgressBackupService(restored);
+        await service.restore(service.previewJson(backup));
+        expect(restored.proficientWorlds, ['fundamentos']);
+        expect(restored.isUnlocked(newCatalog[5].id), isTrue);
+        expect(restored.isUnlocked(newCatalog[6].id), isFalse);
+        expect(restored.xp, xp);
+      },
+    );
 
     test(
       'reset explícito preserva meta e Playground e impede reimportar XP',

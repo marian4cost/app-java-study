@@ -12,7 +12,7 @@ class CourseStore {
   late final List<LessonContent> _lessons;
   List<LessonContent> get lessons => _lessons;
 
-  static const _schemaVersion = 6;
+  static const _schemaVersion = 7;
   static const _stateId = 1;
 
   static Future<CourseStore> open({
@@ -48,6 +48,7 @@ class CourseStore {
             await _createProficiencyTable(db);
           }
           if (oldVersion < 6) await _createLegacyAccessTable(db);
+          if (oldVersion < 7) await _createProjectsTable(db);
         },
       ),
     );
@@ -118,6 +119,7 @@ class CourseStore {
       await store._refreshProgress();
       await store._refreshPlacementPasses();
       await store._refreshReviewItems();
+      await store._refreshProjects();
       return store;
     } catch (_) {
       await database.close();
@@ -194,6 +196,7 @@ class CourseStore {
     await _createPlacementTable(db);
     await _createProficiencyTable(db);
     await _createLegacyAccessTable(db);
+    await _createProjectsTable(db);
     await db.insert('user_state', {'id': _stateId});
   }
 
@@ -216,6 +219,15 @@ class CourseStore {
       db.execute('''
       CREATE TABLE IF NOT EXISTS legacy_access (
         world_id TEXT PRIMARY KEY REFERENCES worlds(id)
+      )
+    ''');
+
+  static Future<void> _createProjectsTable(DatabaseExecutor db) =>
+      db.execute('''
+      CREATE TABLE IF NOT EXISTS projects (
+        world_id TEXT PRIMARY KEY REFERENCES worlds(id) ON DELETE CASCADE,
+        code TEXT NOT NULL DEFAULT '',
+        completed INTEGER NOT NULL DEFAULT 0 CHECK (completed IN (0, 1))
       )
     ''');
 
@@ -649,6 +661,74 @@ class CourseStore {
         worldLessons.every((lesson) => isComplete(lesson.id));
   }
 
+  String? projectCode(String worldId) => _projectCodes[worldId];
+
+  final Map<String, String> _projectCodes = {};
+  final Set<String> _completedProjects = {};
+
+  bool isProjectComplete(String worldId) =>
+      _completedProjects.contains(worldId);
+
+  Future<void> saveProjectCode(String worldId, String code) async {
+    if (code.runes.length > 32768) {
+      throw const FormatException(
+        'O código do projeto excede 32768 caracteres.',
+      );
+    }
+    if (!lessons.any((lesson) => lesson.worldId == worldId)) {
+      throw ArgumentError('Mundo fora do catálogo: $worldId');
+    }
+    await _database.rawInsert(
+      '''INSERT INTO projects (world_id, code) VALUES (?, ?)
+         ON CONFLICT(world_id) DO UPDATE SET code = excluded.code''',
+      [worldId, code],
+    );
+    _projectCodes[worldId] = code;
+  }
+
+  Future<void> completeProject(String worldId) async {
+    if (!lessons.any((lesson) => lesson.worldId == worldId)) {
+      throw ArgumentError('Mundo fora do catálogo: $worldId');
+    }
+    await _database.transaction((txn) async {
+      final completed = await txn.query(
+        'user_progress',
+        columns: ['lesson_id'],
+        where: 'completed = 1',
+      );
+      final completedIds = completed.map((row) => row['lesson_id']).toSet();
+      final worldLessons = lessons.where((lesson) => lesson.worldId == worldId);
+      if (worldLessons.isEmpty ||
+          !worldLessons.every((lesson) => completedIds.contains(lesson.id))) {
+        throw StateError('Conclua as fases deste mundo antes do projeto.');
+      }
+      await txn.rawInsert(
+        '''INSERT INTO projects (world_id, completed) VALUES (?, 1)
+           ON CONFLICT(world_id) DO UPDATE SET completed = 1''',
+        [worldId],
+      );
+    });
+    _completedProjects.add(worldId);
+  }
+
+  Future<void> _refreshProjects() async {
+    final rows = await _database.query('projects');
+    _projectCodes
+      ..clear()
+      ..addEntries(
+        rows.map(
+          (row) => MapEntry(row['world_id'] as String, row['code'] as String),
+        ),
+      );
+    _completedProjects
+      ..clear()
+      ..addAll(
+        rows
+            .where((row) => row['completed'] == 1)
+            .map((row) => row['world_id'] as String),
+      );
+  }
+
   Future<void> passProficiency(String worldId) async {
     if (!isWorldComplete(worldId)) {
       throw StateError('Conclua as fases deste mundo antes da prova final.');
@@ -954,6 +1034,7 @@ class CourseStore {
       await txn.delete('placement_passes');
       await txn.delete('proficiency_passes');
       await txn.delete('legacy_access');
+      await txn.delete('projects');
       await txn.update('user_progress', {
         'completed': 0,
         'xp_awarded': 0,
@@ -979,6 +1060,7 @@ class CourseStore {
     await _refreshProgress();
     await _refreshPlacementPasses();
     await _refreshReviewItems();
+    await _refreshProjects();
   }
 
   Future<Map<String, Object?>> readBackupData() async {
@@ -1049,6 +1131,14 @@ class CourseStore {
           ))
             row['world_id'],
         ],
+        'projects': [
+          for (final row in await txn.query('projects', orderBy: 'world_id'))
+            {
+              'worldId': row['world_id'],
+              'code': row['code'],
+              'completed': row['completed'],
+            },
+        ],
       };
     });
   }
@@ -1090,6 +1180,7 @@ class CourseStore {
     final legacyAccessWorlds =
         data['legacyAccessWorlds'] as List<dynamic>? ??
         _inferLegacyAccess(progress);
+    final projectRows = data['projects'] as List<dynamic>? ?? const [];
     final validWorlds = lessons.map((lesson) => lesson.worldId).toSet();
     if (placementPasses.any(
       (worldId) => worldId is! String || !validWorlds.contains(worldId),
@@ -1129,11 +1220,34 @@ class CourseStore {
       throw const FormatException('O backup contém provas finais inválidas.');
     }
 
+    final projectWorlds = <String>{};
+    for (final raw in projectRows) {
+      if (raw is! Map<String, dynamic> ||
+          raw['worldId'] is! String ||
+          !validWorlds.contains(raw['worldId']) ||
+          !projectWorlds.add(raw['worldId'] as String) ||
+          raw['code'] is! String ||
+          (raw['code'] as String).runes.length > 32768 ||
+          raw['completed'] is! int ||
+          !{0, 1}.contains(raw['completed'])) {
+        throw const FormatException('O backup contém projetos inválidos.');
+      }
+      if (raw['completed'] == 1 &&
+          lessons.any(
+            (lesson) =>
+                lesson.worldId == raw['worldId'] &&
+                !completed.contains(lesson.id),
+          )) {
+        throw const FormatException('O backup conclui um projeto incompleto.');
+      }
+    }
+
     await _database.transaction((txn) async {
       await txn.delete('review_items');
       await txn.delete('placement_passes');
       await txn.delete('proficiency_passes');
       await txn.delete('legacy_access');
+      await txn.delete('projects');
       await txn.update('user_progress', {
         'completed': 0,
         'xp_awarded': 0,
@@ -1177,6 +1291,13 @@ class CourseStore {
       for (final worldId in legacyAccessWorlds.cast<String>()) {
         await txn.insert('legacy_access', {'world_id': worldId});
       }
+      for (final item in projectRows.cast<Map<String, dynamic>>()) {
+        await txn.insert('projects', {
+          'world_id': item['worldId'],
+          'code': item['code'],
+          'completed': item['completed'],
+        });
+      }
       await txn.update(
         'user_state',
         {
@@ -1197,6 +1318,7 @@ class CourseStore {
     await _refreshProgress();
     await _refreshPlacementPasses();
     await _refreshReviewItems();
+    await _refreshProjects();
   }
 
   List<dynamic> _inferLegacyAccess(List<dynamic> progress) {
