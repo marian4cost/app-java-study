@@ -173,8 +173,6 @@ void main() {
     await tap(lesson.title);
     await tap('Começar lição');
     expect(find.text('O último sai primeiro'), findsOneWidget);
-    await tap('Próximo');
-    expect(find.text('Consultar o topo'), findsOneWidget);
     await tap('Praticar');
 
     await tap('3\n8');
@@ -186,7 +184,7 @@ void main() {
 
     await tap('pilha.push(2);');
     await tap('Aprender');
-    expect(find.text('Consultar o topo'), findsOneWidget);
+    expect(find.text('O último sai primeiro'), findsOneWidget);
     await tap('Praticar');
     expect(find.text('Quebra-cabeça de código'), findsOneWidget);
     final draft = jsonDecode(progress.draft(lesson)!) as Json;

@@ -9,6 +9,7 @@ import 'course_store.dart';
 import 'exercise_recovery.dart';
 import 'exercise_view.dart';
 import 'lesson_content.dart';
+import 'study_block.dart';
 import 'theme.dart';
 
 class LessonScreen extends StatefulWidget {
@@ -25,6 +26,11 @@ class _LessonScreenState extends State<LessonScreen> {
   final _scroll = ScrollController();
   final _missed = <int>[];
   bool _practicing = false;
+  bool _guided = true;
+  late final List<StudyBlock> _blocks = StudyBlock.forLesson(_lesson);
+  int get _blockIndex => StudyBlock.indexAt(_blocks, _position);
+  StudyBlock get _block => _blocks[_blockIndex];
+  bool get _usesBlocks => _guided && _blocks.isNotEmpty;
   bool _busy = false;
   int _card = 0;
   int _frameIndex = 0;
@@ -57,6 +63,7 @@ class _LessonScreenState extends State<LessonScreen> {
     final stored = widget.store.draft(_lesson);
     if (stored == null) return;
     final draft = jsonDecode(stored) as Json;
+    _guided = draft['guided'] == true;
     _card = draft['card'] as int? ?? 0;
     final savedFrame = draft['frameIndex'] as int? ?? 0;
     _frameIndex = savedFrame < _currentFrames.length ? savedFrame : 0;
@@ -85,6 +92,7 @@ class _LessonScreenState extends State<LessonScreen> {
       'frameIndex': _frameIndex,
       'position': _position,
       'practicing': _practicing,
+      'guided': _guided,
       'missed': _missed,
       'response': _response,
       'correct': _correct,
@@ -106,7 +114,10 @@ class _LessonScreenState extends State<LessonScreen> {
       return;
     }
     _frameIndex = 0;
-    if (_previewingTheory && (skip || _card + 1 == _lesson.cards.length)) {
+    final theoryEnd = _usesBlocks && !_reviewOnly
+        ? _block.endCard
+        : _lesson.cards.length;
+    if (_previewingTheory && (skip || _card + 1 >= theoryEnd)) {
       _moveToTop();
       setState(() => _previewingTheory = false);
       return;
@@ -121,7 +132,8 @@ class _LessonScreenState extends State<LessonScreen> {
     }
     _moveToTop();
     setState(() {
-      if (!_reviewOnly && (skip || _card + 1 == _lesson.cards.length)) {
+      if (!_reviewOnly && (skip || _card + 1 >= theoryEnd)) {
+        if (skip && !_practicing) _guided = false;
         _practicing = true;
       } else {
         _card = (_card + 1) % _lesson.cards.length;
@@ -221,9 +233,17 @@ class _LessonScreenState extends State<LessonScreen> {
       return;
     }
 
+    final nextBlock = StudyBlock.indexAt(_blocks, position);
+    final switchBlock =
+        _usesBlocks && position < _count && nextBlock != _blockIndex;
     _moveToTop();
     setState(() {
       _position = position;
+      if (switchBlock) {
+        _card = _blocks[nextBlock].firstCard;
+        _frameIndex = 0;
+        _practicing = false;
+      }
       _missed
         ..clear()
         ..addAll(missed);
@@ -284,6 +304,7 @@ class _LessonScreenState extends State<LessonScreen> {
     setState(() {
       _missed.clear();
       _practicing = false;
+      _guided = true;
       _reviewOnly = false;
       _card = 0;
       _frameIndex = 0;
@@ -337,6 +358,8 @@ class _LessonScreenState extends State<LessonScreen> {
                             controller: _scroll,
                             padding: const EdgeInsets.fromLTRB(18, 12, 18, 12),
                             children: [
+                              if (_usesBlocks && !_reviewOnly && !_reviewing)
+                                _buildStudyBlock(),
                               _showingTheory
                                   ? _buildTheory()
                                   : _buildExercise(),
@@ -353,16 +376,52 @@ class _LessonScreenState extends State<LessonScreen> {
     );
   }
 
+  Widget _buildStudyBlock() => Padding(
+    padding: const EdgeInsets.only(bottom: 14),
+    child: Wrap(
+      spacing: 8,
+      runSpacing: 4,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      children: [
+        for (final (index, block) in _blocks.indexed)
+          Semantics(
+            label: index < _blockIndex
+                ? '${block.title}, concluído'
+                : index == _blockIndex
+                ? '${block.title}, em andamento'
+                : '${block.title}, a seguir',
+            excludeSemantics: true,
+            child: Chip(
+              visualDensity: VisualDensity.compact,
+              avatar: index < _blockIndex
+                  ? const Icon(Icons.check_rounded, size: 15)
+                  : index == _blockIndex
+                  ? Icon(
+                      Icons.play_arrow_rounded,
+                      size: 15,
+                      color: context.mint,
+                    )
+                  : null,
+              label: Text(block.title),
+              backgroundColor: index == _blockIndex
+                  ? context.accentSurface
+                  : null,
+            ),
+          ),
+      ],
+    ),
+  );
+
   Widget _buildProgress() {
-    final value = _practicing
-        ? ((_position - _missed.length) / _count).clamp(0.0, 1.0)
-        : _reviewOnly
+    final value = _reviewOnly
         ? (_card + 1) / _lesson.cards.length
-        : 0.0;
+        : ((_position - _missed.length) / _count).clamp(0.0, 1.0);
     final label = _reviewOnly
         ? 'Revisão · ${_card + 1} de ${_lesson.cards.length}'
         : !_practicing
-        ? 'Teoria ${_card + 1} de ${_lesson.cards.length}'
+        ? _usesBlocks
+              ? 'Atividade ${_blockIndex + 1} de ${_blocks.length}'
+              : 'Teoria ${_card + 1} de ${_lesson.cards.length}'
         : _reviewing
         ? 'Reforço · ${_missed.length} restante${_missed.length == 1 ? '' : 's'}'
         : 'Exercício ${_index + 1} de $_count';
@@ -648,6 +707,10 @@ class _LessonScreenState extends State<LessonScreen> {
           ? _card == _lesson.cards.length - 1
                 ? 'Voltar ao aviso'
                 : 'Próximo cartão'
+          : _usesBlocks && _card + 1 >= _block.endCard
+          ? _previewingTheory
+                ? 'Voltar ao exercício'
+                : 'Praticar este bloco'
           : _card == _lesson.cards.length - 1
           ? _previewingTheory
                 ? 'Voltar ao exercício'
