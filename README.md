@@ -16,10 +16,10 @@ O validador do catálogo usa Python 3 com `jsonschema` e os comandos `java` e `j
 
 1. **Onboarding** · Objetivo → tempo por dia → preferência de estudo → nível atual. Cada etapa registra a escolha e a segunda define a meta inicial.
 2. **Trilha** · Cinco mundos e fases em zigue-zague. O banner mostra o mundo selecionado e o avanço. Tocar em uma fase abre o objetivo, o pré-requisito ou a ação de começar, retomar ou revisar. Concluir uma fase libera a próxima da sequência.
-3. **Micro-lição** · Cards breves, código, saída esperada e exercícios por toque. O botão **Praticar** pula a teoria. As respostas podem ser retomadas após fechar a lição. Os cards com rastreamento mostram um estado por vez.
+3. **Micro-lição** · Cada fase alterna explicação e prática em três miniatividades. A teoria seguinte aparece depois dos exercícios da etapa atual. O app retoma na etapa salva. O atalho **Praticar** abre os exercícios diretamente.
 4. **Cartões** · Índice agrupado por mundo, com filtro de fases desbloqueadas. A conclusão libera o resumo offline, o exemplo Java copiável e seus links complementares. **Testar no Playground** carrega o programa e a entrada do exemplo.
 5. **Playground** · Editor com linhas numeradas, modelo inicial e atalhos de sintaxe. O console exibe a saída, os erros e o tempo do programa.
-6. **Perfil** · Avatar, XP total, ofensiva diária, fases concluídas e meta de 10, 15 ou 25 minutos. Builds de depuração oferecem um reset de teste com confirmação.
+6. **Perfil** · Ofensiva diária, fases concluídas, meta de estudo e conquistas por lição, Mundo, prova e miniprojeto. Builds de depuração oferecem um reset de teste com confirmação.
 
 A navegação inferior tem quatro destinos, na ordem **Trilha**, **Cartões**, **Playground** e **Perfil**. A identidade usa `#131F24` no fundo, `#1D2B32` nos cards, menta `#00E5A8` para ação e âmbar `#FF9600` para destaque. Código aparece em `#0D1117` e saída em `#000000`.
 
@@ -48,6 +48,22 @@ A curadoria parte dos PDFs DevNotes e dos capítulos da Caelum FJ-11 e do Dev.ja
 - [Estruturas de Dados em Java](https://github.com/marian4cost/DevNotes/blob/aee6ecdca5dccc2281006e56eca7acf513737697/Estruturas_de_Dados_Java.pdf)
 - [Dev.java](https://dev.java/learn/), [W3Schools](https://www.w3schools.com/java/), [GeeksforGeeks](https://www.geeksforgeeks.org/java/java/)
 - [Curso em Vídeo · Java Básico](https://www.cursoemvideo.com/curso/java-basico/), [Loiane Groner · Estrutura de Dados](https://loiane.training/curso/estrutura-de-dados), [Caelum · Apostila aberta FJ-11](https://github.com/caelum/apostila-java-orientacao-objetos)
+
+## Miniprojetos
+
+Ao terminar as lições de um Mundo, a trilha libera um miniprojeto com enunciado, código inicial editável e casos de teste. O código é salvo separadamente para cada projeto. É possível editar offline e executar quando houver conexão. O executor recebe o código e as entradas dos testes via HTTPS.
+
+O feedback mostra a entrada usada, a saída esperada e a saída produzida. Em caso de falha, surge uma pista para o cenário ou o diagnóstico do compilador. A validação usa o comportamento observado nos casos de teste. Aprovar todos os casos registra um troféu no Perfil. As provas de proficiência continuam disponíveis na trilha.
+
+| Mundo | Projeto | O que será testado |
+| --- | --- | --- |
+| Fundamentos | Calculadora de viagem | Divisão decimal, precisão e arredondamento |
+| Controle de fluxo | Contagem de temperaturas | Laço, faixas e limites inclusivos |
+| Orientação a objetos | Ficha de personagem | Leitura de dados, construção do objeto e saída do método |
+| Vetores | Resumo do vetor | Tamanho variável, mínimo, máximo e média |
+| Estruturas de dados | Pilha de caixas | Ordem LIFO, quantidade variável e pilha vazia |
+
+Os blocos seguem a ideia de alternar ensino, prática e retomada em etapas curtas. [Como funciona a trilha de aprendizagem do Duolingo](https://blog.duolingo.com/new-duolingo-home-screen-design/?lang=en)
 
 ## SQLite, vidas e progresso
 

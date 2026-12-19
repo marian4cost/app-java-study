@@ -13,7 +13,10 @@ import 'lesson_screen.dart';
 import 'playground.dart';
 import 'placement_screen.dart';
 import 'progress_backup_panel.dart';
+import 'study_block.dart';
 import 'theme.dart';
+import 'world_project.dart';
+import 'world_project_screen.dart';
 
 const _worldTitles = {
   'fundamentos': 'Fundamentos de programação',
@@ -137,6 +140,7 @@ class _TrailState extends State<Trail> {
     final prerequisite = unlocked ? null : _nextLesson;
     final title = lesson.title;
     final resume = _store.draft(lesson) != null;
+    final blocks = StudyBlock.forLesson(lesson);
     final destination = await showModalBottomSheet<LessonContent>(
       context: context,
       showDragHandle: true,
@@ -151,6 +155,21 @@ class _TrailState extends State<Trail> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Text(lesson.objective),
+              if (blocks.isNotEmpty) ...[
+                const SizedBox(height: 16),
+                Text(
+                  '${blocks.length} miniatividades',
+                  style: Theme.of(sheet).textTheme.titleSmall,
+                ),
+                for (final (i, block) in blocks.indexed)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 4),
+                    child: Text(
+                      '${i + 1}. ${block.title} · ${block.exercises} ${block.exercises == 1 ? 'exercício' : 'exercícios'}',
+                      style: TextStyle(color: sheet.muted),
+                    ),
+                  ),
+              ],
               const SizedBox(height: 14),
               if (unlocked)
                 FilledButton(
@@ -743,9 +762,61 @@ class _TrailState extends State<Trail> {
           if (_store.isWorldComplete(world) ||
               _store.proficientWorlds.contains(world))
             _assessmentNode(world, proficiency: true),
+          if (worldProjects[world] case final project?)
+            _projectNode(world, project),
         ],
       ),
     );
+  }
+
+  Widget _projectNode(String world, WorldProject project) {
+    final complete = _store.isProjectComplete(world);
+    final available = _store.isWorldComplete(world) || complete;
+    final hasDraft = _store.projectCode(world) != null;
+    return ListTile(
+      key: ValueKey('trail.project.$world'),
+      contentPadding: const EdgeInsets.symmetric(horizontal: 4, vertical: 5),
+      leading: CircleAvatar(
+        backgroundColor: available ? context.accentSurface : context.surface,
+        foregroundColor: available ? context.mint : context.muted,
+        child: Icon(
+          complete ? Icons.emoji_events_outlined : Icons.code_rounded,
+        ),
+      ),
+      title: Text(
+        project.title,
+        style: const TextStyle(fontWeight: FontWeight.w800),
+      ),
+      subtitle: Text(
+        complete
+            ? 'Miniprojeto concluído'
+            : !available
+            ? 'Miniprojeto · conclua as lições do Mundo'
+            : hasDraft
+            ? 'Miniprojeto · retomar código'
+            : 'Miniprojeto · escreva e teste seu código',
+      ),
+      trailing: Icon(
+        available ? Icons.chevron_right_rounded : Icons.lock_outline,
+        color: available ? context.mint : context.muted,
+      ),
+      onTap: available ? () => _openProject(world, project) : null,
+    );
+  }
+
+  Future<void> _openProject(String world, WorldProject project) async {
+    await Navigator.of(context).push<void>(
+      MaterialPageRoute(
+        builder: (_) => WorldProjectScreen(
+          project: project,
+          initialCode: _store.projectCode(world),
+          completed: _store.isProjectComplete(world),
+          onSave: (code) => _store.saveProjectCode(world, code),
+          onComplete: () => _store.completeProject(world),
+        ),
+      ),
+    );
+    if (mounted) setState(() {});
   }
 
   Widget _assessmentNode(String world, {required bool proficiency}) {
@@ -899,6 +970,9 @@ class _TrailState extends State<Trail> {
       if (_worldOrder.every(_store.isWorldComplete))
         _achievement('Trilha de Java concluída', 'Todos os Mundos'),
       for (final world in _worldOrder) ...[
+        if (worldProjects[world] case final project?
+            when _store.isProjectComplete(world))
+          _achievement(project.title, 'Miniprojeto concluído'),
         if (_store.proficientWorlds.contains(world))
           _achievement(_worldTitles[world]!, 'Prova final de proficiência'),
         if (_store.placedWorlds.contains(world))
